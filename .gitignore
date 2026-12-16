@@ -46,3 +46,6 @@ next-env.d.ts
 # supabase
 supabase/.temp/
 supabase/.branches/
+
+# skills de terceros: skills-lock.json dice cuáles son y de dónde salen
+/.claude/skills/
