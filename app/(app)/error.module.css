@@ -1,0 +1,12 @@
+.error {
+	--cifra-max: 7rem;
+
+	display: grid;
+	justify-items: start;
+	gap: 1.5rem;
+	padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.error button:hover {
+	color: var(--coral);
+}

@@ -1,0 +1,72 @@
+.boton,
+.secundario,
+.texto {
+	min-height: 52px;
+	border-radius: 999px;
+	font-weight: 600;
+	transition:
+		background-color 150ms ease-out,
+		border-color 150ms ease-out,
+		color 150ms ease-out,
+		scale 120ms ease-out;
+}
+
+.boton {
+	padding: 0.75rem 1.6rem;
+	border: 2px solid transparent;
+	background: var(--violeta);
+	color: var(--hueso);
+}
+
+/* Sobre la vidriera el botón principal es el coral. */
+.coral {
+	background: var(--coral);
+	color: var(--berenjena);
+}
+
+.secundario {
+	padding: 0.75rem 1.6rem;
+	border: 2px solid currentColor;
+	background: none;
+}
+
+.texto {
+	padding: 0.75rem 0.5rem;
+	border: 0;
+	background: none;
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+
+.boton:active,
+.secundario:active,
+.texto:active {
+	scale: 0.97;
+}
+
+.boton:disabled,
+.secundario:disabled,
+.texto:disabled {
+	cursor: progress;
+	opacity: 0.6;
+}
+
+@media (hover: hover) {
+	.boton:hover:not(:disabled) {
+		background: var(--berenjena);
+	}
+
+	.coral:hover:not(:disabled) {
+		background: var(--hueso);
+	}
+
+	.secundario:hover:not(:disabled) {
+		border-color: var(--violeta);
+		color: var(--violeta);
+	}
+
+	.texto:hover:not(:disabled) {
+		color: var(--violeta);
+	}
+}

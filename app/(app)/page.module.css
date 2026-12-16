@@ -1,0 +1,118 @@
+/* En el celu va todo apilado, con la lámpara al final para que el podio llegue hasta el borde. */
+.vidriera {
+	--cifra-ancho: calc(100cqi - 2 * var(--aire));
+	--aire: clamp(1.4rem, 5cqi, 3.25rem);
+
+	display: grid;
+	grid-template:
+		"cifra" auto
+		"totales" auto
+		"anotar" auto
+		"lampara" 22rem
+		/ minmax(0, 1fr);
+	gap: 1.4rem;
+	padding: var(--aire) var(--aire) 0;
+}
+
+.cifra {
+	grid-area: cifra;
+}
+
+.totales {
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	grid-area: totales;
+	gap: 0.75rem clamp(1rem, 4cqi, 2.25rem);
+}
+
+.totales div {
+	display: grid;
+	grid-template: "flecha dt" auto "flecha dd" auto / auto 1fr;
+	column-gap: 0.55rem;
+	align-items: center;
+	line-height: 1.2;
+}
+
+.totales svg {
+	grid-area: flecha;
+}
+
+.totales dd {
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: clamp(1.25rem, 2.2cqi, 1.625rem);
+	font-weight: 800;
+	letter-spacing: -0.045em;
+}
+
+.lampara {
+	grid-area: lampara;
+	margin-inline: calc(-1 * var(--aire));
+}
+
+.silueta {
+	position: relative;
+}
+
+.silueta svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* En el podio, como el cartelito de una vidriera. */
+.recuperado {
+	z-index: 1;
+	grid-area: lampara;
+	align-self: end;
+	justify-self: center;
+	max-width: 21rem;
+	margin-bottom: 1rem;
+	padding: 0.5rem 1rem;
+	border-radius: 18px;
+	background: var(--berenjena);
+	font-size: 0.9375rem;
+	line-height: 1.3;
+	text-align: center;
+	text-wrap: balance;
+	pointer-events: none;
+}
+
+.anotar {
+	z-index: 1;
+	grid-area: anotar;
+}
+
+.cargando {
+	padding-top: 3rem;
+}
+
+@container (min-width: 46rem) {
+	.vidriera {
+		--cifra-ancho: 54cqi;
+
+		grid-template:
+			"cifra lampara" auto
+			"totales lampara" auto
+			"anotar lampara" 1fr
+			/ minmax(0, 1fr) 34cqi;
+		gap: clamp(1.5rem, 3cqi, 2.5rem) 2cqi;
+		min-height: min(34rem, calc(100dvh - 9rem));
+	}
+
+	.lampara {
+		margin: calc(-1 * var(--aire)) calc(-1 * var(--aire)) 0 0;
+	}
+
+	.recuperado {
+		max-width: 17rem;
+		margin-right: calc(-1 * var(--aire));
+	}
+
+	.anotar {
+		align-self: end;
+		justify-self: start;
+		margin-bottom: var(--aire);
+	}
+}

@@ -1,0 +1,220 @@
+.cotizador {
+	display: grid;
+	gap: 2rem;
+}
+
+.datos {
+	min-width: 0;
+}
+
+.datos h2,
+.costos summary {
+	font-family: var(--fuente-titulo), sans-serif;
+	font-weight: 800;
+	letter-spacing: -0.055em;
+	line-height: 1;
+}
+
+.datos h2 {
+	margin-bottom: 1.1rem;
+	font-size: clamp(2rem, 4.5vw, 3rem);
+}
+
+.casilleros {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+}
+
+.tiempo {
+	min-width: 0;
+	padding: 1rem 1.25rem 1.1rem;
+	border: 2px solid transparent;
+	border-radius: var(--radio);
+	background: var(--crema);
+	transition: border-color 150ms ease-out;
+}
+
+.tiempo:focus-within {
+	border-color: var(--violeta);
+	outline: 3px solid rgb(91 47 201 / 0.2);
+}
+
+/* El legend flota para quedar adentro del casillero, alineado con las otras etiquetas. */
+.tiempo legend {
+	float: left;
+	width: 100%;
+	padding: 0;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.tiempo > div {
+	display: flex;
+	clear: both;
+	gap: 0.6rem;
+}
+
+.tiempo p {
+	font-size: 0.9375rem;
+	line-height: 1.3;
+}
+
+/* Coral como la capa de ganancia del florero: lo que movés acá es lo que crece allá. */
+.ganancia {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: 1fr auto;
+	align-items: baseline;
+	padding: 1rem 1.25rem 0.7rem;
+	border-radius: var(--radio);
+	background: var(--coral);
+}
+
+.ganancia label {
+	font-weight: 600;
+}
+
+.ganancia output {
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: clamp(2rem, 3.4vw, 2.75rem);
+	font-weight: 800;
+	letter-spacing: -0.05em;
+	line-height: 1.1;
+}
+
+.ganancia input {
+	--bolita: 36px;
+	--pista: linear-gradient(
+		90deg,
+		var(--berenjena) calc(var(--bolita) / 2 + (100% - var(--bolita)) * var(--avance)),
+		rgb(42 22 64 / 0.22) 0
+	);
+
+	grid-column: 1 / -1;
+	width: 100%;
+	height: 52px;
+	margin: 0;
+	border-radius: 999px;
+	background: none;
+	appearance: none;
+	cursor: grab;
+}
+
+.ganancia input:active {
+	cursor: grabbing;
+}
+
+.ganancia input:focus-visible {
+	outline-color: var(--berenjena);
+	outline-offset: 0;
+}
+
+.ganancia input::-webkit-slider-runnable-track {
+	height: 12px;
+	border-radius: 999px;
+	background: var(--pista);
+}
+
+.ganancia input::-moz-range-track {
+	height: 12px;
+	border-radius: 999px;
+	background: var(--pista);
+}
+
+.ganancia input::-webkit-slider-thumb {
+	width: var(--bolita);
+	height: var(--bolita);
+	margin-top: -12px;
+	border: 4px solid var(--berenjena);
+	border-radius: 50%;
+	background: var(--crema);
+	appearance: none;
+}
+
+.ganancia input::-moz-range-thumb {
+	width: var(--bolita);
+	height: var(--bolita);
+	border: 4px solid var(--berenjena);
+	border-radius: 50%;
+	background: var(--crema);
+	box-sizing: border-box;
+}
+
+.costos {
+	margin-top: 1.75rem;
+}
+
+.costos summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 64px;
+	padding: 0.75rem 1.25rem;
+	border: 2px solid var(--berenjena);
+	border-radius: 999px;
+	font-size: 1.5rem;
+	list-style: none;
+	transition:
+		background-color 150ms ease-out,
+		color 150ms ease-out;
+}
+
+.costos summary::-webkit-details-marker {
+	display: none;
+}
+
+.costos summary svg {
+	width: 1.5rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 3;
+	transition: rotate 200ms var(--frenada);
+}
+
+.costos[open] summary svg {
+	rotate: 180deg;
+}
+
+.costos form > p {
+	margin: 1rem 0 0.9rem;
+}
+
+.guardar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1.25rem;
+	padding-top: 1.25rem;
+}
+
+.guardar p {
+	font-weight: 600;
+}
+
+@media (hover: hover) {
+	.costos summary:hover {
+		background: var(--berenjena);
+		color: var(--hueso);
+	}
+}
+
+@media (min-width: 60rem) {
+	.datos {
+		padding-top: 0.5rem;
+	}
+
+	.cotizador {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: clamp(2rem, 4vw, 3.5rem);
+	}
+
+	.vitrina {
+		position: sticky;
+		top: 1.25rem;
+		order: 2;
+		align-self: start;
+	}
+}

@@ -1,0 +1,45 @@
+{
+	"name": "cretona-labs",
+	"version": "0.1.0",
+	"private": true,
+	"engines": {
+		"node": "22.x"
+	},
+	"scripts": {
+		"dev": "next dev",
+		"build": "next build",
+		"start": "next start",
+		"lint": "eslint",
+		"test": "node --test lib/*.test.ts",
+		"typecheck": "next typegen && tsc --noEmit",
+		"db:start": "supabase start -x realtime,storage-api,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor,mailpit",
+		"db:stop": "supabase stop",
+		"db:reset": "supabase db reset && node scripts/usuario-local.mjs",
+		"db:usuario": "node scripts/usuario-local.mjs",
+		"db:tipos": "supabase gen types --lang typescript > lib/supabase/tipos.ts",
+		"test:app": "playwright test --project=chrome --project=iphone",
+		"test:seguridad": "playwright test --project=seguridad",
+		"fotos": "node scripts/fotos.mjs"
+	},
+	"dependencies": {
+		"@supabase/ssr": "0.12.7",
+		"@supabase/supabase-js": "2.120.1",
+		"next": "16.5.2",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"three": "^0.187.0"
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
+		"@playwright/test": "^1.66.0",
+		"@types/node": "^20",
+		"@types/react": "^19",
+		"@types/react-dom": "^19",
+		"@types/three": "^0.187.0",
+		"eslint": "^10",
+		"eslint-config-next": "16.5.2",
+		"supabase": "3.6.0",
+		"typescript": "^5"
+	},
+	"packageManager": "pnpm@11.5.0"
+}

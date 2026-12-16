@@ -1,0 +1,213 @@
+:root {
+	--hueso: #f3ecdd;
+	--berenjena: #2a1640;
+	--violeta: #5b2fc9;
+	/* Tonos de apoyo: un hueso más claro para lo que se toca y dos violetas para dar profundidad. */
+	--crema: #fcf8ef;
+	--violeta-hondo: #4b25ad;
+	--violeta-claro: #8163dc;
+	/* Sobre hueso va solo como relleno: de texto no se lee (2,4:1). Sobre berenjena sí (5,7:1). */
+	--coral: #f2735e;
+
+	--radio-bloque: 36px;
+	--radio: 22px;
+	--margen: clamp(1rem, 4vw, 2.5rem);
+	--frenada: cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+/* Reserva el lugar de la barra para que nada salte al cambiar de sección. El login no scrollea.
+   Next deja escondida la pantalla anterior, por eso se fija que esté a la vista. */
+html:not(:has(main:not([style*="display: none"]) [data-noche])) {
+	scrollbar-gutter: stable;
+}
+
+body {
+	margin: 0;
+	min-height: 100dvh;
+	background: var(--hueso);
+	color: var(--berenjena);
+	font: 400 1.0625rem/1.5 var(--fuente-texto), system-ui, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p,
+ul,
+dl,
+dd,
+fieldset {
+	margin: 0;
+	padding: 0;
+}
+
+ul {
+	list-style: none;
+}
+
+fieldset {
+	min-width: 0;
+	border: 0;
+}
+
+button,
+input {
+	color: inherit;
+	font: inherit;
+}
+
+button,
+summary {
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+	background: var(--violeta);
+	color: var(--hueso);
+}
+
+:focus-visible {
+	outline: 3px solid var(--violeta);
+	outline-offset: 3px;
+}
+
+.oculto {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------- View Transitions ---------- */
+
+/* La página sigue respondiendo a los clics mientras se anima. */
+::view-transition {
+	pointer-events: none;
+}
+
+/* La cabecera es el punto fijo: todo se mueve menos ella. */
+::view-transition-group(cabecera) {
+	z-index: 1;
+	animation: none;
+}
+
+::view-transition-old(cabecera) {
+	display: none;
+}
+
+::view-transition-new(cabecera) {
+	animation: none;
+}
+
+/* El subrayado se desliza de una sección a la otra. */
+::view-transition-group(.subrayado) {
+	z-index: 2;
+	animation-duration: 350ms;
+	animation-timing-function: var(--frenada);
+}
+
+/* La vidriera viaja de saldo a precio. El fondo lo pone el grupo y lo de adentro se funde
+   sin estirarse. */
+::view-transition-group(.bloque) {
+	overflow: clip;
+	border-radius: var(--radio-bloque);
+	background: var(--violeta);
+	animation-duration: 450ms;
+	animation-timing-function: var(--frenada);
+}
+
+::view-transition-old(.bloque),
+::view-transition-new(.bloque) {
+	width: 100%;
+	height: 100%;
+	object-fit: none;
+	object-position: 0 0;
+}
+
+::view-transition-old(.bloque) {
+	animation-duration: 120ms;
+}
+
+::view-transition-new(.bloque) {
+	animation-duration: 260ms;
+	animation-delay: 120ms;
+}
+
+::view-transition-group(.fila) {
+	animation-duration: 320ms;
+	animation-timing-function: var(--frenada);
+}
+
+::view-transition-new(.fila):only-child {
+	animation: 320ms var(--frenada) both aparecer;
+}
+
+::view-transition-old(.fila):only-child {
+	animation: 160ms ease-in both desaparecer;
+}
+
+/* Balance está a la izquierda y el cotizador a la derecha: el contenido acompaña. */
+::view-transition-old(.a-la-derecha),
+::view-transition-old(.a-la-izquierda) {
+	animation:
+		140ms ease-in both desaparecer,
+		400ms ease-in-out both correrse reverse;
+}
+
+::view-transition-new(.a-la-derecha),
+::view-transition-new(.a-la-izquierda) {
+	animation:
+		220ms ease-out 140ms both aparecer,
+		400ms ease-in-out both correrse;
+}
+
+::view-transition-old(.a-la-derecha),
+::view-transition-new(.a-la-izquierda) {
+	--desde: -56px;
+}
+
+::view-transition-new(.a-la-derecha),
+::view-transition-old(.a-la-izquierda) {
+	--desde: 56px;
+}
+
+@keyframes aparecer {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes desaparecer {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes correrse {
+	from {
+		translate: var(--desde);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}

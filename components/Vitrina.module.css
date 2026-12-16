@@ -1,0 +1,142 @@
+.vidriera {
+	--aire: clamp(1.4rem, 6cqi, 2.5rem);
+	--cifra-ancho: calc(100cqi - 2 * var(--aire));
+	--cifra-max: 7rem;
+	--acento: clamp(1.5rem, 5cqi, 2rem);
+
+	display: grid;
+	grid-template:
+		"cifra cifra" auto
+		"ojo ojo" auto
+		"florero capas" minmax(17rem, 1fr)
+		/ minmax(0, 12fr) minmax(0, 9fr);
+	column-gap: 0.5rem;
+	padding: var(--aire) var(--aire) 0;
+}
+
+.cifra {
+	grid-area: cifra;
+}
+
+.ojo {
+	z-index: 1;
+	grid-area: ojo;
+	justify-self: start;
+	margin-top: 0.9rem;
+	padding: 0.55rem 1rem;
+	border-radius: 16px;
+	background: var(--coral);
+	color: var(--berenjena);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	line-height: 1.3;
+}
+
+.florero {
+	grid-row: 3;
+	grid-column: 1 / -1;
+	margin-inline: calc(-1 * var(--aire));
+}
+
+/* La explosión acompaña a la pieza, que está corrida. */
+.florero > svg {
+	left: 28%;
+	width: min(84%, 34rem);
+}
+
+.capas {
+	z-index: 1;
+	display: grid;
+	grid-area: capas;
+	align-content: center;
+	gap: 0.15rem;
+	padding-block: 1.25rem;
+	pointer-events: none;
+}
+
+.capas li {
+	pointer-events: auto;
+}
+
+.capas li {
+	display: grid;
+	grid-template: "color nombre" auto "color monto" auto / auto 1fr;
+	align-items: center;
+	column-gap: 0.65rem;
+	padding-block: 0.25rem;
+	font-size: 0.9375rem;
+	line-height: 1.25;
+	transition: opacity 150ms ease-out;
+}
+
+.capas li[data-apagada="true"] {
+	opacity: 0.5;
+}
+
+.capas i {
+	grid-area: color;
+	width: 1.6rem;
+	height: 1.6rem;
+	border-radius: 50%;
+}
+
+.capas strong {
+	font-size: 1.0625rem;
+	font-weight: 700;
+}
+
+.acompaniante {
+	display: none;
+}
+
+@media (max-width: 59.99rem) {
+	.acompaniante {
+		position: fixed;
+		z-index: 5;
+		right: var(--margen);
+		bottom: max(0.75rem, env(safe-area-inset-bottom));
+		left: var(--margen);
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.75rem 1.35rem;
+		border-radius: 999px;
+		background: var(--berenjena);
+		color: var(--hueso);
+		opacity: 0;
+		translate: 0 1rem;
+		transition:
+			opacity 180ms ease-out,
+			translate 240ms var(--frenada);
+		pointer-events: none;
+	}
+
+	.acompaniante[data-visible="true"] {
+		opacity: 1;
+		translate: 0;
+	}
+
+	.acompaniante strong {
+		font-family: var(--fuente-titulo), sans-serif;
+		font-size: 1.625rem;
+		font-weight: 800;
+		letter-spacing: -0.05em;
+		line-height: 1.1;
+	}
+}
+
+@media (min-width: 60rem) {
+	.vidriera {
+		min-height: min(44rem, calc(100dvh - 7.25rem));
+	}
+
+	.capas li {
+		padding-block: 0.35rem;
+	}
+
+	.capas i {
+		width: 1.9rem;
+		height: 1.9rem;
+	}
+}

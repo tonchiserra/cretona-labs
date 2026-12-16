@@ -1,0 +1,32 @@
+.pieza {
+	position: relative;
+	min-width: 0;
+	min-height: 0;
+}
+
+.pieza > svg,
+.pieza > canvas {
+	position: absolute;
+	inset: 0;
+	width: 100% !important;
+	height: 100% !important;
+}
+
+.pieza > svg {
+	translate: calc((var(--centro) - 0.5) * 100%);
+	overflow: visible;
+}
+
+.pieza > canvas {
+	cursor: grab;
+	/* De costado gira la pieza; para arriba y abajo la página scrollea como siempre. */
+	touch-action: pan-y;
+}
+
+.pieza > canvas:active {
+	cursor: grabbing;
+}
+
+.pieza[data-lista] > svg {
+	visibility: hidden;
+}

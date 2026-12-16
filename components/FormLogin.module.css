@@ -1,0 +1,96 @@
+.form {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	gap: 1.25rem;
+	width: min(100%, 24rem);
+}
+
+.campo {
+	position: relative;
+	display: grid;
+	gap: 0.35rem;
+}
+
+.campo label {
+	font-weight: 500;
+}
+
+.campo input {
+	width: 100%;
+	min-height: 58px;
+	padding: 0.6rem 1.25rem;
+	border: 2px solid transparent;
+	border-radius: var(--radio);
+	background: rgb(243 236 221 / 0.12);
+	font-size: 1.125rem;
+	transition: border-color 150ms ease-out;
+}
+
+.campo input:focus-visible {
+	border-color: var(--coral);
+	outline: 0;
+}
+
+/* El autocompletado del navegador pinta todo de celeste: esto lo deja en berenjena. */
+.campo input:autofill {
+	-webkit-text-fill-color: var(--hueso);
+	box-shadow: inset 0 0 0 100px var(--berenjena);
+	caret-color: var(--hueso);
+}
+
+.campo input[name="password"] {
+	padding-right: 6rem;
+}
+
+.ver {
+	position: absolute;
+	right: 1.1rem;
+	bottom: 7px;
+	min-height: 44px;
+	border: 0;
+	background: none;
+	font-weight: 500;
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+
+.error {
+	color: var(--coral);
+	font-weight: 600;
+}
+
+.error:empty {
+	display: none;
+}
+
+.entrar {
+	justify-self: start;
+	min-height: 56px;
+	margin-top: 0.4rem;
+	padding: 0.75rem 2.25rem;
+	border: 0;
+	border-radius: 999px;
+	background: var(--coral);
+	color: var(--berenjena);
+	font-weight: 700;
+	transition:
+		background-color 150ms ease-out,
+		scale 120ms ease-out;
+}
+
+.entrar:active {
+	scale: 0.97;
+}
+
+.entrar:disabled {
+	cursor: progress;
+	opacity: 0.6;
+}
+
+@media (hover: hover) {
+	.entrar:hover:not(:disabled) {
+		background: var(--hueso);
+	}
+}

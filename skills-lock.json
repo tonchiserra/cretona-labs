@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "brandkit": {
+      "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
+      "computedHash": "f1db92e99b2c038fb9df1aa8c2307764c9d012185b8c9e19fcd026a187459d20",
+      "installMode": "copy",
+      "skillPath": "skills/brandkit/SKILL.md",
+      "source": "Leonxlnx/imagegen-skills",
+      "sourceType": "github"
+    },
+    "higgsfield-brandkit": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "e7647cd6f6e20426eeafc11b737c0ff4bbcc33776efc29131b2e728500845c33",
+      "installMode": "copy",
+      "skillPath": "higgsfield-brandkit/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,25 @@
+.cifra,
+.acento {
+	position: relative;
+	z-index: 1;
+}
+
+.cifra {
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: min(var(--cifra-max, 9.5rem), calc(var(--cifra-ancho, 100cqi) / (max(var(--largo), 6) * 0.57)));
+	font-weight: 800;
+	letter-spacing: -0.055em;
+	line-height: 0.95;
+	white-space: nowrap;
+	/* Compensa el aire propio de la letra para alinear con el texto de abajo. */
+	margin-left: -0.035em;
+}
+
+.acento {
+	margin-top: 0.2em;
+	font-family: var(--fuente-acento), serif;
+	font-size: var(--acento, clamp(1.625rem, 3.6cqi, 2.5rem));
+	font-style: italic;
+	line-height: 1.08;
+	text-wrap: balance;
+}

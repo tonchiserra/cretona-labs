@@ -1,0 +1,54 @@
+.bloque {
+	container-type: inline-size;
+	border-radius: var(--radio-bloque);
+	background: var(--violeta);
+	color: var(--hueso);
+	overflow: clip;
+}
+
+.bloque[data-noche="true"] {
+	background: var(--berenjena);
+}
+
+.bloque :focus-visible {
+	outline-color: var(--hueso);
+}
+
+/* Siempre detrás del texto: la explosión se sale de su lugar a propósito. */
+.escenario {
+	position: relative;
+	z-index: 0;
+	display: grid;
+	min-width: 0;
+	min-height: 0;
+	color: var(--violeta-hondo);
+}
+
+.escenario > * {
+	grid-area: 1 / 1;
+}
+
+/* Centrada detrás de la pieza, que ocupa la parte de arriba del encuadre. */
+.explosion {
+	position: absolute;
+	top: 42%;
+	left: 50%;
+	width: min(118%, 46rem);
+	max-width: none;
+	translate: -50% -50%;
+	transition: color 900ms ease-out;
+}
+
+@container (max-width: 45.99rem) {
+	.explosion {
+		width: 98%;
+	}
+}
+
+.escenario[data-prendida="true"] {
+	color: #7c3a6f;
+}
+
+[data-noche="true"] .escenario {
+	color: #4b2350;
+}

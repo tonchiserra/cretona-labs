@@ -1,0 +1,45 @@
+.main {
+	min-height: 100dvh;
+	padding: 0.75rem;
+}
+
+.vidriera {
+	display: grid;
+	grid-template: "logo" auto "form" auto "lampara" minmax(19rem, 1fr) / minmax(0, 1fr);
+	gap: 2rem;
+	min-height: calc(100dvh - 1.5rem);
+	padding: clamp(1.75rem, 6cqi, 4.5rem) clamp(1.75rem, 6cqi, 4.5rem) 0;
+}
+
+.vidriera h1 {
+	grid-area: logo;
+	line-height: 0;
+}
+
+.vidriera form {
+	grid-area: form;
+}
+
+.logo {
+	width: min(100%, 38rem);
+	height: auto;
+}
+
+.lampara {
+	grid-area: lampara;
+}
+
+@container (min-width: 56rem) {
+	.vidriera {
+		grid-template: "logo lampara" auto "form lampara" 1fr / minmax(0, 1fr) 42cqi;
+	}
+
+	.vidriera form {
+		align-self: end;
+		margin-bottom: clamp(1.75rem, 6cqi, 4.5rem);
+	}
+
+	.lampara {
+		margin: calc(-1 * clamp(1.75rem, 6cqi, 4.5rem)) calc(-1 * clamp(1.75rem, 6cqi, 4.5rem)) 0 0;
+	}
+}

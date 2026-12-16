@@ -1,0 +1,45 @@
+.cabecera {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-block: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+/* 120 px es el mínimo del manual para que Labs se lea. */
+.logo {
+	width: clamp(120px, 34vw, 152px);
+	height: auto;
+}
+
+.nav {
+	display: flex;
+	gap: clamp(0.9rem, 4vw, 2rem);
+}
+
+.enlace {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-height: 48px;
+	color: inherit;
+	font-size: clamp(1rem, 4.2vw, 1.125rem);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.subrayado {
+	position: absolute;
+	right: 0;
+	bottom: 8px;
+	left: 0;
+	height: 3px;
+	border-radius: 3px;
+	background: var(--violeta);
+}
+
+@media (hover: hover) {
+	.enlace:hover {
+		color: var(--violeta);
+	}
+}

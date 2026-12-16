@@ -1,0 +1,18 @@
+.app {
+	max-width: 74rem;
+	margin-inline: auto;
+	padding-inline: var(--margen);
+}
+
+.pie {
+	/* El botón trae aire a los costados: se corre para alinear el texto con el resto. */
+	margin-left: -0.5rem;
+	padding-block: 1.5rem 2rem;
+}
+
+/* Lugar para el precio que acompaña abajo en el celu. */
+@media (max-width: 59.99rem) {
+	.app:has([data-acompania]) .pie {
+		padding-bottom: 6rem;
+	}
+}

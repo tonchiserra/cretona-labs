@@ -1,0 +1,91 @@
+.hoja {
+	width: min(100% - 2rem, 31rem);
+	max-width: none;
+	max-height: calc(100dvh - 2rem);
+	padding: clamp(1.4rem, 5vw, 2.25rem);
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: 0;
+	border-radius: var(--radio-bloque);
+	background: var(--crema);
+	color: var(--berenjena);
+}
+
+.hoja::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+	background: rgb(42 22 64 / 0.62);
+}
+
+.titulo {
+	margin-bottom: 1.25rem;
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: clamp(1.625rem, 6vw, 2rem);
+	font-weight: 800;
+	letter-spacing: -0.05em;
+	line-height: 1;
+}
+
+.aviso {
+	position: fixed;
+	z-index: 10;
+	bottom: max(1.25rem, env(safe-area-inset-bottom));
+	left: 50%;
+	padding: 0.85rem 1.5rem;
+	translate: -50%;
+	border-radius: 999px;
+	background: var(--berenjena);
+	color: var(--hueso);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.aviso:empty {
+	visibility: hidden;
+}
+
+/* En el celu es una hoja que sube desde abajo, cerca del pulgar. */
+@media (max-width: 45.99rem) {
+	.hoja {
+		width: 100%;
+		margin-bottom: 0;
+		padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+		border-radius: var(--radio-bloque) var(--radio-bloque) 0 0;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.hoja,
+	.hoja::backdrop {
+		opacity: 0;
+		transition:
+			opacity 160ms ease-out,
+			translate 280ms var(--frenada),
+			display 160ms allow-discrete,
+			overlay 160ms allow-discrete;
+	}
+
+	.hoja {
+		translate: 0 2rem;
+	}
+
+	.hoja[open] {
+		translate: 0;
+	}
+
+	.hoja[open],
+	.hoja[open]::backdrop {
+		opacity: 1;
+	}
+
+	@starting-style {
+		.hoja[open],
+		.hoja[open]::backdrop {
+			opacity: 0;
+		}
+
+		.hoja[open] {
+			translate: 0 2rem;
+		}
+	}
+}

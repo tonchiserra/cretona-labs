@@ -1,0 +1,25 @@
+.flecha {
+	flex: none;
+	width: 2.5rem;
+	height: 2.5rem;
+}
+
+.flecha circle {
+	fill: var(--berenjena);
+}
+
+.flecha path {
+	fill: none;
+	stroke: var(--hueso);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 3.5;
+}
+
+.flecha[data-tipo="ingreso"] circle {
+	fill: var(--coral);
+}
+
+.flecha[data-tipo="ingreso"] path {
+	stroke: var(--berenjena);
+}
