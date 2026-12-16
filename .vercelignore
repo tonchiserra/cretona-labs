@@ -1,0 +1,7 @@
+# Nada de esto hace falta para armar la app. La barra del principio importa: sin ella también
+# se ignoraría lib/supabase.
+/marca
+/pruebas
+/supabase
+/scripts
+/playwright.config.ts

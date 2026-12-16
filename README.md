@@ -47,3 +47,19 @@ Está en `lib/cotizador.ts`:
 6. **Comisión:** sobre el precio final. El total se redondea a los $100 de arriba.
 
 No contempla impuestos.
+
+## Producción
+
+- **App:** https://cretona-labs.vercel.app (Vercel, funciones en São Paulo)
+- **Base:** proyecto `cretona-labs` en Supabase, São Paulo
+
+Para publicar un cambio:
+
+```sh
+pnpm exec supabase db push --remote --dry-run   # solo si hay migraciones nuevas: mirá qué va a aplicar
+pnpm exec supabase db push --remote
+vercel deploy --prod
+```
+
+Las cuentas se crean desde el panel de Supabase, porque el registro está cerrado. Cada cuenta nueva arranca con la
+compra de la impresora ya cargada.
