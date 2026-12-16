@@ -6,7 +6,6 @@
 	padding-block: clamp(0.75rem, 2vw, 1.25rem);
 }
 
-/* 120 px es el mínimo del manual para que Labs se lea. */
 .logo {
 	width: clamp(120px, 34vw, 152px);
 	height: auto;

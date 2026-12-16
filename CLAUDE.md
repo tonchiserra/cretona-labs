@@ -18,6 +18,7 @@ Emprendimiento personal (no tiene nada que ver con mi trabajo en Innovate Group)
 - Colores: blanco roto #F3ECDD (fondo), berenjena #2A1640 (texto y fondos oscuros), violeta #5B2FC9, coral #F2735E (acento).
 - Tipografías: Montserrat Extra Bold (principal, títulos, tracking ajustado), DM Serif Display Italic (secundaria), DM Sans (texto).
 - Tono: informal, con voseo, cálido y con algo de humor. Nada formal.
-- Logo: "Cretona" en Momo Trust Display, "Labs" chiquito en coral, DM Serif italic.
-- Elementos gráficos: ondas, damero y la forma de explosión con puntas.
+- Logo: el isotipo y al lado "Cretona / Labs" en dos renglones, en DM Sans ExtraBold y un solo color. Hay una versión en línea para lugares bajitos. Archivos en `marca/logo/`.
+- Isotipo: una hoja de cretona dentada con forma de C, maciza y de un solo color. El de dos colores lleva el borde coral, sin surco en el medio.
+- Elementos gráficos: borde de hoja (los dientes del isotipo), damero y ondas.
 - Manual de marca: https://claude.ai/artifact/5GnbEvzZ5hYjm1Qs9bsTsA
