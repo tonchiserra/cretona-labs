@@ -33,9 +33,9 @@ export type Estado = {
 
 const HUESO = "#f3ecdd"
 const BERENJENA = "#2a1640"
-const VIOLETA = "#5b2fc9"
+const PETROLEO = "#1f5f63"
 const CORAL = "#f2735e"
-const SIN_IMPRIMIR = "#8163dc"
+const SIN_IMPRIMIR = "#4a8a9e"
 
 const ESCALA = 100
 const PISO = 312
@@ -92,7 +92,7 @@ const COMUN = /* glsl */ `
 	varying vec3 vPieza;
 	uniform float uCortes[${MAX_CAPAS}];
 	uniform vec3 uColores[${MAX_CAPAS}];
-	uniform vec3 uHueso, uVioleta, uCoral, uPendiente;
+	uniform vec3 uHueso, uPetroleo, uCoral, uPendiente;
 	uniform float uPantalla, uResaltada;
 
 	const float VUELTA = 6.28318530718;
@@ -121,14 +121,14 @@ const PINTAR_FLORERO = /* glsl */ `
 		vec3 color = uPendiente;
 		// De arriba para abajo: cada capa tapa lo que está debajo de su límite.
 		for (int i = ${MAX_CAPAS} - 1; i >= 0; i--) {
-			vec3 tono = uResaltada < 0.0 || int(uResaltada) == i ? uColores[i] : mix(uColores[i], uVioleta, 0.72);
+			vec3 tono = uResaltada < 0.0 || int(uResaltada) == i ? uColores[i] : mix(uColores[i], uPetroleo, 0.72);
 			color = mix(tono, color, paso(uCortes[i], p.y, borde));
 		}
 		return color;
 	}
 `
 
-// Lámpara: pie en hueso y pantalla en coral hasta donde va impresa; el resto espera en violeta.
+// Lámpara: pie en hueso y pantalla en coral hasta donde va impresa; el resto espera en petróleo claro.
 const PINTAR_LAMPARA = /* glsl */ `
 	vec3 pintar(vec3 p) {
 		vec3 impresa = mix(uHueso, uCoral, paso(uPantalla, p.y, fwidth(p.y)));
@@ -141,7 +141,7 @@ const crearMaterial = (tipo: TipoDePieza) => {
 		uCortes: { value: new Float32Array(MAX_CAPAS) },
 		uHueso: { value: new Color(HUESO) },
 		uColores: { value: Object.values(COLOR_DE_CAPA).map(color => new Color(color)) },
-		uVioleta: { value: new Color(VIOLETA) },
+		uPetroleo: { value: new Color(PETROLEO) },
 		uCoral: { value: new Color(CORAL) },
 		uPendiente: { value: new Color(SIN_IMPRIMIR) },
 		uPantalla: { value: aMundo(BORDE_DE_PANTALLA) },
@@ -218,8 +218,9 @@ const crearEscena = (tipo: TipoDePieza) => {
 	let mesa = new Group()
 	escena.add(mesa)
 
-	// Luz de ventana, de costado, como pide el manual para las fotos.
-	let cielo = new HemisphereLight("#fff7ea", "#cbb6e8", 1.95)
+	// Luz de ventana, de costado, como pide el manual para las fotos. El rebote del piso es tostado:
+	// así las sombras del hueso no tiran a lavanda.
+	let cielo = new HemisphereLight("#fff7ea", "#dcc3a4", 1.95)
 	let ventana = new DirectionalLight("#fff3e0", 2.15)
 	ventana.position.set(-4.2, 5.6, 5)
 	ventana.target.position.set(0, 1.2, 0)

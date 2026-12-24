@@ -21,6 +21,8 @@
 }
 
 .logo {
+	--simbolo: var(--coral);
+
 	width: min(100%, 38rem);
 	height: auto;
 }

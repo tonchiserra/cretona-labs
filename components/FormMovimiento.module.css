@@ -43,12 +43,12 @@
 }
 
 .tipo input:checked + span {
-	border-color: var(--violeta);
+	border-color: var(--petroleo);
 	background: none;
 }
 
 .tipo input:focus-visible + span {
-	outline: 3px solid var(--violeta);
+	outline: 3px solid var(--petroleo);
 	outline-offset: 3px;
 }
 
@@ -99,8 +99,8 @@
 
 .plata:focus-within,
 .campo input:focus-visible {
-	border-color: var(--violeta);
-	outline: 3px solid rgb(91 47 201 / 0.22);
+	border-color: var(--petroleo);
+	outline: 3px solid rgb(31 95 99 / 0.22);
 	outline-offset: 0;
 }
 

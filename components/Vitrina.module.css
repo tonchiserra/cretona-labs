@@ -78,6 +78,8 @@
 	width: 1.6rem;
 	height: 1.6rem;
 	border-radius: 50%;
+	/* El aro separa la berenjena del petróleo de fondo. */
+	box-shadow: 0 0 0 2px var(--hueso);
 }
 
 .capas strong {

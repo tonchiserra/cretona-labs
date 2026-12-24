@@ -14,7 +14,7 @@
 .boton {
 	padding: 0.75rem 1.6rem;
 	border: 2px solid transparent;
-	background: var(--violeta);
+	background: var(--petroleo);
 	color: var(--hueso);
 }
 
@@ -62,11 +62,11 @@
 	}
 
 	.secundario:hover:not(:disabled) {
-		border-color: var(--violeta);
-		color: var(--violeta);
+		border-color: var(--petroleo);
+		color: var(--petroleo);
 	}
 
 	.texto:hover:not(:disabled) {
-		color: var(--violeta);
+		color: var(--petroleo);
 	}
 }

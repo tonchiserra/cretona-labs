@@ -1,7 +1,7 @@
 .bloque {
 	container-type: inline-size;
 	border-radius: var(--radio-bloque);
-	background: var(--violeta);
+	background: var(--petroleo);
 	color: var(--hueso);
 	overflow: clip;
 }
@@ -21,7 +21,7 @@
 	display: grid;
 	min-width: 0;
 	min-height: 0;
-	color: var(--violeta-hondo);
+	color: var(--petroleo-hondo);
 }
 
 .escenario > * {
@@ -46,9 +46,10 @@
 }
 
 .escenario[data-prendida="true"] {
-	color: #7c3a6f;
+	color: var(--petroleo-claro);
 }
 
 [data-noche="true"] .escenario {
-	color: #4b2350;
+	/* Berenjena entibiada con un poco de coral. Petróleo sobre berenjena se empasta. */
+	color: #4e2745;
 }

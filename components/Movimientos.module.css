@@ -79,7 +79,7 @@
 
 @media (hover: hover) {
 	.fila:hover {
-		border-color: var(--violeta);
+		border-color: var(--petroleo);
 	}
 }
 

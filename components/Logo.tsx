@@ -6,10 +6,10 @@ type Props = {
 	className?: string
 }
 
-// Va siempre en un solo color: el del texto.
+// Va en el color del texto. Sobre fondos oscuros el símbolo puede ir en coral, con --simbolo.
 const Logo = ({ className }: Props) => (
 	<svg className={className} viewBox="0 0 585.9 188.2" fill="currentColor" role="img" aria-label="Cretona Labs">
-		<path d={SIMBOLO} />
+		<path d={SIMBOLO} style={{ fill: "var(--simbolo, currentColor)" }} />
 		<path d={NOMBRE} />
 	</svg>
 )

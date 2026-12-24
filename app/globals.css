@@ -1,12 +1,13 @@
 :root {
 	--hueso: #f3ecdd;
 	--berenjena: #2a1640;
-	--violeta: #5b2fc9;
-	/* Tonos de apoyo: un hueso más claro para lo que se toca y dos violetas para dar profundidad. */
+	--petroleo: #1f5f63;
+	/* Tonos de apoyo: un hueso más claro para lo que se toca y dos petróleos para dar profundidad. */
 	--crema: #fcf8ef;
-	--violeta-hondo: #4b25ad;
-	--violeta-claro: #8163dc;
-	/* Sobre hueso va solo como relleno: de texto no se lee (2,4:1). Sobre berenjena sí (5,7:1). */
+	--petroleo-hondo: #174c50;
+	--petroleo-claro: #2c7b7f;
+	/* Sobre hueso y sobre petróleo va solo como relleno: de texto no se lee (2,4:1 y 2,6:1).
+	   Sobre berenjena sí (5,7:1). */
 	--coral: #f2735e;
 
 	--radio-bloque: 36px;
@@ -74,12 +75,12 @@ summary {
 }
 
 ::selection {
-	background: var(--violeta);
+	background: var(--petroleo);
 	color: var(--hueso);
 }
 
 :focus-visible {
-	outline: 3px solid var(--violeta);
+	outline: 3px solid var(--petroleo);
 	outline-offset: 3px;
 }
 
@@ -126,7 +127,7 @@ summary {
 ::view-transition-group(.bloque) {
 	overflow: clip;
 	border-radius: var(--radio-bloque);
-	background: var(--violeta);
+	background: var(--petroleo);
 	animation-duration: 450ms;
 	animation-timing-function: var(--frenada);
 }

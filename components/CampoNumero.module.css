@@ -16,8 +16,8 @@
 }
 
 .casillero:focus-within {
-	border-color: var(--violeta);
-	outline: 3px solid rgb(91 47 201 / 0.2);
+	border-color: var(--petroleo);
+	outline: 3px solid rgb(31 95 99 / 0.2);
 }
 
 .casillero[data-invalido="true"] {
@@ -88,6 +88,6 @@
 
 @media (hover: hover) {
 	.casillero:hover:not(:focus-within, [data-invalido="true"]) {
-		border-color: rgb(91 47 201 / 0.35);
+		border-color: rgb(31 95 99 / 0.35);
 	}
 }

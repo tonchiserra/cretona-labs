@@ -15,7 +15,7 @@ Emprendimiento personal (no tiene nada que ver con mi trabajo en Innovate Group)
 2. **Cotizador:** calcular el precio de una pieza a partir de los gramos de filamento usados y el tiempo de impresión (costo del filamento por kg, horas de máquina, y lo que haga falta para llegar a un precio de venta).
 
 ## Marca (para la interfaz)
-- Colores: blanco roto #F3ECDD (fondo), berenjena #2A1640 (texto y fondos oscuros), violeta #5B2FC9, coral #F2735E (acento).
+- Colores: blanco roto #F3ECDD (fondo), berenjena #2A1640 (texto y fondos oscuros), petróleo #1F5F63 (color fuerte: vidrieras, botones y títulos), coral #F2735E (acento). El violeta ya no se usa. Petróleo y berenjena nunca van uno sobre el otro, y el coral no va de texto sobre hueso ni petróleo.
 - Tipografías: Montserrat Extra Bold (principal, títulos, tracking ajustado), DM Serif Display Italic (secundaria), DM Sans (texto).
 - Tono: informal, con voseo, cálido y con algo de humor. Nada formal.
 - Logo: el isotipo y al lado "Cretona / Labs" en dos renglones, en DM Sans ExtraBold y un solo color. Hay una versión en línea para lugares bajitos. Archivos en `marca/logo/`.

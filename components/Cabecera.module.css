@@ -34,11 +34,11 @@
 	left: 0;
 	height: 3px;
 	border-radius: 3px;
-	background: var(--violeta);
+	background: var(--petroleo);
 }
 
 @media (hover: hover) {
 	.enlace:hover {
-		color: var(--violeta);
+		color: var(--petroleo);
 	}
 }

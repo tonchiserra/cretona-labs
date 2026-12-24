@@ -38,6 +38,15 @@
 	grid-area: flecha;
 }
 
+/* Sobre petróleo la berenjena se empasta: la flecha de lo que salió va en hueso. */
+.totales [data-tipo="egreso"] circle {
+	fill: var(--hueso);
+}
+
+.totales [data-tipo="egreso"] path {
+	stroke: var(--berenjena);
+}
+
 .totales dd {
 	font-family: var(--fuente-titulo), sans-serif;
 	font-size: clamp(1.25rem, 2.2cqi, 1.625rem);

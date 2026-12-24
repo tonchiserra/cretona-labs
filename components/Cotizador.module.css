@@ -36,8 +36,8 @@
 }
 
 .tiempo:focus-within {
-	border-color: var(--violeta);
-	outline: 3px solid rgb(91 47 201 / 0.2);
+	border-color: var(--petroleo);
+	outline: 3px solid rgb(31 95 99 / 0.2);
 }
 
 /* El legend flota para quedar adentro del casillero, alineado con las otras etiquetas. */
