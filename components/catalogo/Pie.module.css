@@ -1,0 +1,57 @@
+.pie {
+	padding: clamp(4rem, 8vw, 7rem) var(--margen) clamp(2rem, 4vw, 3.5rem);
+}
+
+.redes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 2.5rem;
+}
+
+.redes a {
+	display: flex;
+	align-items: center;
+	min-height: 48px;
+	color: inherit;
+	font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem);
+	font-weight: 600;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+
+.logo {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin-top: clamp(2.5rem, 7vw, 6rem);
+	overflow: visible;
+}
+
+@media (hover: hover) {
+	.redes a:hover {
+		text-decoration-color: transparent;
+	}
+}
+
+/* El isotipo llega rodando y frena justo cuando queda parado como una C. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		.logo {
+			view-timeline: --logo;
+		}
+
+		.logo path:first-child {
+			transform-origin: 94px 94px;
+			animation: rodar linear both;
+			animation-timeline: --logo;
+			animation-range: entry 0% entry 100%;
+		}
+	}
+}
+
+@keyframes rodar {
+	from {
+		translate: -300px;
+		rotate: -290deg;
+	}
+}

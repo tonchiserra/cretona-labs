@@ -1,0 +1,80 @@
+.ondas {
+	position: absolute;
+	inset: 0 0 0 auto;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+@media (min-width: 60rem) {
+	.ondas {
+		width: 62%;
+	}
+}
+
+.piezas {
+	padding: clamp(6.25rem, 10vw, 9rem) var(--margen) clamp(6rem, 13vw, 11rem);
+	/* Compensa el margen general: con "Productos" el header ya cae sobre esta franja, sin restos de la de arriba. */
+	scroll-margin-top: -4rem;
+}
+
+.grilla {
+	display: grid;
+	gap: 3rem clamp(1rem, 2.5vw, 2.25rem);
+	margin-top: clamp(2.25rem, 5vw, 4rem);
+}
+
+/* Con pocas piezas, en el celu van de a una y bien grandes. */
+.grilla:has(> :nth-child(5)) {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 40rem) {
+	.grilla,
+	.grilla:has(> :nth-child(5)) {
+		--sube: clamp(9rem, 17vw, 16rem);
+
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.titulo {
+		max-width: 48%;
+	}
+
+	/* La columna de la derecha arranca al lado del título. */
+	.grilla > :nth-child(even) {
+		margin-top: calc(-1 * var(--sube));
+		margin-bottom: var(--sube);
+	}
+}
+
+@media (min-width: 64rem) {
+	.grilla:has(> :nth-child(5)) {
+		--sube: 0rem;
+
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.vacia p {
+	max-width: 34ch;
+	margin-top: 1.5rem;
+	font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
+	line-height: 1.4;
+}
+
+.vacia a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	margin-top: 1rem;
+	color: inherit;
+	font-size: 1.125rem;
+	font-weight: 600;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+
+.vacia a:hover {
+	color: var(--petroleo);
+}

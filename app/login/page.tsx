@@ -7,7 +7,7 @@ import Pieza from "@/components/Pieza"
 import { LAMPARA } from "@/lib/formas"
 import styles from "./page.module.css"
 
-export const metadata: Metadata = { title: "Entrar" }
+export const metadata: Metadata = { title: "Entrar", robots: { index: false, follow: false } }
 
 const ENTERA = LAMPARA.alturaPara(1)
 

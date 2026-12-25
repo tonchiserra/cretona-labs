@@ -1,0 +1,41 @@
+.titulo {
+	font-family: var(--fuente-titulo), "Arial Black", sans-serif;
+	font-size: clamp(2.75rem, 1.4rem + 5.4vw, 6rem);
+	font-weight: 800;
+	letter-spacing: -0.055em;
+	line-height: 0.92;
+	overflow-wrap: break-word;
+	text-wrap: balance;
+}
+
+.renglon {
+	display: block;
+}
+
+.acento {
+	display: block;
+	/* Un poco más grande que el de arriba: a igual cuerpo, la serif se ve más chica. */
+	font-family: var(--fuente-acento), Georgia, serif;
+	font-size: 1.08em;
+	font-style: italic;
+	font-weight: 400;
+	letter-spacing: -0.02em;
+	line-height: 0.95;
+}
+
+/* El renglón de arriba grita y se queda quieto; el de abajo llega patinando. */
+@media (prefers-reduced-motion: no-preference) {
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		h2 .acento {
+			animation: patinar linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 38%;
+		}
+	}
+}
+
+@keyframes patinar {
+	from {
+		translate: 1.1em;
+	}
+}

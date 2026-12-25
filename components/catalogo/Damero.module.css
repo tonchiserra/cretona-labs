@@ -1,0 +1,56 @@
+.damero {
+	position: absolute;
+	inset: 0 0 0 auto;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	/* En berenjena tocaría el petróleo del pie. */
+	fill: var(--hueso);
+}
+
+/* Se despegó: cayó hasta el piso y quedó apoyado de costado. */
+.suelto {
+	transform-box: fill-box;
+	transform-origin: 50% 50%;
+	translate: -210px 540px;
+	rotate: -24deg;
+}
+
+@media (min-width: 60rem) {
+	.damero {
+		width: 62%;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.suelto {
+		animation: despegarse 1.3s 700ms both;
+	}
+}
+
+@keyframes despegarse {
+	from {
+		translate: 0 0;
+		rotate: 0deg;
+		animation-timing-function: ease-in-out;
+	}
+
+	/* Primero se afloja de una punta. */
+	35% {
+		translate: -40px 6px;
+		rotate: -10deg;
+		animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+	}
+
+	78% {
+		translate: -190px 552px;
+		rotate: -31deg;
+		animation-timing-function: ease-out;
+	}
+
+	88% {
+		translate: -202px 520px;
+		rotate: -20deg;
+		animation-timing-function: ease-in;
+	}
+}

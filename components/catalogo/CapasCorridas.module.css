@@ -1,0 +1,30 @@
+.capas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	fill: var(--coral);
+}
+
+.corridas {
+	translate: 120px;
+}
+
+@media (min-width: 60rem) {
+	.capas {
+		left: 38%;
+		width: 62%;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.corridas {
+		animation: correrse 500ms steps(3, end) 600ms both;
+	}
+}
+
+@keyframes correrse {
+	from {
+		translate: 0;
+	}
+}

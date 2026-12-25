@@ -1,0 +1,54 @@
+.pieza {
+	position: absolute;
+	inset: 0;
+}
+
+.foto {
+	position: absolute;
+	right: -22%;
+	bottom: -12%;
+	width: auto;
+	max-width: none;
+	height: 122%;
+	aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 60rem) {
+	.foto {
+		right: -1%;
+		bottom: -8%;
+		height: 104%;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Se imprime de abajo para arriba, una capa por paso. Los topes saltean el aire que trae la foto. */
+	.foto {
+		animation: imprimir 1.9s steps(44, end) 250ms both;
+	}
+
+	/* Se queda un poco atrás del scroll, para que las ondas pasen por detrás. */
+	@supports ((animation-timeline: view()) and (animation-range: exit)) {
+		.pieza {
+			animation: quedarse linear both;
+			animation-timeline: view();
+			animation-range: exit 0% exit 100%;
+		}
+	}
+}
+
+@keyframes imprimir {
+	from {
+		clip-path: inset(86% 0 0);
+	}
+
+	to {
+		clip-path: inset(8% 0 0);
+	}
+}
+
+@keyframes quedarse {
+	to {
+		translate: 0 14%;
+	}
+}
