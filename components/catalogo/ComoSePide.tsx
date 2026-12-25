@@ -12,15 +12,15 @@ const ComoSePide = ({ demora, children }: Props) => (
 		<ol className={styles.pasos}>
 			<li>
 				<h3>Elegís la pieza y los colores</h3>
-				<p>En la página de cada producto la ves en 3D y le cambiás la combinación.</p>
+				<p>En la página de cada producto la ves en 3D y le probás las combinaciones.</p>
 			</li>
 			<li>
 				<h3>Nos escribís por WhatsApp</h3>
-				<p>El mensaje ya sale armado con lo que elegiste. Ahí arreglamos el pago y la entrega.</p>
+				<p>El mensaje ya sale escrito con lo que elegiste. Por ahí arreglamos el precio, el pago y la entrega.</p>
 			</li>
 			<li>
 				<h3>La imprimimos para vos</h3>
-				<p>Cada pieza se hace a pedido, capa por capa. No tenemos stock juntando polvo.{demora && ` ${demora}`}</p>
+				<p>Con todo arreglado prendemos la impresora. Acá no hay stock juntando polvo.{demora && ` ${demora}`}</p>
 			</li>
 		</ol>
 	</section>

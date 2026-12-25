@@ -12,7 +12,7 @@ import Marcas from "./Marcas"
 import styles from "./Escenario.module.css"
 
 type Props = {
-	producto: Pick<Producto, "nombre" | "slug" | "partes" | "medidas" | "combinaciones">
+	producto: Pick<Producto, "nombre" | "slug" | "precio" | "partes" | "medidas" | "combinaciones">
 	// La dirección pública, para el mensaje de WhatsApp.
 	url: string
 	children: ReactNode
@@ -81,7 +81,7 @@ const marcarLineas = (marcas: HTMLElement[], id: IdDeEscena, { avance, salida }:
 // Todo lo que se mueve: el canvas fijo detrás de las escenas, atado al scroll, y la combinación elegida.
 // Hasta que carga el 3D, o si no puede, cada escena muestra su foto.
 const Escenario = ({ producto, url, children }: Props) => {
-	let { nombre, slug, partes, medidas, combinaciones } = producto
+	let { nombre, slug, precio, partes, medidas, combinaciones } = producto
 	let raiz = useRef<HTMLDivElement>(null)
 	let lienzo = useRef<HTMLDivElement>(null)
 	let vara = useRef<HTMLDivElement>(null)
@@ -96,7 +96,7 @@ const Escenario = ({ producto, url, children }: Props) => {
 	let guion = useMemo(() => armarGuion(datos), [datos])
 	let colores = combinaciones[elegida]?.colores
 
-	let mensaje = mensajeDePedido({ nombre, combinacion: combinaciones.length > 1 ? combinaciones[elegida].nombre : undefined, url })
+	let mensaje = mensajeDePedido({ nombre, combinacion: combinaciones.length > 1 ? combinaciones[elegida].nombre : undefined, sinPrecio: precio === null, url })
 	useAnunciarPedido(mensaje)
 
 	let ultimosColores = useRef(colores)

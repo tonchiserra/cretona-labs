@@ -14,18 +14,27 @@ export const entero = (numero: number): string => ENTERO.format(numero)
 
 const CUANTAS = ["", "una", "dos", "tres", "cuatro", "cinco", "seis"]
 
-// El título de cada escena es fijo. El texto lo puede cambiar el panel; si lo deja vacío, va este.
+// El título de cada escena es fijo. El texto lo puede cambiar el panel; si lo deja vacío, va este. Son los mismos para
+// una lámpara y para un florero: hablan de "la pieza" o de los colores, nunca de "ella" o "la tuya".
 export const textosDe = ({ textos, partes, combinaciones }: Producto) => {
 	let conVarias = combinaciones.length > 1
 	return {
-		impresion: { titulo: "Vos bajás, ella sube", texto: textos.impresion || "Acá tarda lo que tardes vos. En la impresora, bastante más." },
-		cerca: { titulo: "Vení, acercate", texto: textos.cerca || "¿Ves las rayitas? Son las capas. Así se hizo." },
-		partes: { titulo: `Son ${CUANTAS[partes.length] ?? partes.length}`, texto: textos.partes || "Cada parte se imprime por su lado. Después se juntan." },
-		medidas: { titulo: "Hacele lugar", texto: textos.medidas || "Medí antes el estante. Después no digas que no te avisamos." },
+		// El espacio duro es para que no corte en "la".
+		impresion: { titulo: "Vos bajás, la\u00a0pieza sube", texto: textos.impresion || "Así se imprime, de abajo para arriba. En la impresora tarda bastante más que vos." },
+		cerca: { titulo: "Vení, acercate", texto: textos.cerca || "Esas rayitas son las capas, una arriba de la otra. La pieza que te llega también las tiene." },
+		partes: { titulo: `Son ${CUANTAS[partes.length] ?? partes.length} partes`, texto: textos.partes || "Se imprimen por separado, por eso cada una puede ir de otro color. Después se juntan." },
+		medidas: { titulo: "Hacele lugar", texto: textos.medidas || "Medí el estante antes de pedir. Después no digas que no te avisamos." },
 		colores: conVarias
-			? { titulo: "Elegí la tuya", texto: textos.colores || "Probalas todas. No se ofende ninguna." }
-			: { titulo: "Viene así", texto: textos.colores || "Un solo color, pero le queda bárbaro." }
+			? { titulo: "Elegí los colores", texto: textos.colores || "Probá todas las combinaciones, que ninguna se ofende. El pedido sale con la que dejes elegida." }
+			: { titulo: "Viene así", texto: textos.colores || "Por ahora hay una sola combinación, y le queda bárbara." }
 	}
+}
+
+// Lo que se lee en Google y al compartir el link, donde la frase sola no alcanza para saber qué es.
+export const descripcionDe = ({ nombre, frase, combinaciones }: Pick<Producto, "nombre" | "frase" | "combinaciones">): string => {
+	let inicio = frase || nombre
+	let punto = /[.!?…]$/.test(inicio) ? "" : "."
+	return `${inicio}${punto} Se imprime en 3D a pedido${combinaciones.length > 1 ? `, en ${combinaciones.length} combinaciones de color` : ""}.`
 }
 
 // Cuánto ocupa una letra del título, en em y a ojo. Alcanza para que el nombre entre en su lugar.

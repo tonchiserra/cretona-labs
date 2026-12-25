@@ -84,7 +84,7 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 		),
 		cierre: (
 			<div className={styles.texto}>
-				<h2>¿La hacemos? <Elegida /></h2>
+				<h2>¿Prendemos la impresora? <Elegida /></h2>
 				<p className={styles.monto}>{precioEscrito}</p>
 				<p className={styles.demora}>Se imprime a pedido.{ajustes.demora && <> {ajustes.demora}</>}</p>
 				<Pedir numero={ajustes.whatsapp} />
@@ -96,7 +96,7 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 
 	return (
 		<main>
-			<Escenario producto={{ nombre, slug, partes, medidas, combinaciones }} url={urlDeProducto(slug)}>
+			<Escenario producto={{ nombre, slug, precio, partes, medidas, combinaciones }} url={urlDeProducto(slug)}>
 				{guion.map(({ id }) => <Escena key={id} id={id}>{escenas[id]}</Escena>)}
 			</Escenario>
 

@@ -33,7 +33,8 @@ test("la dirección sale del nombre", () => {
 
 test("el mensaje de WhatsApp lleva la pieza, la combinación y el link", () => {
 	let mensaje = mensajeDePedido({ nombre: "Lámpara Hongo", combinacion: "Crema con pie bordó", url: "https://x.test/productos/lampara-hongo" })
-	assert.equal(mensaje, "¡Hola! Quiero pedir Lámpara Hongo en crema con pie bordó.\nhttps://x.test/productos/lampara-hongo")
+	assert.equal(mensaje, "¡Hola! Quiero pedir esta pieza: Lámpara Hongo, en crema con pie bordó.\nhttps://x.test/productos/lampara-hongo")
+	assert.equal(mensajeDePedido({ nombre: "Bowl Gajo", sinPrecio: true, url: "https://x.test" }), "¡Hola! Quiero pedir esta pieza: Bowl Gajo. ¿Me pasás el precio?\nhttps://x.test")
 	let link = new URL(linkDeWhatsapp("5493460000000", mensaje)!)
 	assert.equal(link.pathname, "/5493460000000")
 	assert.equal(link.searchParams.get("text"), mensaje)

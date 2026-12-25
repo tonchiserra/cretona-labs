@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import PaginaDeProducto from "@/components/producto/PaginaDeProducto"
+import { descripcionDe } from "@/components/producto/textos"
 import { traerAjustes, traerPublicados } from "@/lib/catalogo/datos"
 import { INDEXAR, SITIO } from "@/lib/catalogo/sitio"
 
@@ -21,7 +22,7 @@ export const generateMetadata = async ({ params }: PageProps<"/productos/[slug]"
 	let producto = (await traerPublicados()).find(otro => otro.slug === slug)
 	if (!producto) return { title: "Esta página no existe", robots: { index: false } }
 
-	let descripcion = producto.frase || `${producto.nombre}, impresa en 3D a pedido por Cretona Labs.`
+	let descripcion = descripcionDe(producto)
 	return {
 		metadataBase: new URL(SITIO),
 		title: producto.nombre,

@@ -9,7 +9,7 @@ const enMinuscula = (texto: string): string => texto.charAt(0).toLocaleLowerCase
 // El segundo renglón del cierre: la combinación que quedó elegida.
 export const Elegida = () => {
 	let { combinaciones, elegida } = useProductoEnEscena()
-	return combinaciones.length > 1 && <i>en {enMinuscula(combinaciones[elegida].nombre)}</i>
+	return combinaciones.length > 1 && <i>Va en {enMinuscula(combinaciones[elegida].nombre)}.</i>
 }
 
 export const Pedir = ({ numero }: { numero: string }) => {

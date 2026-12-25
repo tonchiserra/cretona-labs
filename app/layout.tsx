@@ -10,7 +10,7 @@ const cuerpo = DM_Sans({ subsets: ["latin"], variable: "--fuente-texto" })
 export const metadata: Metadata = {
 	metadataBase: new URL(SITIO),
 	title: { default: "Cretona Labs", template: "%s | Cretona Labs" },
-	description: "Cosas lindas para la casa, impresas en 3D, con curvas y mucho color.",
+	description: "Objetos para la casa con curvas de los 70 y mucho color, impresos en 3D a pedido. Elegís los colores y nos escribís por WhatsApp.",
 	openGraph: { type: "website", siteName: "Cretona Labs", locale: "es_AR" },
 	twitter: { card: "summary_large_image" },
 	robots: { index: INDEXAR, follow: INDEXAR }

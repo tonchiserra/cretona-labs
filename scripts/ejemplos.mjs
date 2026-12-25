@@ -80,11 +80,11 @@ const cargar = async ({ numero, partes = [], combinaciones = [], ...datos }) => 
 
 const PRODUCTOS = [
 	{
-		numero: 1, pieza: "hongo", slug: "lampara-hongo", nombre: "Lámpara Hongo", frase: "Prendida, te cambia el living.",
+		numero: 1, pieza: "hongo", slug: "lampara-hongo", nombre: "Lámpara Hongo", frase: "De día es un hongo. De noche es la luz del living.",
 		combinaciones: [["Crema con pie bordó", "#7a2a20", "#f3ead6"], ["Celeste con pie azul", "#2a4a9a", "#a9c3e6"], ["Manteca con pie verde oliva", "#55663c", "#f2d98b"]]
 	},
 	{
-		numero: 2, pieza: "onda", slug: "florero-onda", nombre: "Florero Onda", frase: "Lindo con flores. Y sin flores, también.",
+		numero: 2, pieza: "onda", slug: "florero-onda", nombre: "Florero Onda", frase: "Se banca estar sin flores.",
 		combinaciones: [["Naranja", "#e8622c"], ["Celeste", "#8fb7d9"], ["Crema", "#f3ead6"]]
 	},
 	{
@@ -97,7 +97,7 @@ const PRODUCTOS = [
 		combinaciones: [["Azul", "#2a4a9a"], ["Lila", "#d3b3c8"], ["Verde oliva", "#55663c"]]
 	},
 	{
-		numero: 5, pieza: "bolas", slug: "florero-bolas", nombre: "Florero Bolas", frase: "Para una sola flor, pero con presencia.",
+		numero: 5, pieza: "bolas", slug: "florero-bolas", nombre: "Florero Bolas", frase: "Con una sola flor ya está.",
 		combinaciones: [["Verde oliva con cuello rosa", "#55663c", "#e59a86"], ["Amarillo con cuello celeste", "#f0b52e", "#8fb7d9"], ["Bordó con cuello crema", "#7a2a20", "#f3ead6"]]
 	},
 	{
@@ -112,13 +112,13 @@ const PRODUCTOS = [
 
 const BANNERS = [
 	{
-		lugar: "principal", titulo: "Decoración con dopamina", acento: "",
-		texto: "Lámparas, floreros y objetos para la casa, impresos en 3D a pedido.",
+		lugar: "principal", titulo: "Sacale lo beige a tu casa", acento: "",
+		texto: "Lámparas, floreros y macetas con curvas de los 70, impresos en 3D a pedido.",
 		boton: "Ver los productos", enlace: "/#productos"
 	},
 	{
-		lugar: "secundario", titulo: "De los 70, con impresora 3D", acento: "",
-		texto: "Curvas, pliegues y colores que se animan. Las formas de esa época, hechas de a una y con varios colores para elegir.",
+		lugar: "secundario", titulo: "Los 70 tenían razón", acento: "",
+		texto: "Una lámpara podía ser naranja y tener forma de hongo, y nadie pedía explicaciones. De ahí salen nuestras piezas. Las imprimimos de a una y vos elegís los colores.",
 		boton: "", enlace: ""
 	}
 ]
