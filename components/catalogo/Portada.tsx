@@ -8,12 +8,15 @@ import styles from "./Portada.module.css"
 
 // La que se prende en la escena. Si no está publicada, la escena se ve igual pero sin el link.
 const LAMPARA = "lampara-hongo"
+// El que está adelante de todo, con la tablet.
+const DESTACADO = "soporte-persiana"
 
 type Props = { banner: Banner, productos: Producto[] }
 
 const Portada = ({ banner, productos }: Props) => {
 	let { titulo, acento, texto, enlace, imagen, imagenAlt } = banner
 	let lampara = productos.find(({ slug }) => slug === LAMPARA)
+	let destacado = productos.find(({ slug }) => slug === DESTACADO)
 
 	return (
 		<section className={styles.portada} data-portada data-fondo="muro" data-quieta={imagen ? true : undefined}>
@@ -24,7 +27,10 @@ const Portada = ({ banner, productos }: Props) => {
 				<div className={styles.texto}>
 					<h1 className={styles.titulo}>{[titulo, acento].filter(Boolean).join(" ")}</h1>
 					{texto && <p className={styles.bajada}>{texto}</p>}
-					{banner.boton && <Enlace href={enlace} className={boton.boton}>{banner.boton}</Enlace>}
+					<div className={styles.acciones}>
+						{banner.boton && <Enlace href={enlace} className={boton.boton}>{banner.boton}</Enlace>}
+						{!imagen && destacado && <Link href={`/productos/${destacado.slug}`} className={styles.destacado}>Ver el {destacado.nombre}</Link>}
+					</div>
 				</div>
 				{!imagen && lampara && (
 					<div className={styles.deNoche}>

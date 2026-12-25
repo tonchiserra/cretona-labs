@@ -57,9 +57,24 @@
 	max-width: 24rem;
 }
 
+/* El precio es lo segundo que se busca, después del nombre. */
+.precio,
+.monto {
+	font-size: clamp(2rem, min(9vw, 5svh), 3rem);
+	font-weight: 500;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+}
+
 .precio {
-	margin-top: 0.4rem;
-	color: var(--gris);
+	margin-top: clamp(0.5rem, 1.6svh, 1.25rem);
+}
+
+/* "Consultanos el precio" es una frase, no un número: así de grande gritaría. */
+:is(.precio, .monto)[data-a-consultar] {
+	font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+	letter-spacing: -0.015em;
+	line-height: 1.2;
 }
 
 /* ---------- Texto de las escenas ---------- */
@@ -98,13 +113,6 @@
 .datos dt {
 	color: var(--gris);
 	font-weight: 400;
-}
-
-.monto {
-	font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
-	font-weight: 500;
-	letter-spacing: -0.015em;
-	line-height: 1.2;
 }
 
 .demora {

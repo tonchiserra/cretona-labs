@@ -1,6 +1,7 @@
 import Link from "next/link"
 import type { CSSProperties, ReactNode } from "react"
 import Tarjeta from "@/components/catalogo/Tarjeta"
+import { enUsoDe } from "@/lib/catalogo/enUso"
 import { armarGuion, type IdDeEscena } from "@/lib/catalogo/guion"
 import { urlDeProducto } from "@/lib/catalogo/sitio"
 import type { Ajustes, Producto } from "@/lib/catalogo/tipos"
@@ -21,6 +22,7 @@ const Texto = ({ children }: { children: string }) => <p className={styles.parra
 const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 	let { nombre, slug, frase, precio, partes, medidas, combinaciones } = producto
 	let textos = textosDe(producto)
+	let uso = enUsoDe(slug)
 	let { palabra, renglones } = medirNombre(nombre)
 	let precioEscrito = precio === null ? "Consultanos el precio" : pesos(precio)
 
@@ -30,7 +32,7 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 				<h1 className={styles.nombre}>{nombre}</h1>
 				<div>
 					{frase && <p className={styles.frase}>{frase}</p>}
-					<p className={styles.precio}>{precioEscrito}</p>
+					<p className={styles.precio} data-a-consultar={precio === null || undefined}>{precioEscrito}</p>
 				</div>
 			</div>
 		),
@@ -38,6 +40,12 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 			<div className={styles.texto}>
 				<h2>{textos.cerca.titulo}</h2>
 				<Texto>{textos.cerca.texto}</Texto>
+			</div>
+		),
+		uso: uso && (
+			<div className={styles.texto}>
+				<h2>{uso.titulo}</h2>
+				<Texto>{uso.texto}</Texto>
 			</div>
 		),
 		partes: (
@@ -74,19 +82,19 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 		cierre: (
 			<div className={styles.texto}>
 				<h2>¿Arrancamos? <Elegida /></h2>
-				<p className={styles.monto}>{precioEscrito}</p>
+				<p className={styles.monto} data-a-consultar={precio === null || undefined}>{precioEscrito}</p>
 				<p className={styles.demora}>Se hace a pedido.{ajustes.demora && <> {ajustes.demora}</>}</p>
 				<Pedir numero={ajustes.whatsapp} />
 			</div>
 		)
 	}
 
-	let guion = armarGuion({ partes: partes.length, conMedidas: medidas !== null, conColores: combinaciones.length > 0 })
+	let guion = armarGuion({ partes: partes.length, enUso: uso !== null, conMedidas: medidas !== null, conColores: combinaciones.length > 0 })
 
 	return (
 		<main>
-			<Escenario producto={{ nombre, slug, precio, partes, medidas, combinaciones }} url={urlDeProducto(slug)}>
-				{guion.map(({ id }) => <Escena key={id} id={id}>{escenas[id]}</Escena>)}
+			<Escenario producto={{ nombre, slug, precio, partes, medidas, combinaciones }} tablet={uso?.tablet ?? null} url={urlDeProducto(slug)}>
+				{guion.map(({ id }) => <Escena key={id} id={id} otraFoto={id === "uso" ? uso?.foto : undefined}>{escenas[id]}</Escena>)}
 			</Escenario>
 
 			{otros.length > 0 && (

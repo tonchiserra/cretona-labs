@@ -91,6 +91,21 @@
 	text-wrap: pretty;
 }
 
+.acciones {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 1.5rem;
+}
+
+.destacado {
+	padding-block: 0.75rem;
+	color: inherit;
+	font-weight: 500;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.35em;
+}
+
 @media (orientation: portrait) {
 	.portada {
 		height: 230svh;
@@ -106,11 +121,18 @@
 	}
 
 	.titulo {
-		font-size: clamp(2.75rem, 12.5vw, 5rem);
+		font-size: clamp(2.25rem, 12.5vw, 5rem);
 	}
 
 	.bajada {
 		margin-block: 0.9rem 1.25rem;
+	}
+
+	/* Abajo, al pie del soporte: arriba se pisaría con la lámpara. */
+	.destacado {
+		position: absolute;
+		bottom: 1rem;
+		left: 0;
 	}
 }
 

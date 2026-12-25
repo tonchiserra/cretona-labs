@@ -20,8 +20,10 @@ import {
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import { NEUTRO, type Color } from "../catalogo/colores"
 import { FOTO, POSE, SEPARACION, type Estado } from "../catalogo/guion"
+import type { Tablet } from "../catalogo/enUso"
 import type { Medidas, Parte } from "../catalogo/tipos"
 import { ponerLucesDeEstudio } from "./luces"
+import { crearTablet } from "./tablet"
 
 export type ParteEnEscena = Pick<Parte, "giro" | "altura"> & {
 	// En mm, con Y para arriba. En el panel sale del STL recién leído; en la web, del GLB.
@@ -41,6 +43,8 @@ export const AIRE = 1.32
 const PIXELES = 4_500_000
 const QUIETO = 0.0004
 const VELOCIDAD = 9
+// Desde qué altura baja la tablet, en mm: afuera del cuadro, también en un celular.
+const DESDE_ARRIBA = 480
 // Cuánto tarda en cambiar de color, en segundos.
 const PINTAR = 0.75
 
@@ -83,7 +87,7 @@ const crearMaterial = ({ pintado, antes }: Uniformes) => {
 	return material
 }
 
-export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
+export const crearEscenaDeProducto = (partes: ParteEnEscena[], tablet: Tablet | null = null) => {
 	let canvas = document.createElement("canvas")
 	let render = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" })
 	render.toneMapping = NeutralToneMapping
@@ -106,6 +110,10 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 	})
 	let pieza = new Group()
 	if (mallas.length > 0) pieza.add(...mallas)
+	// Gira con la pieza, pero no cuenta para las medidas ni para el encuadre.
+	let puesta = tablet && crearTablet(tablet)
+	if (puesta) pieza.add(puesta.grupo)
+	let recostada = ((tablet?.inclinacion ?? 0) * Math.PI) / 180
 	escena.add(pieza)
 
 	let caja = new Box3()
@@ -171,6 +179,14 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 		pieza.rotation.y = actual.giro + propio
 		// Se abren hacia arriba y abajo desde el medio, para que la pieza no se vaya del cuadro.
 		mallas.forEach((malla, i) => { malla.position.y = (i - (mallas.length - 1) / 2) * medida.y * SEPARACION * actual.separacion })
+		if (tablet && puesta) {
+			// Baja siguiendo el respaldo, así no atraviesa nada.
+			let falta = (1 - actual.puesta) * DESDE_ARRIBA
+			let [x, y, z] = tablet.centro
+			puesta.grupo.visible = actual.puesta > 0.001
+			puesta.grupo.position.set(x, y + Math.cos(recostada) * falta, z - Math.sin(recostada) * falta)
+			puesta.grupo.rotation.x = -recostada
+		}
 		piso.visible = actual.separacion < 0.98
 		sombra.opacity = 0.2 * (1 - actual.separacion)
 		encuadrar()
@@ -325,6 +341,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 				geometry.dispose()
 				material.dispose()
 			})
+			puesta?.destruir()
 			piso.geometry.dispose()
 			sombra.dispose()
 			render.dispose()

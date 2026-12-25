@@ -7,6 +7,7 @@ const ANGOSTA: Pantalla = { ancho: 390, alto: 664, lienzo: 745, angosta: true }
 
 const LAMPARA = armarGuion({ partes: 2, conMedidas: true, conColores: true })
 const FLORERO = armarGuion({ partes: 1, conMedidas: true, conColores: true })
+const SOPORTE = armarGuion({ partes: 1, enUso: true, conMedidas: true, conColores: true })
 
 // Cada escena ocupa una pantalla más lo que dura, como en la página.
 const tramosDe = (guion: typeof LAMPARA, alto: number): Tramo[] => {
@@ -27,11 +28,12 @@ const recorrer = (guion: typeof LAMPARA, pantalla: Pantalla, paso: number): Esta
 test("las escenas van en orden y las partes solo si hay más de una", () => {
 	assert.deepEqual(LAMPARA.map(({ id }) => id), ["portada", "cerca", "partes", "medidas", "colores", "cierre"])
 	assert.deepEqual(FLORERO.map(({ id }) => id), ["portada", "cerca", "medidas", "colores", "cierre"])
-	assert.deepEqual(armarGuion({ partes: 0, conMedidas: false, conColores: false }).map(({ id }) => id), ["portada", "cierre"])
+	assert.deepEqual(SOPORTE.map(({ id }) => id), ["portada", "cerca", "uso", "medidas", "colores", "cierre"])
+	assert.deepEqual(armarGuion({ partes: 0, enUso: true, conMedidas: false, conColores: false }).map(({ id }) => id), ["portada", "cierre"])
 })
 
 test("en pantalla ancha la pieza alterna de lado", () => {
-	for (let guion of [LAMPARA, FLORERO]) {
+	for (let guion of [LAMPARA, FLORERO, SOPORTE]) {
 		guion.forEach(({ lado, ancha }, i) => {
 			assert.equal(lado, i % 2 === 0 ? "derecha" : "izquierda")
 			assert.equal(ancha.x > 0.5, lado === "derecha")
@@ -65,7 +67,7 @@ test("arranca en la pose de la foto, para que el reemplazo no se note", () => {
 })
 
 test("la pieza nunca pega un salto ni gira para atrás", () => {
-	for (let guion of [LAMPARA, FLORERO]) {
+	for (let guion of [LAMPARA, FLORERO, SOPORTE]) {
 		for (let pantalla of [ANCHA, ANGOSTA]) {
 			let estados = recorrer(guion, pantalla, 4)
 			for (let i = 1; i < estados.length; i++) {
@@ -92,6 +94,14 @@ test("mientras se lee, la pieza descansa donde tiene que estar", () => {
 	assert.equal(en("medidas", 0.5).altura, 0)
 	assert.ok(Math.abs(Math.sin(en("medidas", 0.5).giro)) < 1e-9)
 	assert.deepEqual(en("colores", 0.2), en("colores", 0.8))
+})
+
+test("lo que se le pone encima está apoyado en su escena y en ninguna otra", () => {
+	SOPORTE.forEach(({ id }, escena) => {
+		for (let avance of [0, 0.5, 1]) {
+			assert.equal(estadoEn(SOPORTE, { escena, avance, salida: 0 }, ANCHA).puesta, id === "uso" ? 1 : 0)
+		}
+	})
 })
 
 test("el cierre, que es donde se pide, se queda quieto un rato", () => {

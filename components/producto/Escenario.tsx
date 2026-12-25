@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { useAnunciarPedido } from "@/components/catalogo/Pedido"
+import type { Tablet } from "@/lib/catalogo/enUso"
 import { armarGuion, estadoEn, momentoEn, type IdDeEscena, type Momento, type Pantalla, type Tramo } from "@/lib/catalogo/guion"
 import type { Producto } from "@/lib/catalogo/tipos"
 import { mensajeDePedido } from "@/lib/catalogo/whatsapp"
@@ -12,6 +13,8 @@ import styles from "./Escenario.module.css"
 
 type Props = {
 	producto: Pick<Producto, "nombre" | "slug" | "precio" | "partes" | "medidas" | "combinaciones">
+	// La que se le apoya, si es un soporte.
+	tablet: Tablet | null
 	// La dirección pública, para el mensaje de WhatsApp.
 	url: string
 	children: ReactNode
@@ -73,7 +76,7 @@ const marcarLineas = (marcas: HTMLElement[], id: IdDeEscena, { avance, salida }:
 
 // Todo lo que se mueve: el canvas fijo detrás de las escenas, atado al scroll, y la combinación elegida.
 // Hasta que carga el 3D, o si no puede, cada escena muestra su foto.
-const Escenario = ({ producto, url, children }: Props) => {
+const Escenario = ({ producto, tablet, url, children }: Props) => {
 	let { nombre, slug, precio, partes, medidas, combinaciones } = producto
 	let raiz = useRef<HTMLDivElement>(null)
 	let lienzo = useRef<HTMLDivElement>(null)
@@ -86,8 +89,8 @@ const Escenario = ({ producto, url, children }: Props) => {
 	let quieta = useMedia(QUIETA)
 
 	let guion = useMemo(
-		() => armarGuion({ partes: partes.length, conMedidas: medidas !== null, conColores: combinaciones.length > 0 }),
-		[partes, medidas, combinaciones]
+		() => armarGuion({ partes: partes.length, enUso: tablet !== null, conMedidas: medidas !== null, conColores: combinaciones.length > 0 }),
+		[partes, tablet, medidas, combinaciones]
 	)
 	let colores = combinaciones[elegida]?.colores
 
@@ -190,7 +193,7 @@ const Escenario = ({ producto, url, children }: Props) => {
 				let { cargarModelo, crearEscenaDeProducto } = await import("@/lib/tres/producto")
 				let geometrias = await Promise.all(partes.map(({ modelo }) => cargarModelo(modelo)))
 				if (!montada) return
-				let lista = crearEscenaDeProducto(partes.map((parte, i) => ({ ...parte, geometria: geometrias[i] })))
+				let lista = crearEscenaDeProducto(partes.map((parte, i) => ({ ...parte, geometria: geometrias[i] })), tablet)
 				armada = lista
 				await lista.preparacion
 				await terminarTransicion()
@@ -241,7 +244,7 @@ const Escenario = ({ producto, url, children }: Props) => {
 			festejar.current = null
 			ponerModo("foto")
 		}
-	}, [quieta, partes, guion])
+	}, [quieta, partes, tablet, guion])
 
 	let girar = useCallback((cuanto: number) => pieza.current?.empujar(cuanto), [])
 	let escuchar = useCallback((oyente: Oyente) => {

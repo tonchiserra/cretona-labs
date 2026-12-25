@@ -133,7 +133,7 @@ const Dia = () => {
 				<source media="(orientation: portrait)" srcSet="/portada/angosto-tapa.webp" width={1080} height={1920} />
 				<img
 					src="/portada/ancho-tapa.webp"
-					alt="Una lámpara con forma de hongo, un florero azul, un bowl amarillo y un florero de bolas, al sol de la mañana"
+					alt="Una lámpara con forma de hongo, un soporte naranja con una tablet apoyada y dos floreros, al sol de la mañana"
 					width={2400}
 					height={1350}
 					fetchPriority="high"

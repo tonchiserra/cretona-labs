@@ -67,6 +67,25 @@ test("sin WebGL se ve todo con fotos y se puede pedir igual", async ({ page }) =
 	await expect(cierre(page)).toBeVisible()
 })
 
+test("el soporte se muestra con una tablet, también sin WebGL", async ({ page }) => {
+	let slug = "soporte-persiana"
+	let { datos } = await pedir(`/rest/v1/productos?select=slug&slug=eq.${slug}`)
+	test.skip(datos.length === 0, "El soporte no está publicado.")
+	let uso = page.locator("[data-escena=uso]")
+
+	await page.goto(`/productos/${slug}`)
+	await expect(page.locator("[data-modo=viva]")).toBeVisible({ timeout: 20_000 })
+	await page.evaluate(y => scrollTo(0, y), await uso.evaluate(escena => escena.getBoundingClientRect().top + scrollY + 40))
+	await expect(uso.getByRole("heading")).toHaveCSS("opacity", "1")
+
+	await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
+	await page.goto(`/productos/${slug}`)
+	await expect(page.locator("[data-modo=fija]")).toBeVisible()
+	let foto = uso.getByRole("img", { name: /tablet/ })
+	await foto.scrollIntoViewIfNeeded()
+	await expect.poll(() => foto.evaluate((imagen: HTMLImageElement) => imagen.naturalWidth)).toBeGreaterThan(0)
+})
+
 test("con animaciones reducidas es accesible y no desborda", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" })
 	for (let width of [320, 768, 1440]) {

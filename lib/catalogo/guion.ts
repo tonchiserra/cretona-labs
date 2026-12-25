@@ -9,6 +9,8 @@ export type Estado = {
 	altura: number
 	// Cuánto se separan las partes, de 0 (armada) a 1.
 	separacion: number
+	// Cuánto bajó lo que se le pone encima, de 0 (afuera del cuadro) a 1 (apoyado).
+	puesta: number
 	// Dónde va en el cuadro, en fracciones del ancho y del alto. 0 es el centro; 0.25, un cuarto a la derecha o arriba.
 	x: number
 	y: number
@@ -21,6 +23,7 @@ export const POSE: Estado = {
 	giro: -0.55,
 	altura: 0.17,
 	separacion: 0,
+	puesta: 0,
 	x: 0,
 	y: 0,
 	escala: 1
@@ -32,7 +35,7 @@ export const FOTO = { ancho: 960, alto: 1200 }
 // Cuánto se corre cada parte de la de al lado cuando se separan, en altos de la pieza.
 export const SEPARACION = 0.32
 
-export type IdDeEscena = "portada" | "cerca" | "partes" | "medidas" | "colores" | "cierre"
+export type IdDeEscena = "portada" | "cerca" | "uso" | "partes" | "medidas" | "colores" | "cierre"
 
 // El marco de la foto en la pantalla: su centro y su tamaño, en fracciones. La foto fija usa el mismo.
 export type Caja = { x: number, y: number, ancho: number, alto: number }
@@ -70,11 +73,13 @@ const AL_COSTADO: Caja = { x: 0.735, y: 0.51, ancho: 0.62, alto: 1.06 }
 
 export type DatosDelGuion = {
 	partes: number
+	// Si se muestra con algo puesto, como un soporte con su tablet.
+	enUso?: boolean
 	conMedidas: boolean
 	conColores: boolean
 }
 
-export const armarGuion = ({ partes, conMedidas, conColores }: DatosDelGuion): Escena[] => {
+export const armarGuion = ({ partes, enUso = false, conMedidas, conColores }: DatosDelGuion): Escena[] => {
 	let bocetos: (Boceto | false)[] = [
 		{
 			id: "portada",
@@ -92,6 +97,19 @@ export const armarGuion = ({ partes, conMedidas, conColores }: DatosDelGuion): E
 				{ en: 0, giro: 0.3, altura: 0.12 },
 				{ en: 0.5, giro: 3.5, altura: 0.4, tamanio: 1.12, pareja: true },
 				{ en: 1, giro: 6.7, altura: 0.14, tamanio: 1, pareja: true }
+			]
+		},
+		partes > 0 && enUso && {
+			id: "uso",
+			dura: 1.1,
+			// Con lo de arriba puesto es más alta: va más chica y más abajo.
+			ancha: { y: 0.59 },
+			angosta: { x: 0.5, y: 0.75, ancho: 1.2, alto: 0.7 },
+			// Baja mientras llega la escena y se va con ella: así nunca cruza por atrás del texto. En el medio gira
+			// de a poco, de casi de frente a casi de perfil, para que se vea cómo queda apoyada.
+			tomas: [
+				{ en: 0, giro: 0.42, altura: 0.12, tamanio: 0.84, puesta: 1 },
+				{ en: 1, giro: 0.95, altura: 0.16, pareja: true }
 			]
 		},
 		partes > 1 && {
@@ -183,8 +201,8 @@ const mezclar = <T extends Record<string, number>>(a: T, b: T, cuanto: number): 
 	Object.fromEntries(Object.keys(a).map(clave => [clave, a[clave] + (b[clave] - a[clave]) * cuanto])) as T
 )
 
-const soloPostura = ({ giro, altura, separacion, tamanio }: Toma): Postura => (
-	{ giro, altura, separacion, tamanio }
+const soloPostura = ({ giro, altura, separacion, puesta, tamanio }: Toma): Postura => (
+	{ giro, altura, separacion, puesta, tamanio }
 )
 
 const posturaEn = ({ tomas }: Escena, avance: number): Postura => {

@@ -116,7 +116,7 @@ const PRODUCTOS = [
 const BANNERS = [
 	{
 		lugar: "principal", titulo: "Sacale lo beige a tu casa", acento: "",
-		texto: "Lámparas, floreros y macetas con curvas de los 70, hechos a pedido.",
+		texto: "Lámparas, floreros y un soporte para la tablet, hechos a pedido.",
 		boton: "Ver los productos", enlace: "/#productos"
 	},
 	{
