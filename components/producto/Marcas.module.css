@@ -1,0 +1,116 @@
+/* La altura a la que va la impresión: sube con la pieza y le pasa por detrás. */
+.regla {
+	position: absolute;
+	inset: 0 0 auto;
+	height: 0;
+	border-top: 2px solid var(--linea);
+	opacity: 0;
+	transition: opacity 250ms ease-out;
+}
+
+/* Va arriba de la línea, donde todavía no hay nada impreso: así nunca tapa la pieza. */
+.lectura {
+	position: absolute;
+	bottom: 0.625rem;
+	right: 0.875rem;
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: clamp(1rem, 0.75rem + 0.75vw, 1.75rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: 800;
+	letter-spacing: -0.04em;
+	line-height: 1;
+}
+
+.grupo {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transition: opacity 200ms ease-out;
+}
+
+.lineas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	fill: none;
+	stroke: var(--linea);
+	stroke-width: 3;
+	stroke-linecap: round;
+}
+
+/* Se dibujan solas al llegar. */
+.lineas line {
+	stroke-dasharray: 1 2;
+	stroke-dashoffset: 1.02;
+	transition: stroke-dashoffset 200ms ease-in;
+}
+
+.grupo p {
+	position: absolute;
+	top: 0;
+	left: 0;
+	margin: 0;
+}
+
+.alto b,
+.ancho b {
+	display: block;
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: clamp(1.125rem, 0.85rem + 1.4vw, 2.25rem);
+	font-weight: 800;
+	letter-spacing: -0.045em;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+/* En el celu no entra al costado: va en la punta de la línea. */
+.alto b {
+	translate: -0.5rem calc(-100% - 0.75rem);
+}
+
+.ancho b {
+	translate: -50% 0;
+}
+
+.nombre {
+	width: max-content;
+}
+
+.nombre i {
+	display: block;
+	font-family: var(--fuente-acento), Georgia, serif;
+	font-size: clamp(1.25rem, 0.95rem + 0.9vw, 2.25rem);
+	line-height: 1;
+	/* Si una palabra no entra, por lo menos se corta como corresponde. */
+	hyphens: auto;
+	overflow-wrap: anywhere;
+	translate: 0 -54%;
+}
+
+@media (min-aspect-ratio: 1/1) {
+	.regla {
+		right: 52%;
+	}
+
+	.lectura {
+		right: auto;
+		left: 1.25rem;
+	}
+
+	.alto b {
+		translate: calc(-100% - 0.75rem) calc(var(--largo) * 0.5 - 50%);
+	}
+}
+
+/* El recorrido dice en qué escena se está y si la pieza ya llegó a su lugar. */
+.regla[data-activa],
+.grupo[data-activa] {
+	opacity: 1;
+}
+
+.grupo[data-activa] .lineas line {
+	stroke-dashoffset: 0;
+	transition: stroke-dashoffset 700ms var(--frenada) 80ms;
+}

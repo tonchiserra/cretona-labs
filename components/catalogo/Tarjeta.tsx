@@ -25,7 +25,8 @@ const Tarjeta = ({ producto }: { producto: Producto }) => {
 	let colores = { "--primero": `var(--${fondo})`, "--segundo": `var(--${segundoFondo ?? fondo})` } as CSSProperties
 
 	return (
-		<Link href={`/productos/${slug}`} className={styles.tarjeta}>
+		// La página tiene que estar lista antes del clic: si no, la pieza no tiene a dónde viajar.
+		<Link href={`/productos/${slug}`} prefetch className={styles.tarjeta}>
 			<div className={styles.cuadro} style={colores}>
 				<ViewTransition name={`fondo-${slug}`} share="fondo" default="none">
 					<div className={styles.fondo} />

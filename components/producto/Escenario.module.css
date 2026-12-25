@@ -1,0 +1,267 @@
+/* De atrás para adelante: los colores de las escenas, el escenario con la pieza y los textos. */
+.recorrido {
+	--diente: clamp(3.15rem, 7vw, 7rem);
+	--alto-de-diente: calc(var(--diente) * 0.43);
+	--tope: var(--alto-encabezado, 4.5rem);
+	--costado: clamp(1.25rem, 5vw, 5.5rem);
+
+	position: relative;
+	isolation: isolate;
+	overflow-x: clip;
+}
+
+.vara {
+	position: absolute;
+	height: 100svh;
+	visibility: hidden;
+}
+
+/* Hasta dónde acompaña la pieza: del principio de la portada al final del cierre. */
+.pista {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* Alto como la pantalla más grande del celu, la que queda cuando se esconde la barra de direcciones: así no
+   cambia de tamaño mientras scrolleás. */
+.escenario {
+	position: sticky;
+	top: 0;
+	overflow: clip;
+	height: 100lvh;
+}
+
+.lienzo,
+.lienzo canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.recorrido:not([data-modo="viva"]) .escenario {
+	visibility: hidden;
+}
+
+/* ---------- Escenas ---------- */
+
+.escena {
+	position: relative;
+	height: calc((1 + var(--dura)) * 100svh);
+	min-height: fit-content;
+	transition:
+		background-color 500ms ease-out,
+		color 500ms ease-out;
+}
+
+/* El color de cada escena entra cortando al anterior con los dientes de la hoja, y se corren mientras bajás. */
+.escena:not([data-escena="portada"])::before {
+	content: "";
+	position: absolute;
+	inset: auto calc(-1 * var(--diente)) calc(100% - 1px);
+	height: var(--alto-de-diente);
+	background: var(--fondo);
+	mask: var(--dientes) 50% 0 / var(--diente) 100% repeat-x;
+	transition: background-color 500ms ease-out;
+	pointer-events: none;
+}
+
+/* Los dientes que asoman al pie de la portada, también por encima del color que crece. */
+.escena[data-escena="portada"] + .escena::before {
+	view-transition-name: dientes-de-portada;
+}
+
+.fondo {
+	position: absolute;
+	inset: 0;
+	background: var(--fondo);
+	transition: background-color 500ms ease-out;
+}
+
+.escena[data-brota] {
+	/* Espera abajo a que la hoja lo termine de tapar. */
+	transition:
+		background-color 0s 700ms,
+		color 300ms ease-out;
+}
+
+.telon {
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+	pointer-events: none;
+}
+
+.brote {
+	position: sticky;
+	top: 0;
+	display: block;
+	width: 100%;
+	height: 100svh;
+	overflow: visible;
+	fill: var(--fondo);
+}
+
+/* La hoja mide 200 y su centro es 100, 100. */
+.brote path {
+	transform: translate(calc(var(--x) * 100vw - 100px), calc(var(--y) * 100svh - 100px)) rotate(0deg) scale(var(--tapa));
+	transform-origin: 100px 100px;
+	animation: brotar 700ms cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+@keyframes brotar {
+	from {
+		transform: translate(calc(var(--x) * 100vw - 100px), calc(var(--y) * 100svh - 100px)) rotate(-80deg) scale(0);
+	}
+}
+
+.escena {
+	--x: var(--x-angosta);
+	--y: var(--y-angosta);
+	--ancho: var(--ancho-angosta);
+	--alto: var(--alto-angosta);
+	--tapa: 9;
+}
+
+.cuadro {
+	position: sticky;
+	z-index: 2;
+	top: 0;
+	display: grid;
+	min-height: 100svh;
+	overflow-x: clip;
+}
+
+/* La caja de la foto es la misma en la que el guion pone a la pieza: por eso coinciden. */
+.caja {
+	position: absolute;
+	top: calc(var(--y) * 100svh);
+	left: calc(var(--x) * 100%);
+	width: min(calc(var(--ancho) * 100%), calc(var(--alto) * 80svh));
+	aspect-ratio: 4 / 5;
+	translate: -50% -50%;
+	cursor: grab;
+	/* De costado gira la pieza; para arriba y abajo la página scrollea como siempre. */
+	touch-action: pan-y pinch-zoom;
+	user-select: none;
+}
+
+.caja:active {
+	cursor: grabbing;
+}
+
+.foto {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	pointer-events: none;
+}
+
+/* La foto se va recién cuando el canvas, que está abajo, ya muestra lo mismo. */
+.recorrido[data-modo="viva"] .foto {
+	opacity: 0;
+	transition: opacity 180ms linear;
+}
+
+.recorrido[data-modo="viva"] .escena:not([data-escena="portada"]) .foto {
+	transition: none;
+}
+
+/* Lo que pasa por abajo del header. Con el 3D andando los textos se van antes de llegar, y solo hace falta al
+   final, cuando la pieza se va para arriba con el cierre. Si apareciera antes, la taparía al entrar. */
+.escena[data-escena="portada"] .techo,
+.recorrido[data-modo="viva"] .escena:not([data-escena="cierre"][data-llego]) .techo {
+	visibility: hidden;
+}
+
+/* ---------- Sin 3D ---------- */
+
+.recorrido[data-modo="fija"] .escena[data-escena="portada"] .techo {
+	visibility: visible;
+}
+
+/* Las fotos van centradas: no hay nombres ni líneas a los que hacerles lugar. */
+.recorrido[data-modo="fija"] .escena {
+	--x: 0.5;
+	height: auto;
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+	.escena {
+		--x: 0.5;
+		height: auto;
+	}
+
+	.escena[data-escena="portada"] .techo {
+		visibility: visible;
+	}
+}
+
+@media (min-aspect-ratio: 1/1) {
+	.escena,
+	.recorrido[data-modo="fija"] .escena {
+		--x: var(--x-ancha);
+		--y: var(--y-ancha);
+		--ancho: var(--ancho-ancha);
+		--alto: var(--alto-ancha);
+		--tapa: 24;
+	}
+}
+
+.boton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: clamp(54px, 7.6svh, 72px);
+	padding: 0.75rem clamp(1.75rem, 3vw, 2.75rem);
+	border-radius: 999px;
+	/* Al revés que la escena: el par siempre es uno de los que se leen bien. */
+	background: var(--tinta);
+	color: var(--fondo);
+	font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+	font-weight: 700;
+	line-height: 1.1;
+	text-align: center;
+	text-decoration: none;
+	transition:
+		background-color 500ms ease-out,
+		color 500ms ease-out,
+		scale 250ms var(--frenada);
+}
+
+.boton:active {
+	scale: 0.97;
+}
+
+@media (hover: hover) {
+	.boton:hover {
+		scale: 1.04;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@supports ((animation-timeline: view()) and (animation-range: entry)) {
+		.escena {
+			view-timeline: --escena;
+		}
+
+		.escena:not([data-escena="portada"])::before {
+			animation: serruchar linear both;
+			animation-timeline: --escena;
+			animation-range: entry 0% entry 100%;
+		}
+	}
+}
+
+@keyframes serruchar {
+	from {
+		translate: var(--diente);
+	}
+
+	to {
+		translate: calc(-1 * var(--diente));
+	}
+}

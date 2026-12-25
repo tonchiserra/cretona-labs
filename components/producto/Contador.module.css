@@ -1,0 +1,28 @@
+.contador {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+	margin-top: clamp(0.75rem, 2.4svh, 2.5rem);
+	font-size: clamp(1rem, 0.95rem + 0.3vw, 1.25rem);
+	font-weight: 600;
+}
+
+.numero {
+	display: block;
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: clamp(3rem, min(17vw, 9.5svh), 5.5rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: 800;
+	letter-spacing: -0.06em;
+	line-height: 0.9;
+}
+
+@media (min-aspect-ratio: 1/1) {
+	.contador {
+		display: block;
+	}
+
+	.numero {
+		font-size: clamp(3.5rem, min(13vw, 25svh), 14rem);
+	}
+}
