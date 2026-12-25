@@ -11,7 +11,7 @@ export const entrar = async (_previo: string, datos: FormData): Promise<string> 
 		password: String(datos.get("password") ?? "")
 	})
 
-	if (!error) redirect("/")
+	if (!error) redirect("/admin")
 	if (error.code === "invalid_credentials") return "El mail o la contraseña no coinciden."
 	if (error.status === 429) return "Demasiados intentos. Esperá un ratito y probá de nuevo."
 	return "No pude conectarme. Fijate la conexión y probá de nuevo."

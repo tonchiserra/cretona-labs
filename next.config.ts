@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
 	cacheComponents: true,
 	partialPrefetching: true,
 	poweredByHeader: false,
+	images: {
+		// Los banners que sube el panel.
+		remotePatterns: [new URL(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/catalogo/**`)]
+	},
+	// Por si quedó guardada en favoritos.
+	redirects: async () => [{ source: "/cotizador", destination: "/admin/cotizador", permanent: false }],
 	headers: async () => [{ source: "/:ruta*", headers: ENCABEZADOS }]
 }
 

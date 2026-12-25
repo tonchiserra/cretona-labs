@@ -3,7 +3,7 @@ import { entrar, expect, pedir, test } from "./base"
 
 const ANCHOS = [320, 390, 768, 1024, 1440]
 
-for (let ruta of ["/", "/cotizador"]) {
+for (let ruta of ["/admin", "/admin/cotizador"]) {
 	test(`${ruta} no desborda en ningún ancho`, async ({ page, cuenta }) => {
 		await pedir("/rest/v1/movimientos", { token: cuenta.token, metodo: "POST", cuerpo: { tipo: "ingreso", monto: 123456789, detalle: "Supercalifragilísticoespialidoso".repeat(3) } })
 		for (let width of ANCHOS) {
@@ -19,7 +19,7 @@ for (let ruta of ["/", "/cotizador"]) {
 	test(`${ruta} es accesible`, async ({ page }) => {
 		await page.goto(ruta)
 		await page.waitForLoadState("networkidle")
-		if (ruta === "/") await page.getByRole("button", { name: "Anotar movimiento" }).click()
+		if (ruta === "/admin") await page.getByRole("button", { name: "Anotar movimiento" }).click()
 		// Espera a que termine la transición: a mitad de camino los colores están mezclados.
 		await page.waitForTimeout(800)
 		let { violations } = await new AxeBuilder({ page }).analyze()
@@ -65,13 +65,13 @@ test.describe("sin JavaScript", () => {
 		await entrar(page, { email: cuenta.email, password: "no-es-esta" })
 		await expect(page.locator("form [role=alert]")).toHaveText("El mail o la contraseña no coinciden.")
 		await entrar(page, cuenta)
-		await page.waitForURL("/")
+		await page.waitForURL("/admin")
 	})
 })
 
 test("la lámpara en 3D reemplaza a la plana y se prende al recuperar todo", async ({ page, cuenta }) => {
 	await pedir("/rest/v1/movimientos", { token: cuenta.token, metodo: "POST", cuerpo: { tipo: "ingreso", monto: 900000, detalle: "Ventas" } })
-	await page.goto("/")
+	await page.goto("/admin")
 	await expect(page.locator("[data-lista] canvas")).toBeVisible()
 	await expect(page.getByRole("meter")).toContainText("100 % recuperado. Por eso está prendida.")
 	await expect(page.locator("[data-prendida=true]")).toHaveCount(1)
@@ -79,7 +79,7 @@ test("la lámpara en 3D reemplaza a la plana y se prende al recuperar todo", asy
 
 test("sin WebGL queda la versión plana y todo sigue andando", async ({ page }) => {
 	await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
-	await page.goto("/cotizador")
+	await page.goto("/admin/cotizador")
 	await page.waitForLoadState("networkidle")
 	await page.getByRole("form", { name: "Tus costos" }).getByLabel("Filamento").fill("20.000")
 	await page.getByLabel("Filamento").first().fill("100")
@@ -92,7 +92,7 @@ test("no hay errores en la consola al recorrer la app", async ({ page }) => {
 	let errores: string[] = []
 	page.on("console", mensaje => mensaje.type() === "error" && errores.push(mensaje.text()))
 	page.on("pageerror", error => errores.push(String(error)))
-	await page.goto("/")
+	await page.goto("/admin")
 	await page.getByRole("link", { name: "Cotizador" }).click()
 	await expect(page.getByRole("heading", { name: "La pieza" })).toBeVisible()
 	await page.getByRole("link", { name: "Balance" }).click()

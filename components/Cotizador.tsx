@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useRef, useState, useTransition, type CSSProperties, type FormEvent } from "react"
-import { guardarCostos, type Resultado } from "@/app/(app)/acciones"
+import { guardarCostos, type Resultado } from "@/app/admin/(panel)/acciones"
 import { cotizar } from "@/lib/cotizador"
 import type { CostosGuardados } from "@/lib/datos"
 import { leerNumero, paraCampo } from "@/lib/numeros"

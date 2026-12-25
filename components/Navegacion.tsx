@@ -2,37 +2,42 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ViewTransition } from "react"
+import { ViewTransition, type ReactNode } from "react"
 import styles from "./Cabecera.module.css"
 
-const SECCIONES = [
-	{ href: "/", nombre: "Balance", direccion: "a-la-izquierda" },
-	{ href: "/cotizador", nombre: "Cotizador", direccion: "a-la-derecha" }
-]
+// De izquierda a derecha, como se ven: la página que entra viene del lado de su link.
+const ORDEN = ["/admin", "/admin/cotizador", "/admin/catalogo"]
 
-const Navegacion = () => {
-	let ruta = usePathname()
+// La última que coincide, porque "/admin" es el comienzo de todas.
+const lugarDe = (ruta: string): number => ORDEN.findLastIndex(href => ruta === href || ruta.startsWith(`${href}/`))
+
+export const Enlace = ({ href, children }: { href: string, children: ReactNode }) => {
+	let actual = lugarDe(usePathname())
+	let propio = ORDEN.indexOf(href)
 
 	return (
-		<nav className={styles.nav} aria-label="Secciones">
-			{SECCIONES.map(({ href, nombre, direccion }) => (
-				<Link
-					key={href}
-					href={href}
-					className={styles.enlace}
-					transitionTypes={[direccion]}
-					aria-current={ruta === href ? "page" : undefined}
-				>
-					{nombre}
-					{ruta === href && (
-						<ViewTransition name="subrayado" share="subrayado" default="none">
-							<span className={styles.subrayado} />
-						</ViewTransition>
-					)}
-				</Link>
-			))}
-		</nav>
+		<Link
+			href={href}
+			className={styles.enlace}
+			transitionTypes={[propio < actual ? "a-la-izquierda" : "a-la-derecha"]}
+			aria-current={propio === actual ? "page" : undefined}
+		>
+			{children}
+			{propio === actual && (
+				<ViewTransition name="subrayado" share="subrayado" default="none">
+					<span className={styles.subrayado} />
+				</ViewTransition>
+			)}
+		</Link>
 	)
 }
+
+const Navegacion = ({ children }: { children?: ReactNode }) => (
+	<nav className={styles.nav} aria-label="Secciones">
+		<Enlace href="/admin">Balance</Enlace>
+		<Enlace href="/admin/cotizador">Cotizador</Enlace>
+		{children}
+	</nav>
+)
 
 export default Navegacion

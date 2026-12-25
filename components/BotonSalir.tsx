@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useTransition } from "react"
-import { salir } from "@/app/(app)/acciones"
+import { salir } from "@/app/admin/(panel)/acciones"
 import boton from "./Boton.module.css"
 
 const BotonSalir = () => {

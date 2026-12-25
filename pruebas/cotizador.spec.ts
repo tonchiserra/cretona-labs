@@ -1,14 +1,14 @@
 import { expect, pedir, test } from "./base"
 
 test("sin el precio del kilo no inventa un precio", async ({ page }) => {
-	await page.goto("/cotizador")
+	await page.goto("/admin/cotizador")
 	await page.getByLabel("Filamento").first().fill("100")
 	await expect(page.getByText("Falta el precio del kilo.").first()).toBeVisible()
 	await expect(page.getByRole("list", { name: "Qué hay adentro del precio" })).toHaveCount(0)
 })
 
 test("calcula el precio y las capas suman exacto", async ({ page }) => {
-	await page.goto("/cotizador")
+	await page.goto("/admin/cotizador")
 	let costos = page.getByRole("form", { name: "Tus costos" })
 	await costos.getByLabel("Filamento").fill("20.000")
 	await page.getByLabel("Filamento").first().fill("100")
@@ -31,7 +31,7 @@ test("calcula el precio y las capas suman exacto", async ({ page }) => {
 })
 
 test("los costos quedan guardados y la pieza sobrevive al ir y volver", async ({ page, cuenta }) => {
-	await page.goto("/cotizador")
+	await page.goto("/admin/cotizador")
 	let costos = page.getByRole("form", { name: "Tus costos" })
 	await costos.getByLabel("Filamento").fill("22.500")
 	await page.getByLabel("Ganancia sobre el costo").fill("150")
@@ -42,7 +42,7 @@ test("los costos quedan guardados y la pieza sobrevive al ir y volver", async ({
 	await page.getByRole("link", { name: "Balance" }).click()
 	await expect(page.getByRole("heading", { name: "Movimientos" })).toBeVisible()
 	await page.getByRole("link", { name: "Cotizador" }).click()
-	await page.waitForURL("/cotizador")
+	await page.waitForURL("/admin/cotizador")
 	await expect(page.getByLabel("Filamento").first()).toHaveValue("80")
 
 	await page.reload()
@@ -52,7 +52,7 @@ test("los costos quedan guardados y la pieza sobrevive al ir y volver", async ({
 })
 
 test("rechaza costos que no tienen sentido", async ({ page }) => {
-	await page.goto("/cotizador")
+	await page.goto("/admin/cotizador")
 	let costos = page.getByRole("form", { name: "Tus costos" })
 	let guardar = costos.getByRole("button", { name: "Guardar costos" })
 	await costos.getByLabel("Comisión de venta").fill("100")
@@ -68,7 +68,7 @@ test("rechaza costos que no tienen sentido", async ({ page }) => {
 
 test("un costo ilegible no se guarda como vacío", async ({ page, cuenta }) => {
 	await pedir(`/rest/v1/costos?user_id=eq.${cuenta.id}`, { token: cuenta.token, metodo: "PATCH", cuerpo: { precio_kilo: 20000 } })
-	await page.goto("/cotizador")
+	await page.goto("/admin/cotizador")
 	await page.waitForLoadState("networkidle")
 	await page.getByText("Tus costos", { exact: true }).click()
 	let costos = page.getByRole("form", { name: "Tus costos" })
@@ -80,7 +80,7 @@ test("un costo ilegible no se guarda como vacío", async ({ page, cuenta }) => {
 })
 
 test("la ganancia se maneja con el teclado", async ({ page }) => {
-	await page.goto("/cotizador")
+	await page.goto("/admin/cotizador")
 	await page.waitForLoadState("networkidle")
 	let control = page.getByLabel("Ganancia sobre el costo")
 	await control.focus()
@@ -97,7 +97,7 @@ test("con mala señal no se pierde lo que tocás antes de que cargue todo", asyn
 		await senial
 		await ruta.continue()
 	})
-	await page.goto("/cotizador", { waitUntil: "commit" })
+	await page.goto("/admin/cotizador", { waitUntil: "commit" })
 	await page.getByLabel("Filamento").first().fill("100")
 	await page.getByLabel("Ganancia sobre el costo").fill("200")
 	await page.getByText("Tus costos", { exact: true }).click()

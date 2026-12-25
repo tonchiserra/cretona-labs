@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState, useTransition, type FormEvent } from "react"
-import { borrarMovimiento, guardarMovimiento, type Resultado } from "@/app/(app)/acciones"
+import { borrarMovimiento, guardarMovimiento, type Resultado } from "@/app/admin/(panel)/acciones"
 import type { Movimiento } from "@/lib/datos"
 import { leerNumero, paraCampo } from "@/lib/numeros"
 import boton from "./Boton.module.css"

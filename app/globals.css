@@ -187,6 +187,36 @@ summary {
 	--desde: 56px;
 }
 
+/* De la grilla al producto: el fondo de la tarjeta crece hasta ocupar la portada y la foto viaja encima.
+   En las dos puntas van <ViewTransition name={`fondo-${slug}`} share="fondo" default="none"> y
+   <ViewTransition name={`pieza-${slug}`} share="pieza" default="none">. */
+::view-transition-group(.fondo),
+::view-transition-group(.pieza) {
+	animation-duration: 650ms;
+	animation-timing-function: var(--frenada);
+}
+
+::view-transition-group(.pieza) {
+	z-index: 1;
+}
+
+/* Las dos puntas muestran lo mismo: sin fundido, para que no se transparente a mitad de camino. */
+::view-transition-old(.fondo),
+::view-transition-old(.pieza) {
+	display: none;
+}
+
+::view-transition-new(.fondo),
+::view-transition-new(.pieza) {
+	width: 100%;
+	height: 100%;
+	animation: none;
+}
+
+::view-transition-new(.pieza) {
+	object-fit: contain;
+}
+
 @keyframes aparecer {
 	from {
 		opacity: 0;

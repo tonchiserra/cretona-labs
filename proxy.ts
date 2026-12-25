@@ -3,6 +3,7 @@ import { renovarSesion } from "@/lib/supabase/sesion"
 
 export const proxy = (request: NextRequest) => renovarSesion(request)
 
+// Solo donde hace falta sesión: las páginas públicas no leen cookies y se sirven ya armadas.
 export const config = {
-	matcher: ["/((?!_next/static|_next/image|.*\\.(?:svg|png|jpg|ico|webp|woff2)$).*)"]
+	matcher: ["/admin/:path*", "/login"]
 }

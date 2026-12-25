@@ -93,7 +93,7 @@ export const test = base.extend<{ limpia: void }, { cuenta: Cuenta, sesion: Awai
 	sesion: [async ({ browser, cuenta }, usar, info) => {
 		let page = await browser.newPage({ baseURL: info.project.use.baseURL })
 		await entrar(page, cuenta)
-		await page.waitForURL("/")
+		await page.waitForURL("/admin")
 		let sesion = await page.context().storageState()
 		await page.close()
 		await usar(sesion)

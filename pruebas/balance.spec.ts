@@ -1,7 +1,7 @@
 import { expect, pedir, test } from "./base"
 
 test.beforeEach(async ({ page }) => {
-	await page.goto("/")
+	await page.goto("/admin")
 	await expect(page.getByText("−$851.900").first()).toBeVisible()
 })
 

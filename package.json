@@ -10,16 +10,13 @@
 		"build": "next build",
 		"start": "next start",
 		"lint": "eslint",
-		"test": "node --test lib/*.test.ts",
+		"test": "node --test \"lib/**/*.test.ts\"",
 		"typecheck": "next typegen && tsc --noEmit",
-		"db:start": "supabase start -x realtime,storage-api,imgproxy,studio,postgres-meta,edge-runtime,logflare,vector,supavisor,mailpit",
-		"db:stop": "supabase stop",
-		"db:reset": "supabase db reset && node scripts/usuario-local.mjs",
-		"db:usuario": "node scripts/usuario-local.mjs",
-		"db:tipos": "supabase gen types --lang typescript > lib/supabase/tipos.ts",
+		"db:tipos": "supabase gen types --lang typescript --remote > lib/supabase/tipos.ts",
 		"test:app": "playwright test --project=chrome --project=iphone",
 		"test:seguridad": "playwright test --project=seguridad",
-		"fotos": "node scripts/fotos.mjs"
+		"fotos": "node scripts/fotos.mjs",
+		"db:ejemplos": "node scripts/ejemplos.mjs"
 	},
 	"dependencies": {
 		"@supabase/ssr": "0.12.7",

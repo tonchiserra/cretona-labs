@@ -3,9 +3,7 @@ import {
 	BufferAttribute,
 	BufferGeometry,
 	Color,
-	DirectionalLight,
 	Group,
-	HemisphereLight,
 	LatheGeometry,
 	Mesh,
 	MeshStandardMaterial,
@@ -20,6 +18,7 @@ import {
 } from "three"
 import { COLOR_DE_CAPA } from "./colores"
 import { BORDE_DE_PANTALLA, FLORERO, LAMPARA, type Corte } from "./formas"
+import { ponerLuces } from "./tres/luces"
 
 export type TipoDePieza = "lampara" | "florero"
 
@@ -218,27 +217,10 @@ const crearEscena = (tipo: TipoDePieza) => {
 	let mesa = new Group()
 	escena.add(mesa)
 
-	// Luz de ventana, de costado, como pide el manual para las fotos. El rebote del piso es tostado:
-	// así las sombras del hueso no tiran a lavanda.
-	let cielo = new HemisphereLight("#fff7ea", "#dcc3a4", 1.95)
-	let ventana = new DirectionalLight("#fff3e0", 2.15)
-	ventana.position.set(-4.2, 5.6, 5)
-	ventana.target.position.set(0, 1.2, 0)
-	ventana.castShadow = true
-	ventana.shadow.mapSize.set(1024, 1024)
-	ventana.shadow.radius = 7
-	ventana.shadow.bias = -0.0004
-	ventana.shadow.normalBias = 0.03
-	Object.assign(ventana.shadow.camera, { left: -2.6, right: 2.6, top: 3.6, bottom: -2, near: 1, far: 16 })
-	let contraluz = new DirectionalLight("#ffb59f", 1.1)
-	contraluz.position.set(5, 2.4, -3.5)
+	ponerLuces(escena)
 	let foco = new PointLight("#ff9a78", 0, 4.5, 1.6)
 	// En el eje: ilumina el podio sin quemar el cuello, que se enciende desde su propio material.
 	foco.position.set(0, aMundo(BORDE_DE_PANTALLA) - 0.2, 0)
-	// Relleno de frente, para que el lado de la sombra conserve su color.
-	let relleno = new DirectionalLight("#fff1e4", 0.55)
-	relleno.position.set(3, 1.5, 6)
-	escena.add(cielo, ventana, ventana.target, contraluz, relleno)
 	mesa.add(foco)
 
 	let { material, uniformes } = crearMaterial(tipo)

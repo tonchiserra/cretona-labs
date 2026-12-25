@@ -79,7 +79,7 @@ test.describe("base de datos", () => {
 
 // Captura el pedido que manda la app al guardar, para repetirlo en condiciones hostiles.
 const capturarGuardado = async (page: Page): Promise<Request> => {
-	await page.goto("/")
+	await page.goto("/admin")
 	await page.getByRole("button", { name: "Anotar movimiento" }).click()
 	await page.getByLabel("Monto").fill("777")
 	await page.getByLabel("¿En qué o de qué?").fill("Capturado")
@@ -119,7 +119,7 @@ test.describe("acciones del servidor", () => {
 	})
 
 	test("no editan un movimiento ajeno aunque cambies el id", async ({ page }) => {
-		await page.goto("/")
+		await page.goto("/admin")
 		await page.getByRole("button", { name: /Corregir: / }).click()
 		for (let id of [ajeno, "x,user_id.neq.0", "' or 1=1 --"]) {
 			await page.locator("input[name=id]").evaluate((campo: HTMLInputElement, valor) => { campo.value = valor }, id)
@@ -130,10 +130,10 @@ test.describe("acciones del servidor", () => {
 	})
 
 	test("no borran un movimiento ajeno aunque cambies el id", async ({ page, cuenta }) => {
-		await page.goto("/")
+		await page.goto("/admin")
 		let { datos: [propio] } = await pedir("/rest/v1/movimientos?select=id", { token: cuenta.token })
 		let cambiado = false
-		await page.route("/", async (ruta, pedido) => {
+		await page.route("/admin", async (ruta, pedido) => {
 			let cuerpo = pedido.postData()
 			if (!pedido.headers()["next-action"] || !cuerpo?.includes(propio.id)) return ruta.continue()
 			cambiado = true
@@ -151,7 +151,7 @@ test.describe("sesión", () => {
 	test.use(VISITA)
 
 	test("las páginas privadas mandan al login, también a la navegación interna", async ({ request, baseURL }) => {
-		for (let ruta of ["/", "/cotizador", "/cotizador?x=1", "//cotizador", "/%63otizador"]) {
+		for (let ruta of ["/admin", "/admin/cotizador", "/admin/cotizador?x=1", "//admin/cotizador", "/%61dmin/cotizador"]) {
 			let variantes: Record<string, string>[] = [{}, { RSC: "1" }, { "x-middleware-subrequest": "proxy:proxy:proxy:proxy:proxy" }]
 			for (let headers of variantes) {
 				let respuesta = await request.get(`${baseURL}${ruta}`, { headers, maxRedirects: 0 })
@@ -164,7 +164,7 @@ test.describe("sesión", () => {
 
 	test("una cookie falsificada no entra", async ({ page, context, cuenta, baseURL }) => {
 		await entrar(page, cuenta)
-		await page.waitForURL("/")
+		await page.waitForURL("/admin")
 		let [galleta] = (await context.cookies()).filter(({ name }) => name.includes("auth-token"))
 		let sesion = JSON.parse(Buffer.from(decodeURIComponent(galleta.value).replace(/^base64-/, ""), "base64url").toString())
 		let [cabecera, carga, firma] = sesion.access_token.split(".")
@@ -177,7 +177,7 @@ test.describe("sesión", () => {
 		}
 		for (let [nombre, token] of Object.entries(falsos)) {
 			let valor = `base64-${codificar({ ...sesion, access_token: token, refresh_token: "falso" })}`
-			let respuesta = await fetch(`${baseURL}/`, { headers: { cookie: `${galleta.name}=${valor}` }, redirect: "manual" })
+			let respuesta = await fetch(`${baseURL}/admin`, { headers: { cookie: `${galleta.name}=${valor}` }, redirect: "manual" })
 			expect(respuesta.status, nombre).toBe(307)
 			expect(respuesta.headers.get("location"), nombre).toContain("/login")
 		}
@@ -185,7 +185,7 @@ test.describe("sesión", () => {
 
 	test("JavaScript no puede leer la cookie de sesión", async ({ page, context, cuenta }) => {
 		await entrar(page, cuenta)
-		await page.waitForURL("/")
+		await page.waitForURL("/admin")
 		let galletas = (await context.cookies()).filter(({ name }) => name.includes("auth-token"))
 		expect(galletas.length).toBeGreaterThan(0)
 		for (let { httpOnly, sameSite } of galletas) {
@@ -197,7 +197,7 @@ test.describe("sesión", () => {
 
 	test("al salir, la sesión queda anulada en el servidor", async ({ page, context, cuenta }) => {
 		await entrar(page, cuenta)
-		await page.waitForURL("/")
+		await page.waitForURL("/admin")
 		let [galleta] = (await context.cookies()).filter(({ name }) => name.includes("auth-token"))
 		let { refresh_token: refresh } = JSON.parse(Buffer.from(decodeURIComponent(galleta.value).replace(/^base64-/, ""), "base64url").toString())
 		await page.getByRole("button", { name: "Salir" }).click()
@@ -220,13 +220,13 @@ test.describe("navegador", () => {
 		for (let detalle of ataques) {
 			await pedir("/rest/v1/movimientos", { token: cuenta.token, metodo: "POST", cuerpo: { tipo: "egreso", monto: 1, detalle } })
 		}
-		await page.goto("/")
+		await page.goto("/admin")
 		for (let detalle of ataques) await expect(page.getByText(detalle)).toBeVisible()
 		expect(await page.evaluate(() => "hackeado" in window)).toBe(false)
 	})
 
 	test("los encabezados protegen las páginas", async ({ page }) => {
-		for (let ruta of ["/", "/cotizador"]) {
+		for (let ruta of ["/admin", "/admin/cotizador"]) {
 			let headers = (await page.goto(ruta))!.headers()
 			expect(headers["content-security-policy"], ruta).toContain("frame-ancestors 'none'")
 			expect(headers["x-frame-options"], ruta).toBe("DENY")

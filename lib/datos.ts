@@ -1,7 +1,8 @@
 import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
-import { redirect } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import type { Costos } from "./cotizador"
+import { esAdmin } from "./supabase/rol"
 import { crearCliente } from "./supabase/servidor"
 
 const MAX_MOVIMIENTOS = 200
@@ -23,7 +24,14 @@ export const exigirSesion = async () => {
 	let supabase = await crearCliente()
 	let { data } = await supabase.auth.getClaims()
 	if (!data?.claims) redirect("/login")
-	return { supabase, userId: data.claims.sub }
+	return { supabase, userId: data.claims.sub, admin: esAdmin(data.claims) }
+}
+
+// Lo mismo, para lo que toca el catálogo.
+export const exigirAdmin = async () => {
+	let sesion = await exigirSesion()
+	if (!sesion.admin) notFound()
+	return sesion
 }
 
 export const traerBalance = async () => {
