@@ -14,5 +14,5 @@ export const Elegida = () => {
 
 export const Pedir = ({ numero }: { numero: string }) => {
 	let { mensaje } = useProductoEnEscena()
-	return <LinkDeWhatsapp numero={numero} mensaje={mensaje} className={`${boton.boton} ${boton.pedir}`}>Pedir por WhatsApp</LinkDeWhatsapp>
+	return <LinkDeWhatsapp numero={numero} mensaje={mensaje} className={boton.boton}>Pedir por WhatsApp</LinkDeWhatsapp>
 }

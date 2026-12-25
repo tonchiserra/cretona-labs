@@ -19,8 +19,8 @@ type Props = {
 }
 
 const VUELTA = Math.PI * 2
-// La punta de la impresora, en berenjena: en coral se perdía adentro de las piezas naranjas y rosas.
-const PUNTA: Color = "#2a1640"
+// La punta de la impresora.
+const PUNTA: Color = "#3b3b3d"
 const APAISADA = "(min-aspect-ratio: 1/1)"
 const QUIETA = "(prefers-reduced-motion: reduce)"
 

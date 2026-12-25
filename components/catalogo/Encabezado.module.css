@@ -15,8 +15,6 @@
 }
 
 .encabezado[data-sobre="oscuro"] {
-	--simbolo: var(--coral);
-
 	color: #fff;
 }
 
@@ -35,10 +33,6 @@
 	height: auto;
 }
 
-.logo path {
-	transition: fill 300ms ease-out;
-}
-
 .nav {
 	display: flex;
 	gap: clamp(1.25rem, 2.4vw, 2.25rem);
@@ -49,14 +43,14 @@
 	color: inherit;
 	font-size: 0.9375rem;
 	font-weight: 500;
-	text-decoration: underline 2px transparent;
+	text-decoration: underline 1px transparent;
 	text-underline-offset: 0.35em;
 	transition: text-decoration-color 150ms ease-out;
 }
 
 @media (hover: hover) {
 	.nav a:hover {
-		text-decoration-color: var(--coral);
+		text-decoration-color: currentColor;
 	}
 }
 

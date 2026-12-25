@@ -40,7 +40,7 @@ const HomePage = async () => {
 					: (
 						<div className={styles.vacia}>
 							<p>Estamos imprimiendo las primeras piezas. ¿Tenés algo en mente? Contanos.</p>
-							<LinkDeWhatsapp numero={whatsapp} className={`${boton.boton} ${boton.pedir}`}>Escribinos por WhatsApp</LinkDeWhatsapp>
+							<LinkDeWhatsapp numero={whatsapp} className={boton.boton}>Escribinos por WhatsApp</LinkDeWhatsapp>
 						</div>
 					)}
 			</section>
@@ -48,7 +48,7 @@ const HomePage = async () => {
 			<Historia banner={secundario} />
 
 			<ComoSePide demora={demora}>
-				<LinkDeWhatsapp numero={whatsapp} className={`${boton.boton} ${boton.pedir}`}>Escribinos por WhatsApp</LinkDeWhatsapp>
+				<LinkDeWhatsapp numero={whatsapp} className={boton.boton}>Escribinos por WhatsApp</LinkDeWhatsapp>
 			</ComoSePide>
 		</main>
 	)

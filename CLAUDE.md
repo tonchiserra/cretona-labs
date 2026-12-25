@@ -15,9 +15,8 @@ Emprendimiento personal (no tiene nada que ver con mi trabajo en Innovate Group)
 2. **Cotizador:** calcular el precio de una pieza a partir de los gramos de filamento usados y el tiempo de impresión (costo del filamento por kg, horas de máquina, y lo que haga falta para llegar a un precio de venta).
 
 ## Diseño de la web pública
-- La web es neutra: blanco y gris de estudio (#ededeb), con una sola tipografía (Host Grotesk). El color lo ponen los productos, que pueden ser de cualquier color de filamento.
-- Los colores de la marca van solo en detalles, cada uno con un trabajo fijo: berenjena es la tinta (textos, logo, botones) y el fondo del footer; petróleo, los botones de WhatsApp y nada más; coral, lo que está activo (línea de impresión, medidas, subrayados) y el símbolo del logo sobre oscuro. No van como fondo de secciones ni limitan los colores de los productos.
-- Los elementos gráficos de la marca (borde de hoja, damero, ondas) NO se usan en la web pública. Quedan para redes, packaging y el panel de `/admin`.
+- La web es neutra: blanco, gris de estudio (#ededeb) y negro, con una sola tipografía (Host Grotesk). El color lo ponen los productos, que pueden ser de cualquier color de filamento.
+- Los cuatro colores de la marca y sus elementos gráficos NO se usan en la web pública ni limitan los productos. Quedan para la marca (redes, packaging) y para el panel de `/admin`.
 - La vara es una tienda profesional: grilla prolija, tipografía sobria, fotos grandes y una idea fuerte por página (en la home, el día que pasa con el scroll; en el producto, la pieza en 3D).
 
 ## Marca (redes, packaging y panel de admin)
