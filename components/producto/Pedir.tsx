@@ -1,8 +1,8 @@
 "use client"
 
+import boton from "@/components/catalogo/Boton.module.css"
 import { LinkDeWhatsapp } from "@/components/catalogo/Pedido"
 import { useProductoEnEscena } from "./contexto"
-import styles from "./Escenario.module.css"
 
 const enMinuscula = (texto: string): string => texto.charAt(0).toLocaleLowerCase("es-AR") + texto.slice(1)
 
@@ -14,5 +14,5 @@ export const Elegida = () => {
 
 export const Pedir = ({ numero }: { numero: string }) => {
 	let { mensaje } = useProductoEnEscena()
-	return <LinkDeWhatsapp numero={numero} mensaje={mensaje} className={styles.boton}>Pedir por WhatsApp</LinkDeWhatsapp>
+	return <LinkDeWhatsapp numero={numero} mensaje={mensaje} className={boton.boton}>Pedir por WhatsApp</LinkDeWhatsapp>
 }

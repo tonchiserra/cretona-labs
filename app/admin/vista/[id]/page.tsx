@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { PedidoProvider } from "@/components/catalogo/Pedido"
+import Sitio from "@/components/catalogo/Sitio"
 import PaginaDeProducto from "@/components/producto/PaginaDeProducto"
 import { traerAjustes, traerProductoDelPanel, traerPublicados } from "@/lib/catalogo/datos"
 import { esUuid } from "@/lib/catalogo/panel"
@@ -22,12 +23,12 @@ const Vista = async ({ params }: Pick<Props, "params">) => {
 	if (!producto) notFound()
 
 	return (
-		<PedidoProvider>
+		<PedidoProvider><Sitio>
 			<nav aria-label="Vista previa">
 				<Link href={`/admin/catalogo/productos/${id}`} className={styles.volver}>Volver a la ficha</Link>
 			</nav>
 			<PaginaDeProducto producto={producto} otros={publicados.filter(otro => otro.id !== id)} ajustes={ajustes} />
-		</PedidoProvider>
+		</Sitio></PedidoProvider>
 	)
 }
 

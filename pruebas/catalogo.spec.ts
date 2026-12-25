@@ -16,7 +16,7 @@ test.beforeAll(async () => {
 
 test("la home muestra todo lo publicado, en orden y con su precio", async ({ page }) => {
 	await page.goto("/")
-	let tarjetas = page.locator("#piezas").getByRole("listitem")
+	let tarjetas = page.locator("#productos").getByRole("listitem")
 	await expect(tarjetas).toHaveCount(publicados.length)
 	for (let [i, { slug, nombre, precio }] of publicados.entries()) {
 		await expect(tarjetas.nth(i).getByRole("link")).toHaveAttribute("href", `/productos/${slug}`)
@@ -36,8 +36,37 @@ test("las fotos cargan y la home no baja el motor 3D", async ({ page }) => {
 		await foto.scrollIntoViewIfNeeded()
 		await expect.poll(() => foto.evaluate((imagen: HTMLImageElement) => imagen.naturalWidth)).toBeGreaterThan(0)
 	}
-	await page.waitForLoadState("networkidle")
 	expect(pesados).toEqual([])
+})
+
+test("en la portada pasa el día y al final se prende la lámpara", async ({ page }) => {
+	await page.goto("/")
+	let portada = page.locator("[data-portada]")
+	await expect(portada).toHaveAttribute("data-fondo", "muro")
+	await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+	await page.evaluate(() => scrollTo({ top: document.querySelector("[data-portada]")!.clientHeight - innerHeight, behavior: "instant" }))
+	await expect(portada).toHaveAttribute("data-fondo", "noche", { timeout: 15_000 })
+	// Y vuelve a ser de día al subir.
+	await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }))
+	await expect(portada).toHaveAttribute("data-fondo", "muro")
+})
+
+test("si los cuadros del día no cargan, la portada queda como al principio", async ({ page }) => {
+	await page.route("**/portada/a*/**", ruta => ruta.abort())
+	await page.goto("/")
+	await page.evaluate(() => scrollTo({ top: innerHeight, behavior: "instant" }))
+	await page.waitForTimeout(800)
+	await expect(page.locator("[data-portada]")).toHaveAttribute("data-fondo", "muro")
+	await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("opacity", "1")
+})
+
+test("las muestras de una tarjeta cambian su foto", async ({ page }) => {
+	await page.goto("/")
+	let tarjeta = page.locator("#productos").getByRole("listitem").filter({ has: page.getByRole("radio") }).first()
+	test.skip(await tarjeta.count() === 0, "Ningún producto tiene más de una combinación.")
+	await tarjeta.getByRole("radio").nth(1).check({ force: true })
+	await expect(tarjeta.locator("img").nth(1)).toHaveCSS("opacity", "1")
+	await expect(tarjeta.locator("img").first()).toHaveCSS("opacity", "0")
 })
 
 test("el link de WhatsApp va al número cargado y no aparece el login", async ({ page }) => {
@@ -50,7 +79,6 @@ test("la home no desborda y es accesible", async ({ page }) => {
 	for (let width of [320, 390, 768, 1024, 1440]) {
 		await page.setViewportSize({ width, height: 800 })
 		await page.goto("/")
-		await page.waitForLoadState("networkidle")
 		let sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 		expect(sobra, `a ${width} px`).toBeLessThanOrEqual(0)
 	}
@@ -60,10 +88,14 @@ test("la home no desborda y es accesible", async ({ page }) => {
 	expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([])
 })
 
-test("una dirección que no existe da 404 con el header del sitio", async ({ page }) => {
+// De un producto que no existe no se mira el 404: en Vercel sale siempre, pero next start contesta 200 la primera
+// vez, porque ya empezó a mandar la página. En los dos casos lleva noindex.
+test("una dirección que no existe avisa, no se indexa y conserva el header", async ({ page }) => {
 	for (let ruta of ["/no-existe", "/productos/no-existe"]) {
 		let respuesta = await page.goto(ruta)
-		expect(respuesta!.status(), ruta).toBe(404)
-		await expect(page.getByRole("link", { name: "Productos" })).toBeVisible()
+		if (ruta === "/no-existe") expect(respuesta!.status()).toBe(404)
+		await expect(page.locator("meta[name=robots][content*=noindex]").first(), ruta).toBeAttached()
+		await expect(page.getByRole("heading", { level: 1 }), ruta).toHaveText("Esta página no existe")
+		await expect(page.getByRole("banner").getByRole("link", { name: "Productos" })).toBeVisible()
 	}
 })

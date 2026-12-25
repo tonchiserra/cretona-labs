@@ -1,6 +1,6 @@
 // Las reglas de lo que se carga en el panel. Las usan el formulario, para avisar antes de subir nada, y las
 // acciones del servidor, que no confían en lo que mandó el navegador.
-import { chocan, COLORES, NOMBRE_DE_COLOR, type Color } from "./colores.ts"
+import { esColor, nombreDeColor, type Color } from "./colores.ts"
 import type { Ajustes, Banner, LugarDeBanner, Medidas, Textos } from "./tipos"
 
 export type ProductoParaGuardar = {
@@ -49,9 +49,7 @@ export const esUuid = (valor: unknown): valor is string => typeof valor === "str
 
 // ---------- Producto ----------
 
-export const colorPermitido = (color: Color, otros: Color[]): boolean => !otros.some(otro => chocan(color, otro))
-
-// "Coral con pie hueso": lo que mejor queda en el mensaje de WhatsApp. Manda la parte más grande.
+// "Crema con pie bordó": lo que mejor queda en el mensaje de WhatsApp. Manda la parte más grande.
 export const nombreSugerido = (partes: { nombre: string, superficie: number }[], colores: Color[]): string => {
 	if (partes.length === 0) return ""
 	let principal = partes.reduce((grande, { superficie }, i) => superficie > partes[grande].superficie ? i : grande, 0)
@@ -59,8 +57,8 @@ export const nombreSugerido = (partes: { nombre: string, superficie: number }[],
 	let otras = partes
 		.map(({ nombre }, i) => ({ nombre: minuscula(nombre.trim() || `parte ${i + 1}`), color: colores[i], i }))
 		.filter(({ color, i }) => i !== principal && color !== colores[principal])
-		.map(({ nombre, color }) => `${nombre} ${minuscula(NOMBRE_DE_COLOR[color])}`)
-	let entero = [NOMBRE_DE_COLOR[colores[principal]], otras.length > 0 && `con ${new Intl.ListFormat("es-AR").format(otras)}`].filter(Boolean).join(" ")
+		.map(({ nombre, color }) => `${nombre} ${minuscula(nombreDeColor(color))}`)
+	let entero = [nombreDeColor(colores[principal]), otras.length > 0 && `con ${new Intl.ListFormat("es-AR").format(otras)}`].filter(Boolean).join(" ")
 	return entero.slice(0, LARGO.combinacion).trim()
 }
 
@@ -93,7 +91,6 @@ export const revisarProducto = ({ nombre, frase, precio, publicado, textos, part
 	for (let [i, { nombre: deLaCombinacion, colores }] of combinaciones.entries()) {
 		if (!deLaCombinacion || !hasta(deLaCombinacion, LARGO.combinacion)) return { campo: `combinacion-${i}`, mensaje: `El nombre de la combinación va en hasta ${LARGO.combinacion} letras.` }
 		if (colores.length !== partes.length || colores.length === 0) return { campo: `combinacion-${i}`, mensaje: "Cada combinación necesita un color por parte." }
-		if (colores.some(color => !colorPermitido(color, colores))) return { campo: `combinacion-${i}`, mensaje: "Petróleo y berenjena no van juntos. Cambiá uno de los dos." }
 	}
 
 	if (!publicado) return null
@@ -128,7 +125,7 @@ const leerCombinacion = (id: string) => (dato: unknown): ProductoParaGuardar["co
 	if (!esObjeto(dato)) return []
 	let { nombre, colores, foto } = dato
 	if (!esTexto(nombre) || !esArchivoDe(id, foto, "webp")) return []
-	if (!Array.isArray(colores) || !colores.every(color => COLORES.includes(color))) return []
+	if (!Array.isArray(colores) || !colores.every(esColor)) return []
 	return [{ nombre: nombre.trim(), colores, foto }]
 }
 
@@ -181,7 +178,7 @@ export const revisarBanner = ({ titulo, acento, texto, boton, enlace, imagenAlt 
 	if (boton && !enlace) return { campo: "enlace", mensaje: "Falta a dónde lleva el botón. Si no querés botón, borrá su texto." }
 	if (enlace && !boton) return { campo: "boton", mensaje: "Falta qué dice el botón. Si no querés botón, borrá el enlace." }
 	if (enlace && (!ENLACE.test(enlace) || !hasta(enlace, LARGO.enlace))) {
-		return { campo: "enlace", mensaje: "El enlace empieza con / si es de esta web, como /#piezas, o con https:// si es de otra. Sin espacios." }
+		return { campo: "enlace", mensaje: "El enlace empieza con / si es de esta web, como /#productos, o con https:// si es de otra. Sin espacios." }
 	}
 	if (!hasta(imagenAlt, LARGO.alt)) return { campo: "imagenAlt", mensaje: `La descripción va en hasta ${LARGO.alt} letras.` }
 	return null
@@ -272,7 +269,7 @@ const EXPLICACIONES: [string, string][] = [
 	["partes_nombre_largo", `El nombre de cada parte va en hasta ${LARGO.parte} letras.`],
 	["partes_modelo_valido", "No encontré el modelo de una parte. Volvé a subir el STL."],
 	["partes_", "No pude guardar una de las partes. Volvé a subir su STL."],
-	["combinaciones_colores_compatibles", "Petróleo y berenjena no van juntos. Cambiá uno de los dos."],
+	["combinaciones_colores_validos", "Uno de los colores no se entiende. Elegilo de nuevo."],
 	["combinaciones_nombre_largo", `El nombre de la combinación va en hasta ${LARGO.combinacion} letras.`],
 	["combinaciones_", "No pude guardar una combinación. Revisá sus colores y volvé a guardar."],
 	["banners_enlace_valido", "El enlace empieza con / si es de esta web o con https:// si es de otra."],

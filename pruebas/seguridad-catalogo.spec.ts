@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { API, CLAVE_PUBLICA, borrarCuenta, crearCuenta, entrar, expect, pedir, test, type Cuenta } from "./base"
+import { API, CLAVE_PUBLICA, asentar, borrarCuenta, crearCuenta, entrar, expect, pedir, test, type Cuenta } from "./base"
 
 const armarProducto = (cambios: object = {}) => {
 	let id = randomUUID()
@@ -13,7 +13,7 @@ const armarProducto = (cambios: object = {}) => {
 		alto_mm: 200,
 		profundo_mm: 100,
 		partes: [{ nombre: "Cuerpo", modelo: archivo("glb"), superficie_mm2: 1000 }],
-		combinaciones: [{ nombre: "Coral", colores: ["coral"], foto: archivo("webp") }],
+		combinaciones: [{ nombre: "Naranja", colores: ["#e8622c"], foto: archivo("webp") }],
 		...cambios
 	}
 }
@@ -159,13 +159,11 @@ test("un banner no acepta enlaces peligrosos", async () => {
 
 test("un producto se guarda entero o no se guarda", async () => {
 	let malos = {
-		un_color_por_parte: { combinaciones: [{ ...publicado.combinaciones[0], colores: ["coral", "hueso"] }] },
+		un_color_por_parte: { combinaciones: [{ ...publicado.combinaciones[0], colores: ["#e8622c", "#f3ead6"] }] },
 		faltan_partes: { partes: [], combinaciones: [] },
 		faltan_combinaciones: { combinaciones: [] },
-		combinaciones_colores_compatibles: {
-			partes: [publicado.partes[0], publicado.partes[0]],
-			combinaciones: [{ ...publicado.combinaciones[0], colores: ["petroleo", "berenjena"] }]
-		},
+		// Se escribe adentro de un estilo: tiene que ser un color y nada más.
+		combinaciones_colores_validos: { combinaciones: [{ ...publicado.combinaciones[0], colores: ["red;background:url(//malo.example)"] }] },
 		partes_modelo_valido: { partes: [{ ...publicado.partes[0], modelo: "https://malo.example/x.glb" }] }
 	}
 	for (let [motivo, cambio] of Object.entries(malos)) {
@@ -174,7 +172,7 @@ test("un producto se guarda entero o no se guarda", async () => {
 		expect(datos.message).toContain(motivo)
 	}
 	let { datos: [fila] } = await pedir(`/rest/v1/productos?id=eq.${publicado.id}&select=nombre,partes(nombre),combinaciones(nombre)`, { token: duenia.token })
-	expect(fila).toEqual({ nombre: "Pieza de prueba", partes: [{ nombre: "Cuerpo" }], combinaciones: [{ nombre: "Coral" }] })
+	expect(fila).toEqual({ nombre: "Pieza de prueba", partes: [{ nombre: "Cuerpo" }], combinaciones: [{ nombre: "Naranja" }] })
 })
 
 test("la dirección se puede cambiar hasta publicar, y después queda fija", async () => {
@@ -196,7 +194,7 @@ test("sin rol admin, el catálogo del panel no existe", async ({ page }) => {
 
 	// Escrita de otra forma puede esquivar el proxy, pero no la lectura de datos.
 	await page.goto("/admin/%63atalogo")
-	await page.waitForLoadState("networkidle")
+	await asentar(page)
 	expect(await page.content()).not.toContain(borrador.id)
 
 	await page.goto("/admin")

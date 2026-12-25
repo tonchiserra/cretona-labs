@@ -1,0 +1,44 @@
+/* La web pública es neutra: el color lo ponen los productos. Los cuatro de la marca quedan para el logo y el panel. */
+.sitio {
+	--papel: #fff;
+	--muro: #ededeb;
+	--tinta-web: #161616;
+	--gris: #666663;
+	--linea: #dededb;
+	--noche: #23253a;
+
+	--alto-encabezado: 4rem;
+	--aire: clamp(5rem, 10vw, 10rem);
+	--borde: clamp(1rem, 2.6vw, 2.5rem);
+
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
+	overflow-x: clip;
+	background: var(--papel);
+	color: var(--tinta-web);
+	font: 400 1rem/1.5 var(--fuente-web), system-ui, sans-serif;
+}
+
+.sitio > main {
+	flex: 1;
+}
+
+.sitio :focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 3px;
+}
+
+:global(body):has(.sitio) {
+	background: #fff;
+}
+
+:global(html):has(.sitio) {
+	scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	:global(html):has(.sitio) {
+		scroll-behavior: smooth;
+	}
+}

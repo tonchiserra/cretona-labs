@@ -52,7 +52,7 @@ const armar = (fila: Fila): Producto => ({
 	})),
 	combinaciones: fila.combinaciones.map(({ nombre, colores, foto }) => ({
 		nombre,
-		// La base solo acepta los cuatro de la marca.
+		// La base solo acepta "#rrggbb".
 		colores: colores as Color[],
 		foto: urlDeArchivo(foto)
 	}))

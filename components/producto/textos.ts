@@ -28,18 +28,18 @@ export const textosDe = ({ textos, partes, combinaciones }: Producto) => {
 	}
 }
 
-// Cuánto ocupa una letra de Montserrat ExtraBold, en em y a ojo. Alcanza para que el nombre llene su lugar.
+// Cuánto ocupa una letra del título, en em y a ojo. Alcanza para que el nombre entre en su lugar.
 const anchoDeLetra = (letra: string): number => {
-	if (/[mwMW]/.test(letra)) return 0.95
-	if (/[iíljft.,'!¡ ]/.test(letra)) return 0.36
-	return /[A-ZÁÉÍÓÚÑ]/.test(letra) ? 0.74 : 0.62
+	if (/[mwMW]/.test(letra)) return 0.88
+	if (/[iíljft.,'!¡ ]/.test(letra)) return 0.3
+	return /[A-ZÁÉÍÓÚÑ]/.test(letra) ? 0.68 : 0.56
 }
 
-const anchoDe = (texto: string): number => [...texto].reduce((total, letra) => total + anchoDeLetra(letra) - 0.05, 0)
+const anchoDe = (texto: string): number => [...texto].reduce((total, letra) => total + anchoDeLetra(letra) - 0.03, 0)
 
 // La palabra más larga manda en el ancho y la cantidad de renglones en el alto: con las dos, el nombre sale
 // lo más grande que entra, tenga una palabra o seis.
-export const medirNombre = (nombre: string): { palabra: number, renglones: number, sangria: number } => {
+export const medirNombre = (nombre: string): { palabra: number, renglones: number } => {
 	let palabras = nombre.trim().split(/\s+/)
 	let palabra = Math.max(2.6, ...palabras.map(anchoDe))
 	let renglones = 1
@@ -52,7 +52,5 @@ export const medirNombre = (nombre: string): { palabra: number, renglones: numbe
 		}
 		usado += (usado > 0 ? 0.31 : 0) + ancho
 	})
-	// El aire que cada letra trae a la izquierda, que en este tamaño se nota: se descuenta para que quede a plomo.
-	let sangria = /^[ATVWXYJ]/i.test(nombre.trim()) ? 0.01 : /^[CGOQS]/i.test(nombre.trim()) ? 0.035 : 0.055
-	return { palabra: Number(palabra.toFixed(2)), renglones, sangria }
+	return { palabra: Number(palabra.toFixed(2)), renglones }
 }

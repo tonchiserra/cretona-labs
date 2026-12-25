@@ -1,6 +1,5 @@
 import Link from "next/link"
 import type { CSSProperties, ReactNode } from "react"
-import Franja from "@/components/catalogo/Franja"
 import Tarjeta from "@/components/catalogo/Tarjeta"
 import { armarGuion, type IdDeEscena } from "@/lib/catalogo/guion"
 import { urlDeProducto } from "@/lib/catalogo/sitio"
@@ -16,27 +15,22 @@ import styles from "./PaginaDeProducto.module.css"
 
 type Props = { producto: Producto, otros: Producto[], ajustes: Ajustes }
 
-// Con textos largos la serif cansa: pasan a la de lectura.
-const LARGO = 130
-
-const Texto = ({ children }: { children: string }) => (
-	<p className={children.length > LARGO ? styles.largo : styles.corto}>{children}</p>
-)
+const Texto = ({ children }: { children: string }) => <p className={styles.parrafo}>{children}</p>
 
 // La pieza vive en un canvas fijo y cada escena es una sección común que le pasa por al lado. Todo el contenido
 // sale del servidor: si el 3D no carga, no falta nada.
 const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 	let { nombre, slug, frase, precio, partes, medidas, combinaciones } = producto
 	let textos = textosDe(producto)
-	let { palabra, renglones, sangria } = medirNombre(nombre)
+	let { palabra, renglones } = medirNombre(nombre)
 	let precioEscrito = precio === null ? "Consultanos el precio" : pesos(precio)
 
 	let escenas: Partial<Record<IdDeEscena, ReactNode>> = {
 		portada: (
-			<div className={styles.portada} style={{ "--palabra": palabra, "--renglones": renglones, "--sangria": `${-sangria}em` } as CSSProperties}>
+			<div className={styles.portada} style={{ "--palabra": palabra, "--renglones": renglones } as CSSProperties}>
 				<h1 className={styles.nombre}>{nombre}</h1>
 				<div>
-					{frase && <p className={styles.frase} data-larga={frase.length > 60 || undefined}>{frase}</p>}
+					{frase && <p className={styles.frase}>{frase}</p>}
 					<p className={styles.precio}>{precioEscrito}</p>
 				</div>
 			</div>
@@ -51,7 +45,6 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 		cerca: (
 			<>
 				<div className={styles.tapa} aria-hidden="true" />
-				<div className={styles.techo} aria-hidden="true" />
 				<div className={styles.texto}>
 					<h2>{textos.cerca.titulo}</h2>
 					<Texto>{textos.cerca.texto}</Texto>
@@ -107,18 +100,19 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 				{guion.map(({ id }) => <Escena key={id} id={id}>{escenas[id]}</Escena>)}
 			</Escenario>
 
-			{/* Siempre sobre hueso, que es el único que puede tocar a cualquier cierre y al footer. */}
-			<Franja fondo="hueso" corte className={styles.otros}>
-				<div>
-					{otros.length > 0 && <h2>También hacemos</h2>}
-					<Link href="/#piezas" className={styles.volver}>Ver todas las piezas</Link>
-				</div>
-				{otros.length > 0 && (
+			{otros.length > 0 && (
+				<section className={styles.otros} aria-labelledby="titulo-otros">
+					<h2 id="titulo-otros">Más productos</h2>
+					<Link href="/#productos" className={styles.volver}>Ver todos</Link>
 					<ul className={styles.grilla}>
-						{otros.slice(0, 3).map(otro => <li key={otro.id}><Tarjeta producto={otro} /></li>)}
+						{otros.slice(0, 3).map(({ id, ...otro }) => (
+							<li key={id}>
+								<Tarjeta producto={{ slug: otro.slug, nombre: otro.nombre, precio: otro.precio, combinaciones: otro.combinaciones }} sizes="(min-width: 52rem) 33vw, 70vw" />
+							</li>
+						))}
 					</ul>
-				)}
-			</Franja>
+				</section>
+			)}
 		</main>
 	)
 }

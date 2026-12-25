@@ -187,34 +187,20 @@ summary {
 	--desde: 56px;
 }
 
-/* De la grilla al producto: el fondo de la tarjeta crece hasta ocupar la portada y la foto viaja encima.
-   En las dos puntas van <ViewTransition name={`fondo-${slug}`} share="fondo" default="none"> y
+/* De la grilla al producto: la foto viaja y se agranda. En las dos puntas va
    <ViewTransition name={`pieza-${slug}`} share="pieza" default="none">. */
-::view-transition-group(.fondo),
 ::view-transition-group(.pieza) {
-	animation-duration: 650ms;
+	z-index: 1;
+	animation-duration: 700ms;
 	animation-timing-function: var(--frenada);
 }
 
-::view-transition-group(.pieza) {
-	z-index: 1;
-}
-
-/* Las dos puntas muestran lo mismo: sin fundido, para que no se transparente a mitad de camino. */
-::view-transition-old(.fondo),
-::view-transition-old(.pieza) {
-	display: none;
-}
-
-::view-transition-new(.fondo),
+::view-transition-old(.pieza),
 ::view-transition-new(.pieza) {
 	width: 100%;
 	height: 100%;
-	animation: none;
-}
-
-::view-transition-new(.pieza) {
-	object-fit: contain;
+	object-fit: cover;
+	animation-duration: 350ms;
 }
 
 @keyframes aparecer {
@@ -243,47 +229,7 @@ summary {
 	}
 }
 
-/* ---------- Sitio público ---------- */
-
-:root {
-	/* Los dientes del isotipo, para cortar un color con otro. Se usa de máscara, repetida a lo ancho. El trazo
-	   se pasa del cuadro y el ancho tiene que ser en píxeles enteros: si no, Safari deja una rayita entre
-	   diente y diente. */
-	--dientes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 24' preserveAspectRatio='none'%3E%3Cpath d='M-4 28V0H0Q28 34 56 0H60V28Z'/%3E%3C/svg%3E");
-}
-
-/* Cada franja de color dice de qué color es y de ahí sale el del texto. El header también lo lee, para
-   escribirse en un color que se vea sobre lo que tenga abajo en cada momento. */
-[data-fondo] {
-	background: var(--fondo);
-	color: var(--tinta);
-}
-
-[data-fondo="hueso"] {
-	--fondo: var(--hueso);
-	--tinta: var(--berenjena);
-}
-
-[data-fondo="coral"] {
-	--fondo: var(--coral);
-	--tinta: var(--berenjena);
-}
-
-[data-fondo="berenjena"] {
-	--fondo: var(--berenjena);
-	--tinta: var(--hueso);
-}
-
-[data-fondo="petroleo"] {
-	--fondo: var(--petroleo);
-	--tinta: var(--hueso);
-}
-
-[data-fondo] :focus-visible {
-	outline-color: var(--tinta);
-}
-
-/* La pieza viaja por abajo del header, no por encima. */
+/* La foto viaja por abajo del header, no por encima. */
 ::view-transition-group(cabecera) {
 	z-index: 3;
 }

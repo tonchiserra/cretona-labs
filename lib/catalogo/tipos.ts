@@ -47,13 +47,13 @@ export type Producto = {
 
 export type Banner = {
 	titulo: string
-	// El segundo renglón, en DM Serif.
+	// Sigue al título, en el mismo renglón.
 	acento: string
 	texto: string
 	// Los dos vacíos: no hay botón.
 	boton: string
 	enlace: string
-	// Null muestra un placeholder de la marca.
+	// Null muestra una escena de estudio.
 	imagen: string | null
 	imagenAlt: string
 }

@@ -1,5 +1,9 @@
 # Catálogo público de Cretona Labs
 
+> **25/12/2026:** la parte visual de este documento quedó reemplazada. La web pública es neutra (blanco, gris y negro),
+> los productos van en cualquier color de filamento y no hay reglas de fondos ni formas de la marca. Lo vigente está en
+> `CLAUDE.md`, en "Diseño de la web pública". Accesos, datos, permisos y panel siguen como dice acá.
+
 Fecha: 25/12/2026. Estado: para revisar.
 
 ## Qué queremos lograr

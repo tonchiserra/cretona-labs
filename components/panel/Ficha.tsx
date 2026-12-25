@@ -6,8 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { borrarProducto, guardarProducto, pedirPermisos } from "@/app/admin/(panel)/catalogo/acciones"
 import { centimetros, textosDe } from "@/components/producto/textos"
 import { urlDeArchivo } from "@/lib/catalogo/archivos"
-import type { Color } from "@/lib/catalogo/colores"
-import { fondoPara } from "@/lib/catalogo/fondos"
+import { NEUTRO, type Color } from "@/lib/catalogo/colores"
 import { LARGO, MAXIMO, revisarProducto, TEXTOS, type Problema } from "@/lib/catalogo/panel"
 import type { Producto, Textos } from "@/lib/catalogo/tipos"
 import { leerNumero } from "@/lib/numeros"
@@ -162,10 +161,7 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 
 	let medidas = medidasDe(partes, modelos) ?? producto?.medidas ?? null
 	let vista = combinaciones.find(({ clave }) => clave === mirando) ?? combinaciones[0]
-	let colores = vista ? coloresDe(vista, partes) : partes.map((): Color => "hueso")
-	let fondo: Color = partes.length > 0
-		? fondoPara({ colores, superficies: partes.map(({ clave }) => modelos[clave].superficie), slug: guardado.slug })
-		: "petroleo"
+	let colores = vista ? coloresDe(vista, partes) : partes.map((): Color => NEUTRO)
 
 	// ---------- STL ----------
 
@@ -231,14 +227,14 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 			let nuevos = await repartir(lista, base)
 			setModelos(nuevos)
 			setDatos(previos => {
-				let conHueso = previos.combinaciones.map(combinacion => ({
+				let conNeutro = previos.combinaciones.map(combinacion => ({
 					...combinacion,
-					colores: { ...Object.fromEntries(lista.map(parte => [parte.clave, "hueso" as Color])), ...combinacion.colores }
+					colores: { ...Object.fromEntries(lista.map(parte => [parte.clave, NEUTRO])), ...combinacion.colores }
 				}))
 				return {
 					...previos,
 					partes: acomodar(lista, nuevos),
-					combinaciones: conHueso.length > 0 ? conHueso : [nuevaCombinacion("primera", { partes: lista, combinaciones: [] }, nuevos)]
+					combinaciones: conNeutro.length > 0 ? conNeutro : [nuevaCombinacion("primera", { partes: lista, combinaciones: [] }, nuevos)]
 				}
 			})
 		} catch (error) {
@@ -406,7 +402,6 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 					<Visor
 						partes={piezas}
 						colores={colores}
-						fondo={fondo}
 						espera={trayendo ? "Trayendo la pieza…" : leyendo || (partes.length > 0 ? "No pude traer la pieza." : "Subí un STL y aparece acá.")}
 						titulo={(
 							<>

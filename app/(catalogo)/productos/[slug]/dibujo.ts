@@ -14,9 +14,9 @@ import {
 	type Mesh
 } from "three"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
-import { HEX, type Color } from "@/lib/catalogo/colores"
+import type { Color } from "@/lib/catalogo/colores"
 import type { Parte } from "@/lib/catalogo/tipos"
-import { ponerLuces } from "@/lib/tres/luces"
+import { ponerLucesDeEstudio } from "@/lib/tres/luces"
 import { acomodar, AIRE, CAMPO, CAPA, POSE, TAMANIO } from "@/lib/tres/producto"
 
 type Medida = { width: number, height: number }
@@ -170,7 +170,7 @@ export const dibujarPieza = async ({ partes, colores, fondo, medida }: Pedido): 
 	camara.updateMatrixWorld()
 
 	let escena = new Scene()
-	let { ventana } = ponerLuces(escena)
+	let { ventana } = ponerLucesDeEstudio(escena)
 	escena.updateMatrixWorld()
 	let luces = escena.children.filter(luz => luz instanceof DirectionalLight).map(luz => ({
 		hacia: luz.position.clone().sub(luz.target.position).normalize(),
@@ -200,9 +200,9 @@ export const dibujarPieza = async ({ partes, colores, fondo, medida }: Pedido): 
 	}
 
 	let { triangulo, pantalla } = proyectar(pieza, camara, ancho, altura)
-	let tonos = colores.map(color => new Vector3(...new ColorDeTres(HEX[color]).toArray()))
-	let liso = [1, 3, 5].map(i => parseInt(HEX[fondo].slice(i, i + 2), 16))
-	let negro = [26, 13, 16]
+	let tonos = colores.map(color => new Vector3(...new ColorDeTres(color).toArray()))
+	let liso = [1, 3, 5].map(i => parseInt(fondo.slice(i, i + 2), 16))
+	let negro = [21, 22, 26]
 	// Las capas se apagan si en la imagen final quedan más finas que un par de píxeles, como en la página.
 	let nitidez = 1 - entre(0.25, 0.6, (TAMANIO * AIRE) / medida.height / (CAPA * pieza.escala))
 

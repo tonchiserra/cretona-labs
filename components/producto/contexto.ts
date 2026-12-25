@@ -1,7 +1,6 @@
 "use client"
 
 import { createContext, useContext, useEffect, useEffectEvent } from "react"
-import type { Color } from "@/lib/catalogo/colores"
 import type { Escena } from "@/lib/catalogo/guion"
 import type { Combinacion } from "@/lib/catalogo/tipos"
 import type { EscenaDeProducto } from "@/lib/tres/producto"
@@ -14,8 +13,6 @@ export type Contexto = {
 	elegir: (cual: number) => void
 	mensaje: string
 	guion: Escena[]
-	// Uno por escena, en el mismo orden que el guion.
-	fondos: Color[]
 	// Gira la pieza con el dedo o el mouse. "cuanto" son los píxeles que se movió.
 	girar: (cuanto: number) => void
 	// Avisa cada vez que se dibuja la pieza. Devuelve cómo dejar de escuchar.

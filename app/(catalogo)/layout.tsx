@@ -1,11 +1,13 @@
+import type { Viewport } from "next"
 import type { ReactNode } from "react"
 import Encabezado from "@/components/catalogo/Encabezado"
-import Entradas from "@/components/catalogo/Entradas"
 import { LinkDeWhatsapp, PedidoProvider } from "@/components/catalogo/Pedido"
 import Pie from "@/components/catalogo/Pie"
 import SiFalla from "@/components/catalogo/SiFalla"
+import Sitio from "@/components/catalogo/Sitio"
 import { traerAjustes } from "@/lib/catalogo/datos"
-import styles from "./layout.module.css"
+
+export const viewport: Viewport = { themeColor: "#ededeb", colorScheme: "light" }
 
 const Whatsapp = async () => {
 	let { whatsapp } = await traerAjustes()
@@ -19,7 +21,7 @@ const Instagram = async () => {
 
 const CatalogoLayout = ({ children }: { children: ReactNode }) => (
 	<PedidoProvider>
-		<div className={styles.sitio}>
+		<Sitio>
 			<Encabezado>
 				<SiFalla><Whatsapp /></SiFalla>
 			</Encabezado>
@@ -30,8 +32,7 @@ const CatalogoLayout = ({ children }: { children: ReactNode }) => (
 					<Instagram />
 				</SiFalla>
 			</Pie>
-		</div>
-		<Entradas />
+		</Sitio>
 	</PedidoProvider>
 )
 

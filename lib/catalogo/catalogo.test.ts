@@ -1,46 +1,27 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { chocan, COLORES, type Color } from "./colores.ts"
-import { fondosDeEscenas, fondosPara } from "./fondos.ts"
+import { esColor, FILAMENTOS, muestra, nombreDeColor } from "./colores.ts"
 import { slugDe } from "./slug.ts"
 import { linkDeWhatsapp, mensajeDePedido } from "./whatsapp.ts"
 
-// Todas las piezas posibles de una a tres partes, con cualquiera de ellas como la más grande.
-const PIEZAS = [1, 2, 3].flatMap(cuantas => {
-	let mezclas = Array.from({ length: cuantas }).reduce<Color[][]>(previas => previas.flatMap(previa => COLORES.map(color => [...previa, color])), [[]])
-	return mezclas
-		.filter(colores => !colores.some(a => colores.some(b => chocan(a, b))))
-		.flatMap(colores => colores.map((_, grande) => ({ colores, superficies: colores.map((_, i) => i === grande ? 10 : 1), principal: colores[grande] })))
+test("un color es #rrggbb en minúscula y nada más", () => {
+	assert.ok(FILAMENTOS.every(({ color }) => esColor(color)))
+	for (let malo of ["#E8622C", "#e86", "e8622c", "#e8622c;", "coral", "", null, 7]) assert.ok(!esColor(malo), String(malo))
 })
 
-test("ningún fondo tapa la parte más grande ni choca con la pieza", () => {
-	for (let { principal, ...pieza } of PIEZAS) {
-		let fondos = fondosPara(pieza)
-		assert.ok(fondos.length >= 2, pieza.colores.join())
-		assert.ok(!fondos.includes(principal))
-		assert.ok(fondos.every(fondo => !pieza.colores.some(color => chocan(color, fondo))))
-	}
+test("cada filamento tiene un nombre y un color propios", () => {
+	assert.equal(new Set(FILAMENTOS.map(({ nombre }) => nombre)).size, FILAMENTOS.length)
+	assert.equal(new Set(FILAMENTOS.map(({ color }) => color)).size, FILAMENTOS.length)
 })
 
-test("dos escenas seguidas nunca repiten fondo ni juntan petróleo con berenjena", () => {
-	for (let { principal, ...pieza } of PIEZAS) {
-		for (let cuantas of [6, 7]) {
-			let fondos = fondosDeEscenas(pieza, cuantas, [0, cuantas - 2])
-			assert.equal(fondos.length, cuantas)
-			assert.ok(!fondos.includes(principal))
-			for (let i = 1; i < cuantas; i++) {
-				assert.notEqual(fondos[i], fondos[i - 1], `${pieza.colores}: ${fondos}`)
-				assert.ok(!chocan(fondos[i], fondos[i - 1]), `${pieza.colores}: ${fondos}`)
-			}
-		}
-	}
+test("un color a medida se llama como el más parecido", () => {
+	assert.ok(FILAMENTOS.every(({ nombre, color }) => nombreDeColor(color) === nombre))
+	assert.equal(nombreDeColor("#ea6530"), "Naranja")
+	assert.equal(nombreDeColor("#000000"), "Negro")
 })
 
-test("la portada usa un fondo que contrasta con todas las partes, si lo hay", () => {
-	for (let { colores, superficies } of PIEZAS) {
-		let fondos = fondosPara({ colores, superficies })
-		if (fondos.some(fondo => !colores.includes(fondo))) assert.ok(!colores.includes(fondosDeEscenas({ colores, superficies }, 7)[0]))
-	}
+test("la bolita reparte los colores de abajo para arriba", () => {
+	assert.equal(muestra(["#7a2a20", "#f3ead6"]), "linear-gradient(to top, #7a2a20 0% 50%, #f3ead6 50% 100%)")
 })
 
 test("la dirección sale del nombre", () => {
@@ -51,8 +32,8 @@ test("la dirección sale del nombre", () => {
 })
 
 test("el mensaje de WhatsApp lleva la pieza, la combinación y el link", () => {
-	let mensaje = mensajeDePedido({ nombre: "Lámpara Hongo", combinacion: "Coral con pie hueso", url: "https://x.test/productos/lampara-hongo" })
-	assert.equal(mensaje, "¡Hola! Quiero pedir Lámpara Hongo en coral con pie hueso.\nhttps://x.test/productos/lampara-hongo")
+	let mensaje = mensajeDePedido({ nombre: "Lámpara Hongo", combinacion: "Crema con pie bordó", url: "https://x.test/productos/lampara-hongo" })
+	assert.equal(mensaje, "¡Hola! Quiero pedir Lámpara Hongo en crema con pie bordó.\nhttps://x.test/productos/lampara-hongo")
 	let link = new URL(linkDeWhatsapp("5493460000000", mensaje)!)
 	assert.equal(link.pathname, "/5493460000000")
 	assert.equal(link.searchParams.get("text"), mensaje)

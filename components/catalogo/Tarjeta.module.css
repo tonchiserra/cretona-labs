@@ -1,101 +1,119 @@
 .tarjeta {
-	display: block;
-	border-radius: var(--radio);
-	color: inherit;
-	text-decoration: none;
-	-webkit-tap-highlight-color: transparent;
-}
-
-.tarjeta:focus-visible {
-	outline-offset: 6px;
+	position: relative;
 }
 
 .cuadro {
 	position: relative;
-	container-type: size;
-	overflow: clip;
-	aspect-ratio: 4 / 5;
-	border-radius: var(--radio);
+	aspect-ratio: var(--proporcion, 4 / 5);
+	overflow: hidden;
+	background: var(--muro, #ededeb);
 }
 
-.fondo,
-.pieza,
-.segunda {
+.fotos {
 	position: absolute;
 	inset: 0;
 }
 
-.fondo {
-	background: var(--primero);
+.foto {
+	object-fit: cover;
+	opacity: 0;
+	transition: opacity 280ms ease-out;
 }
 
-.foto {
-	display: block;
-	width: 100%;
-	height: 100%;
-	object-fit: contain;
+.foto[data-elegida="true"] {
+	opacity: 1;
+}
+
+.pie {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	padding-block: 0.85rem 0;
 }
 
 .nombre {
-	margin: 1.1rem 0 0;
-	font-family: var(--fuente-titulo), sans-serif;
-	font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
-	font-weight: 800;
-	letter-spacing: -0.045em;
-	line-height: 1.1;
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 500;
+	line-height: 1.35;
+}
+
+.nombre a {
+	color: inherit;
+	text-decoration: underline 1px transparent;
+	text-underline-offset: 0.3em;
+	transition: text-decoration-color 150ms ease-out;
+}
+
+/* Toda la foto lleva al producto. */
+.nombre a::after {
+	position: absolute;
+	inset: 0;
+	content: "";
 }
 
 .precio {
-	margin-top: 0.3rem;
+	color: var(--gris, #666663);
+	font-size: 0.9375rem;
 }
 
-/* La segunda combinación tapa a la primera desde abajo, con el borde de la hoja. Lo que se mueve es la máscara:
-   la foto queda en su lugar y el navegador la trae antes de que haga falta. Sin mouse no se ve nunca, así que
-   tampoco se descarga. */
-.segunda {
-	--diente: 18px;
+.colores {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	/* Cada bolita se toca en 32 px aunque se vea más chica. */
+	margin: -0.35rem -0.45rem 0 0;
+}
 
-	display: none;
-	background: var(--segundo);
-	mask-image: var(--dientes), linear-gradient(#000 0 0);
-	mask-repeat: repeat-x, no-repeat;
-	mask-size: 42px var(--diente), 100% 100%;
-	mask-position: 0 100cqh, 0 calc(100cqh + var(--diente) - 1px);
-	transition: mask-position 520ms var(--frenada);
+.colores label {
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	cursor: pointer;
+}
+
+.muestra {
+	width: 1.125rem;
+	height: 1.125rem;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+	outline: 1.5px solid transparent;
+	outline-offset: 2.5px;
+	transition: outline-color 150ms ease-out;
+}
+
+.colores input:checked + .muestra {
+	outline-color: var(--tinta-web, #161616);
+}
+
+.colores input:focus-visible + .muestra {
+	outline: 3px solid var(--tinta-web, #161616);
 }
 
 @media (hover: hover) {
-	.segunda {
-		display: block;
+	.tarjeta:hover .nombre a {
+		text-decoration-color: currentColor;
+	}
+}
+
+/* Con tarjetas angostas, las muestras van abajo: al costado quedan pegadas al nombre de la de al lado. */
+@media (max-width: 52rem) {
+	.pie {
+		flex-direction: column;
 	}
 
-	/* La demora evita que se prenda al pasar de largo. */
-	.tarjeta:is(:hover, :focus-visible) .segunda {
-		mask-position: 0 calc(-1 * var(--diente)), 0 -1px;
-		transition-delay: 60ms;
-	}
-
-	/* Cuando ya está tapado cambia también el de abajo, para que no asome una línea en las esquinas. */
-	.tarjeta:is(:hover, :focus-visible) .fondo {
-		background: var(--segundo);
-		transition: background-color 0s 600ms;
-	}
-
-	/* Al apretar vuelve la primera, que es la que viaja a la página del producto. */
-	.tarjeta:active .segunda {
-		mask-position: 0 100cqh, 0 calc(100cqh + var(--diente) - 1px);
-		transition: mask-position 90ms linear;
-	}
-
-	.tarjeta:active .fondo {
-		background: var(--primero);
-		transition: none;
+	.colores {
+		justify-content: flex-start;
+		margin: 0 0 0 -0.45rem;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.segunda,
-	.tarjeta:active .segunda {
+	.foto {
 		transition: none;
 	}
 }

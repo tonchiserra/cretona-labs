@@ -16,10 +16,10 @@ const Banners = async () => {
 	return (
 		<div className={styles.formularios}>
 			<DeNuevo>
-				<FormBanner lugar="principal" titulo="El principal" ayuda="Es lo primero que se ve al entrar a la web." banner={principal} />
+				<FormBanner lugar="principal" titulo="El principal" ayuda="Es lo primero que se ve al entrar a la web." sinImagen="Sin imagen, va la escena que se hace de noche con el scroll." banner={principal} />
 			</DeNuevo>
 			<DeNuevo>
-				<FormBanner lugar="secundario" titulo="El secundario" ayuda="Va abajo de los productos y cuenta la historia de la marca." banner={secundario} />
+				<FormBanner lugar="secundario" titulo="El secundario" ayuda="Va abajo de los productos y cuenta la historia de la marca." sinImagen="Sin imagen, va la foto de la mesa." banner={secundario} />
 			</DeNuevo>
 		</div>
 	)

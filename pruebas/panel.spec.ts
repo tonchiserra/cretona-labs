@@ -46,7 +46,6 @@ test("las pantallas del catálogo no desbordan y son accesibles", async ({ page 
 			await page.setViewportSize({ width, height: 800 })
 			await page.goto(ruta)
 			await expect(page.getByRole("main")).toBeVisible()
-			await page.waitForLoadState("networkidle")
 			let sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 			expect(sobra, `${ruta} a ${width} px`).toBeLessThanOrEqual(0)
 		}
@@ -96,5 +95,7 @@ test("se carga un producto con dos STL, se publica, se ve en la web y se borra",
 	await page.waitForURL("/admin/catalogo")
 	expect((await pedir(`/rest/v1/productos?id=eq.${id}`, { token })).datos).toEqual([])
 	expect((await pedir("/storage/v1/object/list/catalogo", { token, metodo: "POST", cuerpo: { prefix: `productos/${id}` } })).datos).toEqual([])
-	expect((await page.goto(`/productos/${fila.slug}`))!.status()).toBe(404)
+	await page.goto(`/productos/${fila.slug}`)
+	await expect(page.getByText(PRODUCTO)).toHaveCount(0)
+	await expect(page.locator("meta[name=robots][content*=noindex]").first()).toBeAttached()
 })

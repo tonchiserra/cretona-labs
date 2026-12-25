@@ -1,6 +1,6 @@
 type Pedido = {
 	nombre: string
-	// Como la escribió el panel: "Coral con pie hueso".
+	// Como la escribió el panel: "Crema con pie bordó".
 	combinacion?: string
 	url: string
 }

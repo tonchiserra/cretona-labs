@@ -84,11 +84,11 @@ test("de la grilla al producto y vuelta, sin errores en la consola", async ({ pa
 	page.on("console", mensaje => mensaje.type() === "error" && errores.push(mensaje.text()))
 	page.on("pageerror", error => errores.push(String(error)))
 	await page.goto("/")
-	await page.locator(`#piezas a[href="/productos/${producto.slug}"]`).click()
+	await page.locator(`#productos a[href="/productos/${producto.slug}"]`).click()
 	await page.waitForURL(`/productos/${producto.slug}`)
 	await expect(page.locator("[data-modo=viva]")).toBeVisible({ timeout: 20_000 })
 	await page.goBack()
-	await expect(page.locator("#piezas")).toBeVisible()
+	await expect(page.locator("#productos")).toBeVisible()
 	expect(errores).toEqual([])
 })
 

@@ -1,8 +1,8 @@
 // Lo que se está cargando en la ficha: cómo se arma desde lo guardado y cómo se convierte en lo que se guarda.
 import type { BufferGeometry } from "three"
 import { urlDeArchivo } from "@/lib/catalogo/archivos"
-import type { Color } from "@/lib/catalogo/colores"
-import { colorPermitido, nombreSugerido } from "@/lib/catalogo/panel"
+import { NEUTRO, type Color } from "@/lib/catalogo/colores"
+import { nombreSugerido } from "@/lib/catalogo/panel"
 import type { Medidas, Producto, Textos } from "@/lib/catalogo/tipos"
 import { leerNumero, paraCampo } from "@/lib/numeros"
 import { apilar, medirPieza, type Terna } from "@/lib/tres/stl-armado"
@@ -142,21 +142,20 @@ export const medidasDe = (partes: ParteDeFicha[], modelos: Modelos): Medidas | n
 	return partes.length > 0 && ubicadas.length === partes.length ? medirPieza(ubicadas) : null
 }
 
-// La parte más grande lleva el color; las demás arrancan en hueso, que no choca con ninguno.
-const PRINCIPALES: Color[] = ["coral", "petroleo", "berenjena", "hueso"]
+// La parte más grande lleva el color; las demás arrancan en crema, que va con todos.
+const PRINCIPALES: Color[] = ["#e8622c", "#2a4a9a", "#f0b52e", "#55663c", "#e59a86", NEUTRO]
 
 export const nuevaCombinacion = (clave: string, { partes, combinaciones }: Pick<Datos, "partes" | "combinaciones">, modelos: Modelos): CombinacionDeFicha => {
 	let principal = partes.reduce((grande, parte) => modelos[parte.clave].superficie > modelos[grande.clave].superficie ? parte : grande, partes[0])
 	let anterior = combinaciones.at(-1)?.colores ?? {}
-	let resto = partes.filter(parte => parte !== principal).map(parte => anterior[parte.clave] ?? "hueso")
+	let resto = partes.filter(parte => parte !== principal).map(parte => anterior[parte.clave] ?? NEUTRO)
 	let usados = combinaciones.map(({ colores }) => colores[principal.clave])
-	let posibles = PRINCIPALES.filter(posible => colorPermitido(posible, resto))
 	// Primero los que no se usaron ni se confunden con las otras partes.
-	let color = posibles.find(posible => ![...usados, ...resto].includes(posible)) ?? posibles.find(posible => !usados.includes(posible)) ?? "hueso"
+	let color = PRINCIPALES.find(posible => ![...usados, ...resto].includes(posible)) ?? PRINCIPALES.find(posible => !usados.includes(posible)) ?? NEUTRO
 	return {
 		clave,
 		nombre: "",
-		colores: Object.fromEntries(partes.map(parte => [parte.clave, parte === principal ? color : anterior[parte.clave] ?? "hueso"]))
+		colores: Object.fromEntries(partes.map(parte => [parte.clave, parte === principal ? color : anterior[parte.clave] ?? NEUTRO]))
 	}
 }
 

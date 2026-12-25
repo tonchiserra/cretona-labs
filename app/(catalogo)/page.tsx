@@ -1,13 +1,10 @@
 import type { Metadata } from "next"
-import Banner from "@/components/catalogo/Banner"
+import boton from "@/components/catalogo/Boton.module.css"
 import ComoSePide from "@/components/catalogo/ComoSePide"
-import Franja from "@/components/catalogo/Franja"
-import Hoja from "@/components/catalogo/Hoja"
-import Ondas from "@/components/catalogo/Ondas"
+import Historia from "@/components/catalogo/Historia"
 import { LinkDeWhatsapp } from "@/components/catalogo/Pedido"
-import PiezaImpresa, { piezaEnHueso } from "@/components/catalogo/PiezaImpresa"
+import Portada from "@/components/catalogo/Portada"
 import Tarjeta from "@/components/catalogo/Tarjeta"
-import Titulo from "@/components/catalogo/Titulo"
 import { traerAjustes, traerBanner, traerPublicados } from "@/lib/catalogo/datos"
 import styles from "./page.module.css"
 
@@ -17,45 +14,42 @@ export const metadata: Metadata = {
 }
 
 const HomePage = async () => {
-	let [principal, secundario, productos, { whatsapp }] = await Promise.all([
+	let [principal, secundario, productos, { whatsapp, demora }] = await Promise.all([
 		traerBanner("principal"),
 		traerBanner("secundario"),
 		traerPublicados(),
 		traerAjustes()
 	])
-	let pieza = piezaEnHueso(productos)
 
 	return (
 		<main>
-			<Banner banner={principal} lugar="principal">
-				<Ondas className={styles.ondas} />
-				{pieza && <PiezaImpresa {...pieza} />}
-			</Banner>
+			<Portada banner={principal} productos={productos} />
 
-			<Franja fondo="hueso" corte id="piezas" className={styles.piezas}>
+			<section id="productos" className={styles.productos} aria-labelledby="titulo-productos">
+				<h2 id="titulo-productos" className={styles.titulo}>Productos</h2>
 				{productos.length > 0
 					? (
-						<>
-							<Titulo acento="o todas" className={styles.titulo}>Elegí una</Titulo>
-							<ul className={styles.grilla}>
-								{productos.map(producto => <li key={producto.id}><Tarjeta producto={producto} /></li>)}
-							</ul>
-						</>
+						<ul className={styles.grilla}>
+							{productos.map(({ id, slug, nombre, precio, combinaciones }) => (
+								<li key={id}>
+									<Tarjeta producto={{ slug, nombre, precio, combinaciones }} sizes="(min-width: 60rem) 50vw, (min-width: 40rem) 50vw, 100vw" />
+								</li>
+							))}
+						</ul>
 					)
 					: (
 						<div className={styles.vacia}>
-							<Titulo acento="las primeras piezas">Estamos imprimiendo</Titulo>
-							<p>Van capa por capa y no las queremos apurar. ¿Tenés algo en mente? Contanos.</p>
-							<LinkDeWhatsapp numero={whatsapp}>Escribinos por WhatsApp</LinkDeWhatsapp>
+							<p>Estamos imprimiendo las primeras piezas. ¿Tenés algo en mente? Contanos.</p>
+							<LinkDeWhatsapp numero={whatsapp} className={boton.boton}>Escribinos por WhatsApp</LinkDeWhatsapp>
 						</div>
 					)}
-			</Franja>
+			</section>
 
-			<ComoSePide />
+			<Historia banner={secundario} />
 
-			<Banner banner={secundario} lugar="secundario">
-				<Hoja />
-			</Banner>
+			<ComoSePide demora={demora}>
+				<LinkDeWhatsapp numero={whatsapp} className={boton.boton}>Escribinos por WhatsApp</LinkDeWhatsapp>
+			</ComoSePide>
 		</main>
 	)
 }

@@ -18,18 +18,25 @@ No hay una base local: tu máquina usa **la misma base que la web publicada**. L
 
 | Comando | Para qué |
 | --- | --- |
-| `pnpm test` | Prueba las cuentas: cotizador, plata, colores de fondo, modelos 3D |
+| `pnpm test` | Prueba las cuentas: cotizador, plata, colores, modelos 3D |
 | `pnpm test:app` | Recorre la app en Chrome y en Safari (WebKit), en compu y celu |
 | `pnpm test:seguridad` | Intenta ver, editar y borrar datos ajenos, falsificar la sesión y demás |
 | `pnpm typecheck` / `pnpm lint` | Tipos y estilo |
 | `pnpm db:tipos` | Regenera `lib/supabase/tipos.ts` después de una migración |
-| `pnpm db:ejemplos` | Carga la lámpara, el florero y un borrador de ejemplo. Con `borrar` al final, los saca |
+| `pnpm db:ejemplos` | Carga siete productos de ejemplo. Con `borrar` al final, los saca |
 
 Las pruebas de la app y de seguridad crean cuentas descartables y las borran al terminar: no tocan tus datos.
 Necesitan la CLI de Supabase conectada (`pnpm exec supabase login`). La primera vez hay que bajar Safari con
 `pnpm exec playwright install webkit`.
 
-## Las piezas en 3D
+## La portada
+
+- La escena de la portada son 36 cuadros (30 en vertical) que están en `public/portada`: la misma escena a distintas
+  horas. `components/catalogo/Dia.tsx` los pasa con el scroll. Si en el panel cargás una imagen para el banner
+  principal, va esa imagen quieta en lugar de la escena.
+- Las piezas de ejemplo están modeladas en `scripts/piezas.mjs`.
+
+## Las piezas en 3D del balance y el cotizador
 
 - `lib/formas.ts` tiene las siluetas del florero y la lámpara. De ahí salen el 3D y la versión plana.
 - `lib/escena.ts` arma la escena con Three.js. Se carga aparte y dibuja solo cuando algo cambia.

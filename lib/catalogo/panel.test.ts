@@ -27,7 +27,7 @@ const PRODUCTO: ProductoParaGuardar = {
 	textos: { impresion: "", cerca: "", partes: "", medidas: "", colores: "" },
 	medidas: { ancho: 10, alto: 20, profundo: 10 },
 	partes: [{ nombre: "Pie", modelo: `productos/${ID}/${ARCHIVO}.glb`, giro: [0, 3, 1], altura: 0, superficie: 900 }],
-	combinaciones: [{ nombre: "Coral", colores: ["coral"], foto: `productos/${ID}/${ARCHIVO}.webp` }]
+	combinaciones: [{ nombre: "Naranja", colores: ["#e8622c"], foto: `productos/${ID}/${ARCHIVO}.webp` }]
 }
 
 const con = (cambios: object) => ({ ...structuredClone(PRODUCTO), ...cambios })
@@ -59,7 +59,7 @@ test("lo que no tiene forma de producto se rechaza", () => {
 		conParte({ giro: [0, 0] }),
 		conParte({ superficie: -1 }),
 		conCombinacion({ foto: "https://otro.sitio/foto.webp" }),
-		conCombinacion({ colores: ["violeta"] })
+		conCombinacion({ colores: ["coral"] })
 	]
 	malos.forEach(malo => assert.equal(leerProducto(malo), null, JSON.stringify(malo)))
 })
@@ -75,18 +75,16 @@ test("cada problema lleva al campo que hay que arreglar", () => {
 	assert.equal(campo({ partes: [], combinaciones: [], publicado: false }), undefined)
 	assert.equal(campo({ combinaciones: [] }), "combinaciones")
 	assert.equal(revisarProducto(conParte({ altura: -1 }))?.campo, "altura-0")
-	assert.equal(revisarProducto(conCombinacion({ colores: ["coral", "coral"] }))?.campo, "combinacion-0")
-	let dosPartes = { partes: [PRODUCTO.partes[0], PRODUCTO.partes[0]] }
-	assert.equal(campo({ ...dosPartes, combinaciones: [{ nombre: "Mala", colores: ["petroleo", "berenjena"] }] }), "combinacion-0")
+	assert.equal(revisarProducto(conCombinacion({ colores: ["#e8622c", "#e8622c"] }))?.campo, "combinacion-0")
 })
 
 test("el nombre sugerido arranca por la parte más grande", () => {
 	let pie = { nombre: "Pie", superficie: 10 }
 	let pantalla = { nombre: "Pantalla", superficie: 90 }
-	assert.equal(nombreSugerido([pantalla], ["petroleo"]), "Petróleo")
-	assert.equal(nombreSugerido([pie, pantalla], ["hueso", "coral"]), "Coral con pie hueso")
-	assert.equal(nombreSugerido([pie, pantalla], ["coral", "coral"]), "Coral")
-	assert.equal(nombreSugerido([pie, pantalla, { nombre: "Tapa", superficie: 5 }], ["hueso", "coral", "petroleo"]), "Coral con pie hueso y tapa petróleo")
+	assert.equal(nombreSugerido([pantalla], ["#2a4a9a"]), "Azul")
+	assert.equal(nombreSugerido([pie, pantalla], ["#f3ead6", "#e8622c"]), "Naranja con pie crema")
+	assert.equal(nombreSugerido([pie, pantalla], ["#e8622c", "#e8622c"]), "Naranja")
+	assert.equal(nombreSugerido([pie, pantalla, { nombre: "Tapa", superficie: 5 }], ["#f3ead6", "#e8622c", "#2a4a9a"]), "Naranja con pie crema y tapa azul")
 	assert.equal(nombreSugerido([], []), "")
 })
 
@@ -113,7 +111,7 @@ test("el Instagram se entiende con arroba o como link", () => {
 })
 
 test("un banner solo enlaza a esta web o a https", () => {
-	let banner = { lugar: "principal", titulo: "Hola", acento: "", texto: "", boton: "Ver", enlace: "/#piezas", imagen: "", imagenAlt: "" }
+	let banner = { lugar: "principal", titulo: "Hola", acento: "", texto: "", boton: "Ver", enlace: "/#productos", imagen: "", imagenAlt: "" }
 	let campo = (cambios: object) => revisarBanner(leerBanner({ ...banner, ...cambios })!)?.campo
 	assert.equal(campo({}), undefined)
 	assert.equal(campo({ enlace: "https://instagram.com/x" }), undefined)

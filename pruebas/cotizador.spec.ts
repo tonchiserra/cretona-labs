@@ -1,4 +1,4 @@
-import { expect, pedir, test } from "./base"
+import { asentar, expect, pedir, test } from "./base"
 
 test("sin el precio del kilo no inventa un precio", async ({ page }) => {
 	await page.goto("/admin/cotizador")
@@ -69,7 +69,7 @@ test("rechaza costos que no tienen sentido", async ({ page }) => {
 test("un costo ilegible no se guarda como vacío", async ({ page, cuenta }) => {
 	await pedir(`/rest/v1/costos?user_id=eq.${cuenta.id}`, { token: cuenta.token, metodo: "PATCH", cuerpo: { precio_kilo: 20000 } })
 	await page.goto("/admin/cotizador")
-	await page.waitForLoadState("networkidle")
+	await asentar(page)
 	await page.getByText("Tus costos", { exact: true }).click()
 	let costos = page.getByRole("form", { name: "Tus costos" })
 	await costos.getByLabel("Filamento").fill("20mil")
@@ -81,7 +81,7 @@ test("un costo ilegible no se guarda como vacío", async ({ page, cuenta }) => {
 
 test("la ganancia se maneja con el teclado", async ({ page }) => {
 	await page.goto("/admin/cotizador")
-	await page.waitForLoadState("networkidle")
+	await asentar(page)
 	let control = page.getByLabel("Ganancia sobre el costo")
 	await control.focus()
 	await page.keyboard.press("ArrowRight")

@@ -1,15 +1,9 @@
-// Carga la lámpara, el florero y un borrador como productos de ejemplo, para tener con qué construir y probar
-// el catálogo. Se puede correr las veces que quieras: los actualiza. Con "borrar" los saca.
+// Carga siete productos de ejemplo, para tener con qué mostrar y probar el catálogo hasta que estén los de verdad.
+// Se puede correr las veces que quieras: los actualiza. Con "borrar" los saca.
 import { readFileSync } from "node:fs"
-import { LatheGeometry, Vector2 } from "three"
-import { BORDE_DE_PANTALLA, FLORERO, LAMPARA } from "../lib/formas.ts"
 import { escribirGlb } from "../lib/tres/glb.ts"
 import { borrarCuenta, crearCuenta, pedir as pedirALaNube } from "./nube.mjs"
-
-// Una unidad del dibujo son 0,8 mm: así las dos entran en la impresora.
-const ESCALA = 0.8
-const PISO = 312
-const VUELTAS = 96
+import { armarPieza } from "./piezas.mjs"
 
 // Entra con una cuenta admin descartable, así pasa por los mismos permisos que el panel.
 let cuenta = await crearCuenta({ rol: "admin" })
@@ -20,21 +14,11 @@ const pedir = async (ruta, metodo, cuerpo, tipo) => {
 	return datos
 }
 
-const aMilimetros = y => (PISO - y) * ESCALA
-
-// Gira el perfil y le marca los pliegues. Queda apoyada en el piso y centrada.
-const tornear = (perfil, { pliegues, hondo }) => {
-	let base = aMilimetros(perfil[0].y)
-	let puntos = perfil.filter((_, i) => i % 3 === 0 || i === perfil.length - 1).map(({ radio, y }) => new Vector2(radio * ESCALA, aMilimetros(y) - base))
-	let geometria = new LatheGeometry(puntos, VUELTAS)
-	let posicion = geometria.getAttribute("position")
-	for (let i = 0; i < posicion.count; i++) {
-		let onda = 1 + hondo * Math.cos(pliegues * Math.atan2(posicion.getX(i), posicion.getZ(i)))
-		posicion.setXYZ(i, posicion.getX(i) * onda, posicion.getY(i), posicion.getZ(i) * onda)
-	}
-	geometria.computeVertexNormals()
-	return { posiciones: posicion.array, normales: geometria.getAttribute("normal").array, indice: new Uint32Array(geometria.getIndex().array) }
-}
+const enMalla = geometria => ({
+	posiciones: new Float32Array(geometria.getAttribute("position").array),
+	normales: new Float32Array(geometria.getAttribute("normal").array),
+	indice: new Uint32Array(geometria.getIndex().array)
+})
 
 const superficie = ({ posiciones: p, indice }) => {
 	let total = 0
@@ -78,7 +62,7 @@ const cargar = async ({ numero, partes = [], combinaciones = [], ...datos }) => 
 		let modelo = await subir(archivo(i + 1, "glb"), escribirGlb(malla), "model/gltf-binary")
 		filas.push({ nombre, modelo, altura_mm: altura, superficie_mm2: superficie(malla) })
 	}
-	// Las fotos salen de lib/tres/producto.ts, igual que las que saca el panel.
+	// Con el mismo encuadre que las que saca el panel, así coinciden con el 3D.
 	let fotos = []
 	for (let i of combinaciones.keys()) fotos.push(await subir(archivo(90 + i, "webp"), readFileSync(`scripts/ejemplos/${datos.slug}-${i}.webp`), "image/webp"))
 
@@ -94,7 +78,52 @@ const cargar = async ({ numero, partes = [], combinaciones = [], ...datos }) => 
 	console.log(`${datos.nombre}: ${datos.publicado ? "publicado" : "borrador"}`)
 }
 
-const EJEMPLOS = [1, 2, 3]
+const PRODUCTOS = [
+	{
+		numero: 1, pieza: "hongo", slug: "lampara-hongo", nombre: "Lámpara Hongo", frase: "Prendida, te cambia el living.",
+		combinaciones: [["Crema con pie bordó", "#7a2a20", "#f3ead6"], ["Celeste con pie azul", "#2a4a9a", "#a9c3e6"], ["Manteca con pie verde oliva", "#55663c", "#f2d98b"]]
+	},
+	{
+		numero: 2, pieza: "onda", slug: "florero-onda", nombre: "Florero Onda", frase: "Lindo con flores. Y sin flores, también.",
+		combinaciones: [["Naranja", "#e8622c"], ["Celeste", "#8fb7d9"], ["Crema", "#f3ead6"]]
+	},
+	{
+		// Con menos detalle se perderían los pliegues.
+		numero: 3, pieza: "pliegue", detalle: 0.5, slug: "lampara-pliegue", nombre: "Lámpara Pliegue", frase: "La de la abuela, pero en tu mesita de luz.",
+		combinaciones: [["Crema con pie rosa", "#e59a86", "#f4efe4"], ["Crema con pie negro", "#1f1f1e", "#f4efe4"], ["Crema con pie amarillo", "#f0b52e", "#f4efe4"]]
+	},
+	{
+		numero: 4, pieza: "torsion", slug: "florero-torsion", nombre: "Florero Torsión", frase: "Media vuelta y quedó así.",
+		combinaciones: [["Azul", "#2a4a9a"], ["Lila", "#d3b3c8"], ["Verde oliva", "#55663c"]]
+	},
+	{
+		numero: 5, pieza: "bolas", slug: "florero-bolas", nombre: "Florero Bolas", frase: "Para una sola flor, pero con presencia.",
+		combinaciones: [["Verde oliva con cuello rosa", "#55663c", "#e59a86"], ["Amarillo con cuello celeste", "#f0b52e", "#8fb7d9"], ["Bordó con cuello crema", "#7a2a20", "#f3ead6"]]
+	},
+	{
+		numero: 6, pieza: "gajo", slug: "bowl-gajo", nombre: "Bowl Gajo", frase: "Para las llaves, las monedas y todo lo que no tiene lugar.",
+		combinaciones: [["Amarillo", "#f0b52e"], ["Rosa", "#e59a86"], ["Crema", "#f3ead6"]]
+	},
+	{
+		numero: 7, pieza: "canal", detalle: 0.75, slug: "maceta-canal", nombre: "Maceta Canal", frase: "Con plato, para no mojar el mueble.",
+		combinaciones: [["Azul con plato celeste", "#8fb7d9", "#2a4a9a"], ["Rosa con plato naranja", "#e8622c", "#e59a86"], ["Verde oliva con plato crema", "#f3ead6", "#55663c"]]
+	}
+]
+
+const BANNERS = [
+	{
+		lugar: "principal", titulo: "Decoración con dopamina", acento: "",
+		texto: "Lámparas, floreros y objetos para la casa, impresos en 3D a pedido.",
+		boton: "Ver los productos", enlace: "/#productos"
+	},
+	{
+		lugar: "secundario", titulo: "De los 70, con impresora 3D", acento: "",
+		texto: "Curvas, pliegues y colores que se animan. Las formas de esa época, hechas de a una y con varios colores para elegir.",
+		boton: "", enlace: ""
+	}
+]
+
+const EJEMPLOS = [1, 2, 3, 4, 5, 6, 7]
 
 const borrar = async () => {
 	for (let numero of EJEMPLOS) {
@@ -111,47 +140,11 @@ const cargarTodo = async () => {
 	let [ajustes] = await pedir("/rest/v1/ajustes?select=whatsapp", "GET")
 	if (!ajustes.whatsapp) await pedir("/rest/v1/ajustes?id=is.true", "PATCH", { whatsapp: "5490000000000" })
 
-	let pie = tornear(LAMPARA.perfil.filter(({ y }) => y >= BORDE_DE_PANTALLA), { pliegues: 0, hondo: 0 })
-	let pantalla = tornear(LAMPARA.perfil.filter(({ y }) => y <= BORDE_DE_PANTALLA), { pliegues: 32, hondo: 0.012 })
-	let florero = tornear(FLORERO.perfil, { pliegues: 16, hondo: 0.022 })
-
-	await cargar({
-		numero: 1,
-		slug: "lampara-hongo",
-		nombre: "Lámpara Hongo",
-		frase: "Prendida, te cambia el living.",
-		precio: null,
-		publicado: true,
-		partes: [
-			{ nombre: "Pie", malla: pie, altura: 0 },
-			{ nombre: "Pantalla", malla: pantalla, altura: aMilimetros(BORDE_DE_PANTALLA) }
-		],
-		combinaciones: [
-			["Coral con pie hueso", "hueso", "coral"],
-			["Petróleo con pie coral", "coral", "petroleo"],
-			["Berenjena con pie hueso", "hueso", "berenjena"]
-		]
-	})
-
-	await cargar({
-		numero: 2,
-		slug: "florero-onda",
-		nombre: "Florero Onda",
-		frase: "Con flores queda bárbaro. Sin flores, también.",
-		precio: null,
-		publicado: true,
-		partes: [{ nombre: "Florero", malla: florero, altura: 0 }],
-		combinaciones: [["Petróleo", "petroleo"], ["Coral", "coral"], ["Hueso", "hueso"]]
-	})
-
-	await cargar({
-		numero: 3,
-		slug: "organizador-panal",
-		nombre: "Organizador Panal",
-		frase: "Para lápices, llaves y tornillos sin dueño.",
-		precio: null,
-		publicado: false
-	})
+	for (let { pieza, detalle = 0.6, ...datos } of PRODUCTOS) {
+		let partes = armarPieza(pieza, detalle).map(({ nombre, geometria, altura }) => ({ nombre, altura, malla: enMalla(geometria) }))
+		await cargar({ precio: null, publicado: true, partes, ...datos })
+	}
+	for (let banner of BANNERS) await pedir(`/rest/v1/banners?lugar=eq.${banner.lugar}`, "PATCH", banner)
 }
 
 try {

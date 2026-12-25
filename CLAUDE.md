@@ -14,7 +14,12 @@ Emprendimiento personal (no tiene nada que ver con mi trabajo en Innovate Group)
 1. **Balance del proyecto:** registrar ingresos y egresos de plata del emprendimiento y mostrar el saldo. Primer movimiento: egreso de $851.900 ARS por la impresora (14/12/2026).
 2. **Cotizador:** calcular el precio de una pieza a partir de los gramos de filamento usados y el tiempo de impresión (costo del filamento por kg, horas de máquina, y lo que haga falta para llegar a un precio de venta).
 
-## Marca (para la interfaz)
+## Diseño de la web pública
+- La web es neutra: blanco, gris de estudio (#ededeb) y negro, con una sola tipografía (Host Grotesk). El color lo ponen los productos, que pueden ser de cualquier color de filamento.
+- Los cuatro colores de la marca y sus elementos gráficos NO se usan en la web pública ni limitan los productos. Quedan para la marca (redes, packaging) y para el panel de `/admin`.
+- La vara es una tienda profesional: grilla prolija, tipografía sobria, fotos grandes y una idea fuerte por página (en la home, el día que pasa con el scroll; en el producto, la pieza en 3D).
+
+## Marca (redes, packaging y panel de admin)
 - Colores: blanco roto #F3ECDD (fondo), berenjena #2A1640 (texto y fondos oscuros), petróleo #1F5F63 (color fuerte: vidrieras, botones y títulos), coral #F2735E (acento). El violeta ya no se usa. Petróleo y berenjena nunca van uno sobre el otro, y el coral no va de texto sobre hueso ni petróleo.
 - Tipografías: Montserrat Extra Bold (principal, títulos, tracking ajustado), DM Serif Display Italic (secundaria), DM Sans (texto).
 - Tono: informal, con voseo, cálido y con algo de humor. Nada formal.

@@ -1,7 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache"
 import { notFound } from "next/navigation"
 import { TAG_CATALOGO, traerPublicados } from "@/lib/catalogo/datos"
-import { fondoPara } from "@/lib/catalogo/fondos"
 import { dibujarPieza } from "./dibujo"
 
 export const alt = "La pieza, impresa en 3D por Cretona Labs"
@@ -17,11 +16,8 @@ const dibujar = async (slug: string) => {
 	let producto = (await traerPublicados()).find(otro => otro.slug === slug)
 	let combinacion = producto?.combinaciones[0]
 	if (!producto || !combinacion || producto.partes.length === 0) return null
-	let { partes } = producto
-	let { colores } = combinacion
-	// El mismo fondo que la tarjeta y la portada.
-	let fondo = fondoPara({ colores, superficies: partes.map(({ superficie }) => superficie), slug })
-	return dibujarPieza({ partes, colores, fondo, medida: size })
+	// El mismo gris de la web.
+	return dibujarPieza({ partes: producto.partes, colores: combinacion.colores, fondo: "#ededeb", medida: size })
 }
 
 const Imagen = async ({ params }: { params: Promise<{ slug: string }> }) => {

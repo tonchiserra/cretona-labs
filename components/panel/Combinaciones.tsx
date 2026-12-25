@@ -1,8 +1,8 @@
 "use client"
 
 import { useId, type CSSProperties } from "react"
-import { COLORES, HEX, NOMBRE_DE_COLOR, type Color } from "@/lib/catalogo/colores"
-import { colorPermitido, LARGO, nombreSugerido } from "@/lib/catalogo/panel"
+import { FILAMENTOS, nombreDeColor, type Color } from "@/lib/catalogo/colores"
+import { LARGO, nombreSugerido } from "@/lib/catalogo/panel"
 import { coloresDe, type CombinacionDeFicha, type Modelos, type ParteDeFicha } from "./datosDeFicha"
 import styles from "./Renglones.module.css"
 
@@ -27,7 +27,6 @@ const Combinaciones = ({ combinaciones, partes, modelos, alCambiar, alMirar, mal
 				let sugerido = nombreSugerido(superficies, coloresDe(combinacion, partes))
 				let id = `${prefijo}-${clave}`
 				let cambiar = (cambios: Partial<CombinacionDeFicha>) => alCambiar(combinaciones.with(i, { ...combinacion, ...cambios }))
-				let hayChoque = false
 
 				return (
 					<li
@@ -53,31 +52,25 @@ const Combinaciones = ({ combinaciones, partes, modelos, alCambiar, alMirar, mal
 
 						{partes.toReversed().map(({ clave: parte, nombre: deLaParte }) => {
 							let elegido = colores[parte]
-							let otros = partes.filter(otra => otra.clave !== parte).map(otra => colores[otra.clave])
+							let pintar = (color: Color) => cambiar({ colores: { ...colores, [parte]: color } })
+							let aMedida = !FILAMENTOS.some(({ color }) => color === elegido)
 							return (
 								<fieldset key={parte} className={styles.colores}>
 									<legend>{deLaParte || "Parte sin nombre"}</legend>
-									{COLORES.map((color: Color) => {
-										let permitido = colorPermitido(color, otros)
-										if (!permitido) hayChoque = true
-										return (
-											<label key={color} title={NOMBRE_DE_COLOR[color]} data-color={color} style={{ "--muestra": HEX[color] } as CSSProperties}>
-												<input
-													type="radio"
-													name={`${id}-${parte}`}
-													checked={elegido === color}
-													disabled={!permitido}
-													onChange={() => cambiar({ colores: { ...colores, [parte]: color } })}
-												/>
-												<span className="oculto">{NOMBRE_DE_COLOR[color]}</span>
-											</label>
-										)
-									})}
-									<span className={styles.elegido} aria-hidden="true">{NOMBRE_DE_COLOR[elegido]}</span>
+									{FILAMENTOS.map(({ nombre: deColor, color }) => (
+										<label key={color} title={deColor} style={{ "--muestra": color } as CSSProperties}>
+											<input type="radio" name={`${id}-${parte}`} checked={elegido === color} onChange={() => pintar(color)} />
+											<span className="oculto">{deColor}</span>
+										</label>
+									))}
+									<label className={styles.otro} title="Otro color" data-elegido={aMedida} style={aMedida ? { "--muestra": elegido } as CSSProperties : undefined}>
+										<input type="color" value={elegido} onChange={({ target }) => pintar(target.value as Color)} />
+										<span className="oculto">Otro color para {deLaParte || "esta parte"}</span>
+									</label>
+									<span className={styles.elegido} aria-hidden="true">{aMedida ? elegido : nombreDeColor(elegido)}</span>
 								</fieldset>
 							)
 						})}
-						{hayChoque && <p className={styles.detalle}>Petróleo y berenjena no van juntos.</p>}
 
 						<div className={styles.controles}>
 							{i > 0 && (

@@ -4,42 +4,27 @@
 .texto h2,
 .otros h2 {
 	margin: 0;
-	font-family: var(--fuente-titulo), "Arial Black", sans-serif;
-	font-weight: 800;
-	letter-spacing: -0.055em;
-	line-height: 0.92;
+	font-weight: 500;
+	letter-spacing: -0.035em;
+	line-height: 1;
 	overflow-wrap: break-word;
 	text-wrap: balance;
 }
 
-.texto h2,
-.otros h2 {
-	font-size: clamp(2.5rem, min(12.5vw, 7.2svh), 4.25rem);
-}
-
-.texto h2 i,
-.frase,
-.corto {
-	font-family: var(--fuente-acento), Georgia, serif;
-	font-style: italic;
-	font-weight: 400;
-	letter-spacing: -0.01em;
+.texto h2 {
+	font-size: clamp(2.25rem, min(10vw, 6svh), 3.5rem);
 }
 
 .texto h2 i {
 	display: block;
-	letter-spacing: -0.02em;
+	color: var(--gris);
+	font-style: normal;
 }
 
-.corto {
-	font-size: clamp(1.25rem, min(6vw, 3.4svh), 1.75rem);
-	line-height: 1.12;
-	text-wrap: pretty;
-}
-
-.largo {
-	font-size: clamp(1rem, 0.95rem + 0.3vw, 1.25rem);
-	line-height: 1.45;
+.frase,
+.parrafo {
+	font-size: clamp(1.0625rem, min(4.6vw, 2.6svh), 1.25rem);
+	line-height: 1.4;
 	text-wrap: pretty;
 }
 
@@ -55,36 +40,26 @@
 	flex-direction: column;
 	justify-content: space-between;
 	gap: 1rem;
-	padding: calc(var(--tope) + 0.5svh) var(--costado) calc(var(--alto-de-diente) + 1.25rem);
+	padding: calc(var(--tope) + 1svh) var(--costado) 1.5rem;
 	pointer-events: none;
-	/* Al llegar desde la grilla, el color de la tarjeta crece por encima de todo: con nombre propio, el texto
-	   queda adelante y aparece de a poco. */
+	/* Al llegar desde la grilla la foto pasa por encima de todo: con nombre propio, el texto queda adelante. */
 	view-transition-name: texto-de-portada;
 }
 
-/* Lo más grande que entra: --palabra es el largo de la palabra más larga, en em. */
+/* --palabra es el largo de la palabra más larga, en em: así el nombre entra siempre. */
 .nombre {
-	font-size: min(calc((100vw - 2 * var(--costado)) / var(--palabra)), calc(19.5svh / var(--renglones) / 0.86), 11rem);
-	letter-spacing: -0.06em;
-	line-height: 0.86;
-	margin-left: var(--sangria);
+	font-size: min(calc((100vw - 2 * var(--costado)) / var(--palabra)), calc(17svh / var(--renglones)), 5rem);
+	letter-spacing: -0.045em;
+	line-height: 0.94;
 }
 
 .frase {
-	max-width: 30ch;
-	font-size: clamp(1.25rem, min(6vw, 3.6svh), 2.75rem);
-	line-height: 1.08;
-	text-wrap: balance;
-}
-
-.frase[data-larga] {
-	max-width: 44ch;
-	font-size: clamp(1.0625rem, min(4.6vw, 2.8svh), 2rem);
+	max-width: 24rem;
 }
 
 .precio {
-	margin-top: 0.5rem;
-	font-weight: 600;
+	margin-top: 0.4rem;
+	color: var(--gris);
 }
 
 /* ---------- Texto de las escenas ---------- */
@@ -92,7 +67,7 @@
 /* Los clics que no son para el texto llegan a la pieza. */
 .texto {
 	position: relative;
-	padding: calc(var(--tope) + 1svh) var(--costado) calc(var(--alto-de-diente) + 1.25rem);
+	padding: calc(var(--tope) + 1.5svh) var(--costado) 1.5rem;
 	pointer-events: none;
 }
 
@@ -112,7 +87,7 @@
 	flex-wrap: wrap;
 	gap: 0.25rem 1.75rem;
 	margin-top: clamp(0.75rem, 2svh, 2rem);
-	font-weight: 600;
+	font-weight: 500;
 }
 
 .datos > div {
@@ -121,56 +96,40 @@
 }
 
 .datos dt {
+	color: var(--gris);
 	font-weight: 400;
 }
 
 .monto {
-	font-family: var(--fuente-titulo), sans-serif;
-	font-size: clamp(1.375rem, 1.2rem + 1vw, 2.25rem);
-	font-weight: 800;
-	letter-spacing: -0.045em;
-	line-height: 1.05;
+	font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+	font-weight: 500;
+	letter-spacing: -0.015em;
+	line-height: 1.2;
 }
 
 .demora {
-	margin-top: 0.4rem;
+	margin-top: 0.3rem;
+	color: var(--gris);
 }
 
 .texto > a {
-	margin-top: clamp(0.75rem, 2.4svh, 2.5rem);
+	margin-top: clamp(0.75rem, 2.4svh, 2rem);
 }
 
 /* ---------- De cerca ---------- */
 
-/* Del color del fondo y con el borde de la hoja: la pieza se asoma por el costado y el texto queda en limpio. */
+/* La pieza llena la pantalla y se pierde de a poco contra el fondo: el texto queda en limpio. */
 .tapa {
 	position: absolute;
 	inset: 0 0 auto;
-	height: calc(41svh + var(--alto-de-diente));
-	background: var(--fondo);
-	mask:
-		var(--dientes) 50% 0 / var(--diente) var(--alto-de-diente) repeat-x,
-		linear-gradient(#000 0 0) 0 calc(var(--alto-de-diente) - 1px) / 100% 100% no-repeat;
-	/* Los dientes miran para arriba: acá van para abajo. */
-	rotate: 180deg;
-	visibility: hidden;
+	height: 52svh;
+	background: linear-gradient(var(--muro) 78%, transparent);
+	opacity: 0;
+	transition: opacity 250ms ease-out;
 }
 
-/* El header tiene que leerse siempre, también con la pieza llenando la pantalla. */
-.techo {
-	position: absolute;
-	inset: 0 0 auto;
-	height: calc(var(--tope) + var(--alto-de-diente));
-	background: var(--fondo);
-	mask:
-		var(--dientes) 50% 0 / var(--diente) var(--alto-de-diente) repeat-x,
-		linear-gradient(#000 0 0) 0 calc(var(--alto-de-diente) - 1px) / 100% 100% no-repeat;
-	rotate: 180deg;
-	visibility: hidden;
-}
-
-[data-modo="viva"] [data-quieta] :is(.tapa, .techo) {
-	visibility: visible;
+[data-modo="viva"] [data-quieta] .tapa {
+	opacity: 1;
 }
 
 /* ---------- Entradas ---------- */
@@ -186,23 +145,12 @@
 
 [data-modo="viva"] :is(.portada, .texto) > *,
 [data-modo="viva"] .repartido > * > * {
-	transition:
-		opacity 260ms ease-out,
-		translate 600ms var(--frenada);
+	transition: opacity 320ms ease-out;
 }
 
 [data-modo="viva"] [data-escena]:not([data-texto]) :is(.portada, .texto):not(:focus-within) > * {
 	opacity: 0;
-	translate: 0 1.75rem;
 	transition-duration: 160ms;
-}
-
-[data-modo="viva"] [data-texto] .texto > :nth-child(2) {
-	transition-delay: 70ms;
-}
-
-[data-modo="viva"] [data-texto] .texto > :nth-child(n + 3) {
-	transition-delay: 140ms;
 }
 
 /* ---------- Pantalla ancha ---------- */
@@ -211,40 +159,33 @@
 	.portada {
 		align-self: center;
 		justify-content: center;
-		gap: clamp(1rem, 3svh, 2.25rem);
-		width: 58vw;
+		gap: clamp(1rem, 3svh, 1.75rem);
+		width: 50vw;
 		padding-block: var(--tope);
 	}
 
 	.nombre {
-		font-size: min(calc(48vw / var(--palabra)), calc(56svh / var(--renglones) / 0.86), 15rem);
-	}
-
-	.frase {
-		max-width: 22ch;
-		font-size: clamp(1.25rem, min(3vw, 5.4svh), 3.25rem);
-	}
-
-	.frase[data-larga] {
-		max-width: 34ch;
-		font-size: clamp(1.125rem, min(2.2vw, 4svh), 2.25rem);
-	}
-
-	.precio {
-		margin-top: 0.75rem;
-		font-size: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);
+		font-size: min(calc(42vw / var(--palabra)), calc(48svh / var(--renglones)), 8.5rem);
 	}
 
 	.texto {
 		align-self: center;
-		width: 47vw;
+		width: 42vw;
 		padding-block: var(--tope);
 		padding-right: 0;
 	}
 
+	.texto h2 {
+		font-size: clamp(2.25rem, min(4.6vw, 10svh), 5rem);
+	}
+
+	.parrafo {
+		max-width: 26rem;
+	}
+
 	/* Al lado va el número del alto. */
-	[data-escena="medidas"] .texto p {
-		max-width: 26vw;
+	[data-escena="medidas"] .parrafo {
+		max-width: 24vw;
 	}
 
 	[data-lado="izquierda"] .texto {
@@ -253,44 +194,16 @@
 		padding-left: 0;
 	}
 
-	.texto h2 {
-		font-size: clamp(2.25rem, min(5.8vw, 13svh), 7.5rem);
-	}
-
-	.texto h2 + p {
-		margin-top: clamp(0.75rem, 2.4svh, 2rem);
-	}
-
-	.corto {
-		max-width: 22ch;
-		font-size: clamp(1.25rem, min(2.5vw, 5svh), 2.75rem);
-	}
-
-	.largo {
-		max-width: 44ch;
-	}
-
 	.repartido {
 		justify-content: center;
-		gap: clamp(1.25rem, 4svh, 2.75rem);
+		gap: clamp(1.25rem, 4svh, 2.5rem);
 	}
 
-	.datos {
-		font-size: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);
-	}
-
-	.demora {
-		font-size: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);
-	}
-
-	/* Parada al costado: los dientes quedan mirando a la pieza. */
 	.tapa {
-		inset: 0 auto auto 0;
-		width: 100svh;
-		height: 50vw;
-		transform-origin: 0 0;
-		translate: 50vw 0;
-		rotate: 90deg;
+		inset: 0 auto 0 0;
+		width: 56vw;
+		height: 100svh;
+		background: linear-gradient(to right, var(--muro) 74%, transparent);
 	}
 }
 
@@ -302,49 +215,48 @@
 	}
 }
 
-/* ---------- Otras piezas ---------- */
+/* ---------- Más productos ---------- */
 
 .otros {
-	padding: clamp(4.5rem, 10vw, 9rem) var(--margen) clamp(6rem, 13vw, 11rem);
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: baseline;
+	gap: clamp(1.5rem, 3vw, 2.5rem) 1rem;
+	padding: clamp(3rem, 6vw, 6rem) var(--borde) var(--aire);
 }
 
 .otros h2 {
-	font-size: clamp(2.5rem, 1.4rem + 4vw, 5rem);
+	font-size: clamp(1.75rem, 3vw, 2.75rem);
+}
+
+.volver {
+	padding-block: 0.65rem;
+	color: inherit;
+	font-weight: 500;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.35em;
 }
 
 .grilla {
 	display: grid;
-	gap: 3rem clamp(1rem, 2.5vw, 2.25rem);
-	margin-top: clamp(2rem, 6vw, 3.5rem);
+	grid-column: 1 / -1;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 2rem clamp(0.5rem, 1.75vw, 1.5rem);
 }
 
-.volver {
-	display: inline-flex;
-	align-items: center;
-	min-height: 48px;
-	margin-top: 0.5rem;
-	color: inherit;
-	font-size: 1.125rem;
-	font-weight: 600;
-	text-decoration-thickness: 2px;
-	text-underline-offset: 0.25em;
-}
-
-/* El título a un costado y las tarjetas al otro: con una sola también queda armado. */
-@media (min-width: 48rem) {
-	.otros {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		gap: var(--costado, 4rem);
-	}
-
+/* En el celu se corren de costado. */
+@media (max-width: 52rem) {
 	.grilla {
-		grid-auto-flow: column;
-		grid-auto-columns: clamp(10rem, 20vw, 24rem);
-		margin-top: 0;
+		grid-template-columns: repeat(3, 68vw);
+		margin-inline: calc(-1 * var(--borde));
+		padding-inline: var(--borde);
+		overflow-x: auto;
+		scroll-padding-inline: var(--borde);
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
 	}
 
-	.grilla:has(> :only-child) {
-		grid-auto-columns: clamp(16rem, 30vw, 32rem);
+	.grilla > li {
+		scroll-snap-align: start;
 	}
 }

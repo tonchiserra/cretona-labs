@@ -1,0 +1,73 @@
+.historia {
+	display: grid;
+	grid-template-columns: 3fr 2fr;
+	background: var(--muro);
+}
+
+.cuadro {
+	position: relative;
+	min-height: min(46vw, 48rem);
+	overflow: hidden;
+}
+
+.imagen {
+	object-fit: cover;
+}
+
+.texto {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: flex-end;
+	gap: 1.25rem;
+	padding: clamp(2rem, 4vw, 4rem) var(--borde) clamp(2.5rem, 4vw, 4rem) clamp(1.5rem, 4vw, 4rem);
+}
+
+.texto h2 {
+	font-size: clamp(2rem, 3.6vw, 3.5rem);
+	font-weight: 500;
+	letter-spacing: -0.03em;
+	line-height: 1.02;
+	text-wrap: balance;
+}
+
+.texto p {
+	max-width: 28rem;
+	font-size: 1.0625rem;
+	text-wrap: pretty;
+}
+
+/* La foto se acomoda apenas mientras pasa por la pantalla. */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.imagen {
+			animation: acomodarse linear both;
+			animation-timeline: view();
+		}
+	}
+}
+
+@keyframes acomodarse {
+	from {
+		scale: 1.12;
+	}
+
+	to {
+		scale: 1;
+	}
+}
+
+@media (max-width: 52rem) {
+	.historia {
+		grid-template-columns: 1fr;
+	}
+
+	.cuadro {
+		min-height: 0;
+		aspect-ratio: 1;
+	}
+
+	.texto {
+		padding-inline: var(--borde);
+	}
+}

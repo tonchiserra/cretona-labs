@@ -19,7 +19,7 @@ export const generateStaticParams = async () => {
 export const generateMetadata = async ({ params }: PageProps<"/productos/[slug]">): Promise<Metadata> => {
 	let { slug } = await params
 	let producto = (await traerPublicados()).find(otro => otro.slug === slug)
-	if (!producto) return { title: "No la encontramos", robots: { index: false } }
+	if (!producto) return { title: "Esta página no existe", robots: { index: false } }
 
 	let descripcion = producto.frase || `${producto.nombre}, impresa en 3D a pedido por Cretona Labs.`
 	return {

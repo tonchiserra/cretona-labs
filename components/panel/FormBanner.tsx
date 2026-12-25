@@ -16,7 +16,7 @@ import { prepararImagen } from "./imagen"
 import SinGuardar from "./SinGuardar"
 import { ErrorDelPanel, SE_CORTO, subirArchivo } from "./subir"
 
-type Props = { lugar: LugarDeBanner, titulo: string, ayuda: string, banner: Banner }
+type Props = { lugar: LugarDeBanner, titulo: string, ayuda: string, sinImagen: string, banner: Banner }
 
 // Lo que se escribe, aparte de la imagen.
 type Textos = Omit<Banner, "imagen">
@@ -42,8 +42,10 @@ const recortar = (textos: Textos): Textos => ({
 	imagenAlt: textos.imagenAlt.trim()
 })
 
-const FormBanner = ({ lugar, titulo, ayuda, banner }: Props) => {
-	let { imagen: guardada, ...inicial } = banner
+const FormBanner = ({ lugar, titulo, ayuda, sinImagen, banner }: Props) => {
+	let { imagen: guardada, ...resto } = banner
+	// En la web el título es uno solo: si quedó un segundo renglón de antes, se edita todo junto.
+	let inicial = { ...resto, titulo: [resto.titulo, resto.acento].filter(Boolean).join(" "), acento: "" }
 	let id = useId()
 	let formulario = useRef<HTMLFormElement>(null)
 	let [textos, setTextos] = useState<Textos>(inicial)
@@ -131,18 +133,17 @@ const FormBanner = ({ lugar, titulo, ayuda, banner }: Props) => {
 
 			<div className={styles.campos}>
 				<Campo grande etiqueta="Título" largo={LARGO.titulo} {...campo("titulo")} />
-				<Campo etiqueta="Segundo renglón" largo={LARGO.acento} ayuda="Va en itálica, abajo del título." {...campo("acento")} />
 				<Campo parrafo etiqueta="Texto" largo={LARGO.texto} {...campo("texto")} />
 				<div className={styles.par}>
 					<Campo etiqueta="Botón" largo={LARGO.boton} ejemplo="Sin botón" {...campo("boton")} />
-					<Campo etiqueta="A dónde lleva" largo={LARGO.enlace} ejemplo="/#piezas" ayuda="/#piezas es la grilla. De otra web, el link entero." {...campo("enlace")} />
+					<Campo etiqueta="A dónde lleva" largo={LARGO.enlace} ejemplo="/#productos" ayuda="/#productos es la grilla. De otra web, el link entero." {...campo("enlace")} />
 				</div>
 
 				<div className={styles.imagen}>
 					{imagen
 						// Todavía no está en el servidor: next/image no la puede optimizar.
 						? <Image src={imagen.vista} alt="" width={480} height={320} unoptimized className={styles.miniatura} />
-						: <p>Sin imagen, va el dibujo de la marca.</p>}
+						: <p>{sinImagen}</p>}
 					<div className={styles.acciones}>
 						<ElegirArchivo acepta="image/jpeg,image/png,image/webp,image/avif" className={boton.texto} deshabilitado={paso !== ""} alElegir={elegir}>
 							{imagen ? "Cambiar imagen" : "Elegir imagen"}
@@ -158,7 +159,7 @@ const FormBanner = ({ lugar, titulo, ayuda, banner }: Props) => {
 					<Campo
 						etiqueta="Qué se ve en la imagen"
 						largo={LARGO.alt}
-						ejemplo="Una lámpara coral prendida sobre una mesa"
+						ejemplo="Una lámpara bordó prendida sobre una mesa"
 						ayuda="La escucha quien no la puede ver."
 						{...campo("imagenAlt")}
 					/>

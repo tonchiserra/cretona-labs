@@ -3,12 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { useAnunciarPedido } from "@/components/catalogo/Pedido"
 import type { Color } from "@/lib/catalogo/colores"
-import { fondosDeEscenas } from "@/lib/catalogo/fondos"
 import { armarGuion, estadoEn, momentoEn, type IdDeEscena, type Momento, type Pantalla, type Tramo } from "@/lib/catalogo/guion"
 import type { Producto } from "@/lib/catalogo/tipos"
 import { mensajeDePedido } from "@/lib/catalogo/whatsapp"
 import type { EscenaDeProducto } from "@/lib/tres/producto"
-import { colorDePunta } from "./colorAparte"
 import { ProductoEnEscena, type Contexto, type Oyente } from "./contexto"
 import Marcas from "./Marcas"
 import styles from "./Escenario.module.css"
@@ -21,6 +19,8 @@ type Props = {
 }
 
 const VUELTA = Math.PI * 2
+// La punta de la impresora.
+const PUNTA: Color = "#3b3b3d"
 const APAISADA = "(min-aspect-ratio: 1/1)"
 const QUIETA = "(prefers-reduced-motion: reduce)"
 
@@ -95,11 +95,6 @@ const Escenario = ({ producto, url, children }: Props) => {
 	let datos = useMemo(() => ({ partes: partes.length, conMedidas: medidas !== null, conColores: combinaciones.length > 0 }), [partes, medidas, combinaciones])
 	let guion = useMemo(() => armarGuion(datos), [datos])
 	let colores = combinaciones[elegida]?.colores
-	let fondos = useMemo(() => fondosDeEscenas(
-		{ colores: colores ?? [], superficies: partes.map(({ superficie }) => superficie), slug },
-		guion.length,
-		[0, guion.findIndex(({ id }) => id === "colores")]
-	), [colores, partes, slug, guion])
 
 	let mensaje = mensajeDePedido({ nombre, combinacion: combinaciones.length > 1 ? combinaciones[elegida].nombre : undefined, url })
 	useAnunciarPedido(mensaje)
@@ -112,12 +107,6 @@ const Escenario = ({ producto, url, children }: Props) => {
 		pieza.current?.colorear(colores)
 		festejar.current?.()
 	}, [colores])
-
-	let punta = useRef<Color>("berenjena")
-	useEffect(() => {
-		let fondo = fondos[guion.findIndex(({ id }) => id === "impresion")]
-		punta.current = colorDePunta(fondo, colores ?? [])
-	}, [fondos, guion, colores])
 
 	useEffect(() => {
 		// Se pregunta de nuevo: al activarse la página, el primer valor es el que mandó el servidor.
@@ -165,7 +154,7 @@ const Escenario = ({ producto, url, children }: Props) => {
 			if (momento.escena !== ultima || momento.salida > 0.04) escena.soltarGiro()
 			ultima = momento.escena
 			let imprime = id === "impresion" && momento.salida === 0 && momento.avance > 0.03 && momento.avance < 0.9
-			escena.imprimir(imprime ? punta.current : null)
+			escena.imprimir(imprime ? PUNTA : null)
 			escena.poner(estado, yaMismo)
 		}
 
@@ -270,13 +259,13 @@ const Escenario = ({ producto, url, children }: Props) => {
 		return () => { oyentes.current.delete(oyente) }
 	}, [])
 	let contexto = useMemo<Contexto>(
-		() => ({ nombre, slug, combinaciones, elegida, elegir, mensaje, guion, fondos, girar, escuchar }),
-		[nombre, slug, combinaciones, elegida, mensaje, guion, fondos, girar, escuchar]
+		() => ({ nombre, slug, combinaciones, elegida, elegir, mensaje, guion, girar, escuchar }),
+		[nombre, slug, combinaciones, elegida, mensaje, guion, girar, escuchar]
 	)
 
 	return (
 		<ProductoEnEscena value={contexto}>
-			<div ref={raiz} className={styles.recorrido} data-fondo={fondos[0]} data-modo={modo}>
+			<div ref={raiz} className={styles.recorrido} data-modo={modo}>
 				<div ref={vara} className={styles.vara} />
 				<div className={styles.pista} aria-hidden="true">
 					<div className={styles.escenario}>

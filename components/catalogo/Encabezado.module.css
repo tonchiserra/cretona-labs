@@ -1,112 +1,61 @@
 .encabezado {
-	/* Hasta que carga el JavaScript vale el color de la primera franja de la página. */
-	--arriba: var(--berenjena);
-
 	position: fixed;
 	z-index: 10;
 	inset: 0 0 auto;
 	display: flex;
+	align-items: center;
 	justify-content: space-between;
 	height: var(--alto-encabezado);
-	padding-inline: var(--margen);
-	color: var(--arriba);
-	/* Entre el logo y los links se puede tocar lo que haya abajo. */
-	pointer-events: none;
+	padding-inline: var(--borde);
+	color: var(--tinta-web);
+	transition:
+		color 300ms ease-out,
+		background-color 300ms ease-out,
+		box-shadow 300ms ease-out;
 }
 
-:global(body):has(main > :is([data-fondo="petroleo"], [data-fondo="berenjena"]):first-child) .encabezado {
-	--arriba: var(--hueso);
+.encabezado[data-sobre="oscuro"] {
+	color: #fff;
 }
 
-.encabezado a {
-	pointer-events: auto;
-}
-
-.encabezado a:focus-visible {
-	outline-color: var(--arriba);
-	outline-offset: -6px;
-	border-radius: 14px;
+.encabezado[data-sobre="papel"] {
+	background: var(--papel);
+	box-shadow: 0 1px var(--linea);
 }
 
 .inicio {
-	position: relative;
 	display: flex;
-	align-items: center;
 	color: inherit;
 }
 
 .logo {
-	width: clamp(88px, 28vw, 144px);
+	width: 104px;
 	height: auto;
-}
-
-/* El isotipo gira un diente. */
-.logo path:first-child {
-	transform-origin: 94px 94px;
-	transition: rotate 450ms var(--frenada);
-}
-
-.arriba,
-.abajo {
-	display: flex;
-	align-items: center;
-	height: 100%;
-}
-
-.abajo {
-	position: absolute;
-	inset: 0;
-	color: var(--abajo);
-	clip-path: inset(var(--borde) 0 0);
-	visibility: hidden;
 }
 
 .nav {
 	display: flex;
-	gap: clamp(1rem, 3vw, 2.25rem);
+	gap: clamp(1.25rem, 2.4vw, 2.25rem);
 }
 
-/* Miden lo mismo de alto que el header: así el borde cae en el mismo lugar en todos. */
 .nav a {
-	display: flex;
-	align-items: center;
-	height: 100%;
+	padding-block: 0.65rem;
 	color: inherit;
-	font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
-	font-weight: 600;
-	text-decoration: underline 2px transparent;
+	font-size: 0.9375rem;
+	font-weight: 500;
+	text-decoration: underline 1px transparent;
 	text-underline-offset: 0.35em;
 	transition: text-decoration-color 150ms ease-out;
-}
-
-.encabezado[data-partido] .abajo {
-	visibility: visible;
-}
-
-.encabezado[data-partido] .arriba {
-	clip-path: inset(0 0 calc(100% - var(--borde)));
-}
-
-.encabezado[data-partido] .nav a {
-	background: linear-gradient(var(--arriba) var(--borde), var(--abajo) var(--borde));
-	background-clip: text;
-	-webkit-text-fill-color: transparent;
-	/* El subrayado también se pintaría con el fondo. */
-	text-decoration-line: none;
 }
 
 @media (hover: hover) {
 	.nav a:hover {
 		text-decoration-color: currentColor;
 	}
-
-	.inicio:hover .logo path:first-child {
-		rotate: 26deg;
-	}
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.logo path:first-child {
-		transition: none;
+@media (max-width: 40rem) {
+	.aparte {
+		display: none;
 	}
 }

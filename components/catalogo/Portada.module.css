@@ -1,0 +1,121 @@
+/* Mientras se scrollea la escena queda fija y pasa el día. --hora va de 0 (mañana) a 1 (noche) y la escribe Dia.tsx. */
+.portada {
+	--hora: 0;
+
+	position: relative;
+	height: 260svh;
+	background: var(--muro);
+}
+
+.portada[data-quieta] {
+	height: 100svh;
+}
+
+.escenario {
+	position: sticky;
+	top: 0;
+	height: 100svh;
+	min-height: 34rem;
+	overflow: hidden;
+}
+
+.imagen {
+	object-fit: cover;
+}
+
+/* Cuando el header pasa a blanco, a la derecha todavía queda pared con sol. */
+.escenario::before {
+	position: absolute;
+	z-index: 1;
+	inset: 0 0 auto;
+	height: 9rem;
+	background: linear-gradient(rgb(0 0 0 / 0.34), transparent);
+	content: "";
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 250ms ease-out;
+}
+
+.portada[data-fondo="noche"] .escenario::before {
+	opacity: 1;
+}
+
+.texto,
+.deNoche {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: var(--borde);
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	width: min(34vw, 32rem);
+	padding-block: var(--alto-encabezado);
+}
+
+.texto {
+	opacity: calc(1 - (var(--hora) - 0.1) * 5);
+	translate: 0 calc(var(--hora) * -8rem);
+}
+
+/* De noche queda atrás del otro texto: que no se lleve los clics. */
+.portada[data-fondo="noche"] .texto {
+	visibility: hidden;
+}
+
+.deNoche {
+	color: #fff;
+	opacity: calc((var(--hora) - 0.72) * 5);
+	translate: 0 calc((1 - var(--hora)) * 5rem);
+	visibility: hidden;
+}
+
+.portada[data-fondo="noche"] .deNoche {
+	visibility: visible;
+}
+
+.titulo {
+	font-size: clamp(2.75rem, 5.1vw, 5.25rem);
+	font-weight: 500;
+	letter-spacing: -0.035em;
+	line-height: 0.98;
+	text-wrap: balance;
+}
+
+.bajada {
+	max-width: 24rem;
+	margin-block: 1.25rem 1.75rem;
+	font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
+	line-height: 1.4;
+	text-wrap: pretty;
+}
+
+@media (orientation: portrait) {
+	.portada {
+		height: 230svh;
+	}
+
+	/* La pared libre está arriba. */
+	.texto,
+	.deNoche {
+		right: var(--borde);
+		justify-content: flex-start;
+		width: auto;
+		padding-top: calc(var(--alto-encabezado) + 4svh);
+	}
+
+	.titulo {
+		font-size: clamp(2.75rem, 12.5vw, 5rem);
+	}
+
+	.bajada {
+		margin-block: 0.9rem 1.25rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.portada {
+		height: 100svh;
+	}
+}

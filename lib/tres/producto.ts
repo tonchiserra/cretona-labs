@@ -21,10 +21,10 @@ import {
 	type BufferGeometry
 } from "three"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
-import { chocan, HEX, type Color } from "../catalogo/colores"
+import { NEUTRO, type Color } from "../catalogo/colores"
 import { FOTO, POSE, SEPARACION, type Estado } from "../catalogo/guion"
 import type { Medidas, Parte } from "../catalogo/tipos"
-import { ponerLuces } from "./luces"
+import { ponerLucesDeEstudio } from "./luces"
 
 export type ParteEnEscena = Pick<Parte, "giro" | "altura"> & {
 	// En mm, con Y para arriba. En el panel sale del STL recién leído; en la web, del GLB.
@@ -39,7 +39,7 @@ export const CAMPO = 22
 // Alto de la pieza en la escena, para el que están pensadas las luces.
 export const TAMANIO = 3
 // Cuánto aire queda alrededor en la foto.
-export const AIRE = 1.22
+export const AIRE = 1.32
 // Alto de cada capa dibujada, en mm. Las de verdad son de 0,2 y no se verían: están exageradas a propósito.
 export const CAPA = 1.2
 // Cuánta pieza entra a lo alto cuando se mira de cerca, en mm.
@@ -199,7 +199,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 
 	let escena = new Scene()
 	let camara = new PerspectiveCamera(CAMPO, 1, 0.1, 80)
-	ponerLuces(escena)
+	ponerLucesDeEstudio(escena)
 
 	// De las partes acomodadas en más, todo se mide en mm.
 	let corte = { value: Infinity }
@@ -246,7 +246,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 	let salida = 0
 	let imprimiendo = false
 
-	let sombra = new ShadowMaterial({ color: "#1a0d10", opacity: 0.2 })
+	let sombra = new ShadowMaterial({ color: "#15161a", opacity: 0.2 })
 	// Se desvanece antes de llegar al borde de la foto: si no, quedaría cortada.
 	sombra.onBeforeCompile = shader => {
 		shader.vertexShader = shader.vertexShader
@@ -263,8 +263,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 
 	let actual = { ...POSE }
 	let objetivo = { ...POSE }
-	let puestos: Color[] = mallas.map(() => "hueso")
-	let tonos = mallas.map(() => new ColorDeTres(HEX.hueso))
+	let tonos = mallas.map(() => new ColorDeTres(NEUTRO))
 	// Cuánto subió el cambio de color, de 0 a 1.
 	let pintura = 1
 	let ancho = 1
@@ -393,13 +392,8 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 			dibujar()
 		},
 		colorear: (colores: Color[], yaMismo = false) => {
-			let nuevos = mallas.map((_, i) => colores[i] ?? "hueso")
-			// Petróleo y berenjena no se pueden tocar ni de pasada: ahí un color se funde en el otro.
-			let seTocan = nuevos.some(nuevo => puestos.some(puesto => chocan(nuevo, puesto)))
-			puestos = nuevos
-			tonos.forEach((tono, i) => tono.set(HEX[nuevos[i]]))
-			if (!yaMismo && seTocan) return despertar()
-			// Si no, el color nuevo sube como si se imprimiera de nuevo.
+			tonos.forEach((tono, i) => tono.set(colores[i] ?? NEUTRO))
+			// El color nuevo sube como si se imprimiera de nuevo.
 			mallas.forEach(({ material }, i) => {
 				anteriores[i].value.copy(material.color)
 				material.color.copy(tonos[i])
@@ -411,7 +405,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 		},
 		// Muestra la punta de la impresora recorriendo el borde de lo que va impreso. Con null se guarda.
 		imprimir: (color: Color | null) => {
-			if (color) punta.material.color.set(HEX[color])
+			if (color) punta.material.color.set(color)
 			if (imprimiendo === Boolean(color)) return
 			imprimiendo = Boolean(color)
 			despertar()
@@ -464,7 +458,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 			pintado.value = Infinity
 			ancho = FOTO.ancho
 			altoDeCuadro = FOTO.alto
-			mallas.forEach(({ material }, i) => material.color.set(HEX[colores[i] ?? "hueso"]))
+			mallas.forEach(({ material }, i) => material.color.set(colores[i] ?? NEUTRO))
 			render.setPixelRatio(1)
 			render.setSize(ancho, altoDeCuadro, false)
 			dibujar()

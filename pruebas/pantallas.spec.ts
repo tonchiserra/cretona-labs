@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright"
-import { entrar, expect, pedir, test } from "./base"
+import { asentar, entrar, expect, pedir, test } from "./base"
 
 const ANCHOS = [320, 390, 768, 1024, 1440]
 
@@ -10,7 +10,7 @@ for (let ruta of ["/admin", "/admin/cotizador"]) {
 			await page.setViewportSize({ width, height: 800 })
 			await page.goto(ruta)
 			await expect(page.getByRole("main")).toBeVisible()
-			await page.waitForLoadState("networkidle")
+			await asentar(page)
 			let sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 			expect(sobra, `a ${width} px`).toBeLessThanOrEqual(0)
 		}
@@ -18,7 +18,7 @@ for (let ruta of ["/admin", "/admin/cotizador"]) {
 
 	test(`${ruta} es accesible`, async ({ page }) => {
 		await page.goto(ruta)
-		await page.waitForLoadState("networkidle")
+		await asentar(page)
 		if (ruta === "/admin") await page.getByRole("button", { name: "Anotar movimiento" }).click()
 		// Espera a que termine la transición: a mitad de camino los colores están mezclados.
 		await page.waitForTimeout(800)
@@ -61,7 +61,7 @@ test.describe("sin sesión", () => {
 		let respuesta = await page.goto("/")
 		expect(respuesta!.status()).toBe(200)
 		expect(new URL(page.url()).pathname).toBe("/")
-		await expect(page.getByRole("img", { name: "Cretona Labs" })).toBeVisible()
+		await expect(page.getByRole("banner").getByRole("img", { name: "Cretona Labs" })).toBeVisible()
 		expect(await context.cookies()).toEqual([])
 	})
 
@@ -94,7 +94,7 @@ test("la lámpara en 3D reemplaza a la plana y se prende al recuperar todo", asy
 test("sin WebGL queda la versión plana y todo sigue andando", async ({ page }) => {
 	await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
 	await page.goto("/admin/cotizador")
-	await page.waitForLoadState("networkidle")
+	await asentar(page)
 	await page.getByRole("form", { name: "Tus costos" }).getByLabel("Filamento").fill("20.000")
 	await page.getByLabel("Filamento").first().fill("100")
 	await expect(page.getByText("y te quedan")).toBeVisible()

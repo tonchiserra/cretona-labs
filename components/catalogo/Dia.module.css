@@ -1,0 +1,25 @@
+.dia,
+.dia img,
+.dia canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.dia img,
+.dia canvas {
+	object-fit: cover;
+	object-position: 78% 60%;
+}
+
+.dia canvas {
+	opacity: 0;
+}
+
+@media (orientation: portrait) {
+	.dia img,
+	.dia canvas {
+		object-position: 50% 100%;
+	}
+}

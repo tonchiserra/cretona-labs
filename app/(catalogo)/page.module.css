@@ -1,80 +1,59 @@
-.ondas {
-	position: absolute;
-	inset: 0 0 0 auto;
-	width: 100%;
-	height: 100%;
-	overflow: visible;
+.productos {
+	padding: clamp(3rem, 6vw, 6rem) var(--borde) var(--aire);
 }
 
-@media (min-width: 60rem) {
-	.ondas {
-		width: 62%;
-	}
+.titulo {
+	margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+	font-size: clamp(2rem, 3.6vw, 3.5rem);
+	font-weight: 500;
+	letter-spacing: -0.03em;
+	line-height: 1.02;
 }
 
-.piezas {
-	padding: clamp(6.25rem, 10vw, 9rem) var(--margen) clamp(6rem, 13vw, 11rem);
-	/* Compensa el margen general: con "Productos" el header ya cae sobre esta franja, sin restos de la de arriba. */
-	scroll-margin-top: -4rem;
-}
-
+/* Filas de dos grandes y tres chicas, que se van alternando. */
 .grilla {
 	display: grid;
-	gap: 3rem clamp(1rem, 2.5vw, 2.25rem);
-	margin-top: clamp(2.25rem, 5vw, 4rem);
+	grid-template-columns: repeat(6, 1fr);
+	gap: clamp(2rem, 3.4vw, 3.25rem) clamp(0.5rem, 1.75vw, 1.5rem);
 }
 
-/* Con pocas piezas, en el celu van de a una y bien grandes. */
-.grilla:has(> :nth-child(5)) {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+.grilla li {
+	grid-column: span 2;
 }
 
-@media (min-width: 40rem) {
-	.grilla,
-	.grilla:has(> :nth-child(5)) {
-		--sube: clamp(9rem, 17vw, 16rem);
+.grilla li:nth-child(5n + 1),
+.grilla li:nth-child(5n + 2) {
+	--proporcion: 1;
 
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-column: span 3;
+}
+
+.vacia {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1.5rem;
+	font-size: 1.25rem;
+}
+
+@media (max-width: 52rem) {
+	.grilla {
+		grid-template-columns: 1fr 1fr;
 	}
 
-	.titulo {
-		max-width: 48%;
+	.grilla li,
+	.grilla li:nth-child(5n + 2) {
+		--proporcion: 4 / 5;
+
+		grid-column: span 1;
 	}
 
-	/* La columna de la derecha arranca al lado del título. */
-	.grilla > :nth-child(even) {
-		margin-top: calc(-1 * var(--sube));
-		margin-bottom: var(--sube);
+	/* En el celu, una de cada cinco va a lo ancho: 1 + 2 + 2. Y también la que quedaría sola al final. */
+	.grilla li:nth-child(5n + 1),
+	.grilla li:nth-child(5n + 2):last-child,
+	.grilla li:nth-child(5n + 4):last-child {
+		--proporcion: 1;
+
+		grid-column: 1 / -1;
 	}
-}
-
-@media (min-width: 64rem) {
-	.grilla:has(> :nth-child(5)) {
-		--sube: 0rem;
-
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-}
-
-.vacia p {
-	max-width: 34ch;
-	margin-top: 1.5rem;
-	font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
-	line-height: 1.4;
-}
-
-.vacia a {
-	display: inline-flex;
-	align-items: center;
-	min-height: 48px;
-	margin-top: 1rem;
-	color: inherit;
-	font-size: 1.125rem;
-	font-weight: 600;
-	text-decoration-thickness: 2px;
-	text-underline-offset: 0.25em;
-}
-
-.vacia a:hover {
-	color: var(--petroleo);
 }

@@ -1,0 +1,37 @@
+.boton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 3rem;
+	padding: 0.7rem 1.5rem;
+	border: 0;
+	border-radius: 999px;
+	background: var(--tinta-web);
+	color: #fff;
+	font: inherit;
+	font-weight: 500;
+	text-align: center;
+	text-decoration: none;
+	transition:
+		background-color 150ms ease-out,
+		scale 120ms ease-out;
+}
+
+.boton:active {
+	scale: 0.98;
+}
+
+.claro {
+	background: #fff;
+	color: var(--tinta-web);
+}
+
+@media (hover: hover) {
+	.boton:hover {
+		background: #3a3a38;
+	}
+
+	.claro:hover {
+		background: #e6e6e3;
+	}
+}

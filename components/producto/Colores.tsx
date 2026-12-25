@@ -1,14 +1,8 @@
 "use client"
 
-import type { Color } from "@/lib/catalogo/colores"
+import { muestra } from "@/lib/catalogo/colores"
 import { useProductoEnEscena } from "./contexto"
 import styles from "./Colores.module.css"
-
-// Una bolita con los colores de la pieza, de abajo para arriba como en la pieza.
-const muestra = (colores: Color[]): string => {
-	let paso = 100 / colores.length
-	return `linear-gradient(to top, ${colores.map((color, i) => `var(--${color}) ${i * paso}% ${(i + 1) * paso}%`).join(", ")})`
-}
 
 const Colores = () => {
 	let { slug, combinaciones, elegida, elegir } = useProductoEnEscena()

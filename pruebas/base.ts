@@ -44,6 +44,14 @@ export const entrar = async (page: Page, { email, password }: Pick<Cuenta, "emai
 	await page.getByRole("button", { name: "Entrar" }).click()
 }
 
+// La página entera, con sus datos (llegan en el mismo HTML) y sus letras. No sirve esperar "networkidle": Next
+// deja precargas de links abiertas y a veces no llega nunca.
+export const asentar = async (page: Page) => {
+	await page.waitForLoadState("load")
+	await page.evaluate(() => document.fonts.ready.then(() => null))
+	await page.waitForTimeout(300)
+}
+
 // Una cuenta por proceso y la sesión reutilizada: Supabase limita la cantidad de logins.
 export const test = base.extend<{ limpia: void }, { rol: string | undefined, cuenta: Cuenta, sesion: Awaited<ReturnType<Page["context"]>>["storageState"] extends (...a: never[]) => Promise<infer S> ? S : never }>({
 	// Con test.use({ rol: "admin" }) la cuenta de esa prueba puede editar el catálogo.

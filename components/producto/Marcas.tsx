@@ -1,10 +1,7 @@
 "use client"
 
 import { useRef, type ReactNode } from "react"
-import { textoSobre } from "@/lib/catalogo/fondos"
-import type { IdDeEscena } from "@/lib/catalogo/guion"
 import type { Medidas, Parte } from "@/lib/catalogo/tipos"
-import { colorDeLinea } from "./colorAparte"
 import { useAlDibujar, useProductoEnEscena } from "./contexto"
 import { centimetros, centimetrosFijos } from "./textos"
 import styles from "./Marcas.module.css"
@@ -30,7 +27,7 @@ const correr = (elemento: HTMLElement | SVGElement | null, x: number, y: number)
 
 // Las líneas y los números que siguen a la pieza. Es todo dibujo: los mismos datos están en el texto de cada escena.
 const Marcas = ({ partes, medidas, children }: Props) => {
-	let { guion, fondos, combinaciones, elegida } = useProductoEnEscena()
+	let { guion } = useProductoEnEscena()
 	let regla = useRef<HTMLDivElement>(null)
 	let lectura = useRef<HTMLSpanElement>(null)
 	let alto = useRef<SVGLineElement>(null)
@@ -76,22 +73,16 @@ const Marcas = ({ partes, medidas, children }: Props) => {
 		}
 	})
 
-	let colores = combinaciones[elegida]?.colores ?? []
-	let tintaDe = (id: IdDeEscena) => {
-		let fondo = fondos[guion.findIndex(escena => escena.id === id)] ?? fondos[0]
-		return { "--linea": `var(--${colorDeLinea(fondo, colores)})`, color: `var(--${textoSobre(fondo)})` } as React.CSSProperties
-	}
-
 	return (
 		<>
 			{medidas && (
-				<div ref={regla} className={styles.regla} data-de="impresion" style={tintaDe("impresion")}>
+				<div ref={regla} className={styles.regla} data-de="impresion">
 					<span ref={lectura} className={styles.lectura} />
 				</div>
 			)}
 			{children}
 			{medidas && (
-				<div className={styles.grupo} data-de="medidas" style={tintaDe("medidas")}>
+				<div className={styles.grupo} data-de="medidas">
 					<svg className={styles.lineas}>
 						<line ref={alto} pathLength={1} />
 						<line ref={ancho} pathLength={1} />
@@ -101,7 +92,7 @@ const Marcas = ({ partes, medidas, children }: Props) => {
 				</div>
 			)}
 			{partes.length > 1 && (
-				<div className={styles.grupo} data-de="partes" style={tintaDe("partes")}>
+				<div className={styles.grupo} data-de="partes">
 					<svg className={styles.lineas}>
 						{partes.map((_, i) => <line key={i} ref={linea => { lineas.current[i] = linea }} pathLength={1} />)}
 					</svg>

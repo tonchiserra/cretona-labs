@@ -9,7 +9,6 @@ type Props = {
 	// Tiene que ser el mismo array mientras no cambie la pieza: con uno nuevo, se arma de nuevo.
 	partes: ParteEnEscena[]
 	colores: Color[]
-	fondo: Color
 	// Lo que se dice mientras no hay pieza para mostrar.
 	espera: string
 	titulo: ReactNode
@@ -22,7 +21,7 @@ const PASO = 9
 const RESPIRO = 220
 const SIN_3D = "Este navegador no pudo mostrar el 3D. Probá con Chrome y la aceleración gráfica prendida."
 
-const Visor = ({ partes, colores, fondo, espera, titulo, pie }: Props) => {
+const Visor = ({ partes, colores, espera, titulo, pie }: Props) => {
 	let marco = useRef<HTMLDivElement>(null)
 	let escena = useRef<EscenaDeProducto>(null)
 	let arrastre = useRef<number>(null)
@@ -100,7 +99,7 @@ const Visor = ({ partes, colores, fondo, espera, titulo, pie }: Props) => {
 	}
 
 	return (
-		<section className={styles.visor} data-fondo={fondo} data-plegado={plegado} aria-label="Cómo va quedando">
+		<section className={styles.visor} data-plegado={plegado} aria-label="Cómo va quedando">
 			<div className={styles.titulo}>{titulo}</div>
 			<div
 				ref={marco}

@@ -1,24 +1,11 @@
-import Banner from "./Banner"
-import Damero from "./Damero"
+import Link from "next/link"
+import Aviso from "./Aviso"
+import boton from "./Boton.module.css"
 
 const NoEsta = () => (
-	<main>
-		<Banner
-			lugar="principal"
-			fondo="coral"
-			banner={{
-				titulo: "Esta página",
-				acento: "se despegó",
-				texto: "Pasa hasta en las mejores impresoras. Las piezas siguen en su lugar.",
-				boton: "Ver las piezas",
-				enlace: "/#piezas",
-				imagen: null,
-				imagenAlt: ""
-			}}
-		>
-			<Damero />
-		</Banner>
-	</main>
+	<Aviso titulo="Esta página no existe" texto="Puede que el link esté mal escrito o que ya no hagamos esa pieza.">
+		<Link href="/#productos" className={boton.boton}>Ver los productos</Link>
+	</Aviso>
 )
 
 export default NoEsta

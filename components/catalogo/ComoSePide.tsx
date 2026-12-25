@@ -1,25 +1,29 @@
-import Franja from "./Franja"
+import type { ReactNode } from "react"
 import styles from "./ComoSePide.module.css"
 
-// Cada paso entra haciendo lo que dice: uno cambia de color, el otro se escribe y el último se imprime.
-const PASOS = [
-	{ clase: styles.elegis, verbo: "Elegís,", texto: "Una pieza y los colores que más te gusten." },
-	{ clase: styles.escribis, verbo: "nos escribís", texto: "Por WhatsApp. El mensaje ya sale escrito: apretás enviar y listo." },
-	{ clase: styles.imprimimos, verbo: "y lo imprimimos.", texto: "Capa por capa y a pedido. Acá no hay stock juntando polvo." }
-]
+type Props = { demora: string, children: ReactNode }
 
-const ComoSePide = () => (
-	<Franja fondo="berenjena" corte className={styles.como} aria-labelledby="como">
-		<h2 id="como" className={styles.titulo}>Cómo se pide</h2>
+const ComoSePide = ({ demora, children }: Props) => (
+	<section id="como" className={styles.como} aria-labelledby="titulo-como">
+		<div className={styles.lado}>
+			<h2 id="titulo-como">Cómo se pide</h2>
+			{children}
+		</div>
 		<ol className={styles.pasos}>
-			{PASOS.map(({ clase, verbo, texto }) => (
-				<li key={verbo}>
-					<h3 className={`${styles.verbo} ${clase}`} data-entra>{verbo}</h3>
-					<p>{texto}</p>
-				</li>
-			))}
+			<li>
+				<h3>Elegís la pieza y los colores</h3>
+				<p>En la página de cada producto la ves en 3D y le cambiás la combinación.</p>
+			</li>
+			<li>
+				<h3>Nos escribís por WhatsApp</h3>
+				<p>El mensaje ya sale armado con lo que elegiste. Ahí arreglamos el pago y la entrega.</p>
+			</li>
+			<li>
+				<h3>La imprimimos para vos</h3>
+				<p>Cada pieza se hace a pedido, capa por capa. No tenemos stock juntando polvo.{demora && ` ${demora}`}</p>
+			</li>
 		</ol>
-	</Franja>
+	</section>
 )
 
 export default ComoSePide

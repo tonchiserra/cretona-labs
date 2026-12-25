@@ -1,14 +1,16 @@
-/* La vidriera de la ficha: un color pleno, la pieza y lo justo de texto. El color lo pone data-fondo (globals). */
+/* La vidriera de la ficha, con el mismo gris de la web: así se ve como la va a ver el cliente. */
 .visor {
+	--fondo: #ededeb;
+	--tinta: var(--berenjena);
+
 	position: relative;
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
 	overflow: clip;
 	container-type: inline-size;
 	border-radius: var(--radio-bloque);
-	transition:
-		background-color 400ms ease-out,
-		color 400ms ease-out;
+	background: var(--fondo);
+	color: var(--tinta);
 }
 
 .titulo,
