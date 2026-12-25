@@ -92,6 +92,7 @@ export const guardarProducto = async (dato: unknown): Promise<Resultado & { slug
 			nombre: producto.nombre,
 			frase: producto.frase,
 			precio: producto.precio,
+			precio_anterior: producto.precioAnterior,
 			publicado: producto.publicado,
 			texto_cerca: producto.textos.cerca,
 			texto_partes: producto.textos.partes,

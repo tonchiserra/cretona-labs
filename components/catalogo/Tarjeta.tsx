@@ -5,16 +5,16 @@ import Link from "next/link"
 import { useState, ViewTransition } from "react"
 import { muestra } from "@/lib/catalogo/colores"
 import type { Producto } from "@/lib/catalogo/tipos"
-import { pesos } from "@/lib/numeros"
+import Precio from "./Precio"
 import styles from "./Tarjeta.module.css"
 
 type Props = {
-	producto: Pick<Producto, "slug" | "nombre" | "precio" | "combinaciones">
+	producto: Pick<Producto, "slug" | "nombre" | "precio" | "precioAnterior" | "combinaciones">
 	sizes?: string
 }
 
 const Tarjeta = ({ producto, sizes = "(min-width: 60rem) 33vw, 50vw" }: Props) => {
-	let { slug, nombre, precio, combinaciones } = producto
+	let { slug, nombre, precio, precioAnterior, combinaciones } = producto
 	let [elegida, elegir] = useState(0)
 
 	return (
@@ -35,7 +35,7 @@ const Tarjeta = ({ producto, sizes = "(min-width: 60rem) 33vw, 50vw" }: Props) =
 						{/* La página tiene que estar lista antes del clic: si no, la foto no tiene a dónde viajar. */}
 						<Link href={`/productos/${slug}`} prefetch>{nombre}</Link>
 					</h3>
-					<p className={styles.precio}>{precio === null ? "Consultanos el precio" : pesos(precio)}</p>
+					<p className={styles.precio}><Precio precio={precio} precioAnterior={precioAnterior} /></p>
 				</div>
 				{combinaciones.length > 1 && (
 					<fieldset className={styles.colores}>

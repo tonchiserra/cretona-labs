@@ -136,7 +136,7 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 		return () => { vigente = false }
 	}, [inicial])
 
-	let { nombre, frase, precio, textos, partes, combinaciones } = datos
+	let { nombre, frase, precio, precioAnterior, textos, partes, combinaciones } = datos
 	let resumen = resumir(datos, modelos)
 	let sucio = JSON.stringify(resumen) !== guardado.resumen
 	let ocupado = paso !== "" || leyendo !== "" || trayendo
@@ -423,6 +423,9 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 						<Campo campo="frase" etiqueta="Frase" largo={LARGO.frase} valor={frase} ejemplo="De día es un hongo. De noche es la luz del living." mal={problema?.campo === "frase"} alCambiar={valor => cambiar({ frase: valor })} />
 						<div data-campo="precio">
 							<CampoNumero nombre="precio" etiqueta="Precio" antes="$" valor={precio} alCambiar={valor => cambiar({ precio: valor })} ayuda="Vacío dice “Consultanos el precio”." />
+						</div>
+						<div data-campo="precioAnterior">
+							<CampoNumero nombre="precioAnterior" etiqueta="Precio anterior" antes="$" valor={precioAnterior} alCambiar={valor => cambiar({ precioAnterior: valor })} ayuda="Para una oferta: sale tachado al lado del precio." />
 						</div>
 					</div>
 

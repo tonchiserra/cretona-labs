@@ -164,6 +164,7 @@ test("un producto se guarda entero o no se guarda", async () => {
 		faltan_combinaciones: { combinaciones: [] },
 		// Se escribe adentro de un estilo: tiene que ser un color y nada más.
 		combinaciones_colores_validos: { combinaciones: [{ ...publicado.combinaciones[0], colores: ["red;background:url(//malo.example)"] }] },
+		productos_precio_anterior_mayor: { precio: 20000, precio_anterior: 20000 },
 		partes_modelo_valido: { partes: [{ ...publicado.partes[0], modelo: "https://malo.example/x.glb" }] }
 	}
 	for (let [motivo, cambio] of Object.entries(malos)) {

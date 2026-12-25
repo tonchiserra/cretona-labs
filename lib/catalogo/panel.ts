@@ -8,6 +8,7 @@ export type ProductoParaGuardar = {
 	nombre: string
 	frase: string
 	precio: number | null
+	precioAnterior: number | null
 	publicado: boolean
 	textos: Textos
 	medidas: Medidas | null
@@ -65,18 +66,23 @@ export const nombreSugerido = (partes: { nombre: string, superficie: number }[],
 // "campo" dice a qué parte del formulario hay que ir a arreglarlo.
 export type Problema = { campo: string, mensaje: string }
 
-type ParaRevisar = Pick<ProductoParaGuardar, "nombre" | "frase" | "precio" | "publicado" | "textos"> & {
+type ParaRevisar = Pick<ProductoParaGuardar, "nombre" | "frase" | "precio" | "precioAnterior" | "publicado" | "textos"> & {
 	partes: Pick<ProductoParaGuardar["partes"][number], "nombre" | "altura">[]
 	combinaciones: Pick<ProductoParaGuardar["combinaciones"][number], "nombre" | "colores">[]
 }
 
 const hasta = (texto: string, largo: number) => texto.length <= largo
 
-export const revisarProducto = ({ nombre, frase, precio, publicado, textos, partes, combinaciones }: ParaRevisar): Problema | null => {
+const ANTERIOR_MAYOR = "El precio anterior tiene que ser mayor que el precio. Si no hay oferta, dejalo vacío."
+
+export const revisarProducto = ({ nombre, frase, precio, precioAnterior, publicado, textos, partes, combinaciones }: ParaRevisar): Problema | null => {
 	if (!nombre || !hasta(nombre, LARGO.nombre)) return { campo: "nombre", mensaje: `Ponele un nombre, de hasta ${LARGO.nombre} letras.` }
 	if (!hasta(frase, LARGO.frase)) return { campo: "frase", mensaje: `La frase va en hasta ${LARGO.frase} letras. Acortala un poco.` }
 	if (precio !== null && !(precio > 0 && precio <= MAXIMO.precio)) {
 		return { campo: "precio", mensaje: "El precio tiene que ser mayor a cero. Si todavía no lo sabés, dejalo vacío." }
+	}
+	if (precioAnterior !== null && !(precio !== null && precioAnterior > precio && precioAnterior <= MAXIMO.precio)) {
+		return { campo: "precioAnterior", mensaje: ANTERIOR_MAYOR }
 	}
 	let largo = TEXTOS.find(clave => !hasta(textos[clave], LARGO.texto))
 	if (largo) return { campo: `texto-${largo}`, mensaje: `Cada texto va en hasta ${LARGO.texto} letras. Acortalo un poco.` }
@@ -140,9 +146,10 @@ const leerMedidas = (dato: unknown): Medidas | null => {
 // Lo que llega del navegador puede ser cualquier cosa. Devuelve null si no tiene la forma de un producto.
 export const leerProducto = (dato: unknown): ProductoParaGuardar | null => {
 	if (!esObjeto(dato)) return null
-	let { id, nombre, frase, precio, publicado, textos, medidas, partes, combinaciones } = dato
+	let { id, nombre, frase, precio, precioAnterior, publicado, textos, medidas, partes, combinaciones } = dato
 	if (!esUuid(id) || !esTexto(nombre) || !esTexto(frase) || typeof publicado !== "boolean") return null
 	if (precio !== null && !esNumero(precio)) return null
+	if (precioAnterior !== null && !esNumero(precioAnterior)) return null
 	if (!esObjeto(textos) || !TEXTOS.every(clave => esTexto(textos[clave]))) return null
 	if (!Array.isArray(partes) || !Array.isArray(combinaciones)) return null
 	if (partes.length > MAXIMO.partes || combinaciones.length > MAXIMO.combinaciones) return null
@@ -152,6 +159,7 @@ export const leerProducto = (dato: unknown): ProductoParaGuardar | null => {
 		nombre: nombre.trim(),
 		frase: frase.trim(),
 		precio: precio === null ? null : redondear(precio, 2),
+		precioAnterior: precioAnterior === null ? null : redondear(precioAnterior, 2),
 		publicado,
 		textos: {
 			cerca: String(textos.cerca).trim(),
@@ -262,6 +270,7 @@ const EXPLICACIONES: [string, string][] = [
 	["productos_frase_larga", `La frase va en hasta ${LARGO.frase} letras.`],
 	["productos_textos_largos", `Cada texto va en hasta ${LARGO.texto} letras.`],
 	["productos_precio_positivo", "El precio tiene que ser mayor a cero. Si todavía no lo sabés, dejalo vacío."],
+	["productos_precio_anterior_mayor", ANTERIOR_MAYOR],
 	["productos_medidas_positivas", "No pude medir la pieza. Volvé a subir el STL."],
 	["productos_publicado_completo", "Para publicarlo faltan las medidas de la pieza. Volvé a subir el STL."],
 	["productos_slug", "Ya hay otro producto con esa dirección. Cambiale un poco el nombre."],

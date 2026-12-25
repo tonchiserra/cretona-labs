@@ -58,6 +58,20 @@
 	font-size: 0.9375rem;
 }
 
+.precio del {
+	color: var(--tinta-web, #161616);
+}
+
+/* Más grande y en negrita: en letra chica, el salmón sobre blanco no se lee. */
+.precio ins {
+	margin-left: 0.35rem;
+	color: var(--oferta, #e5594a);
+	font-size: 1.1875rem;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	text-decoration: none;
+}
+
 .colores {
 	position: relative;
 	z-index: 1;

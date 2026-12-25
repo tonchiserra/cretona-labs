@@ -74,6 +74,13 @@ test("se carga un producto con dos STL, se publica, se ve en la web y se borra",
 	// 80 de ancho por la tapa, y 60 de alto porque se apilan.
 	await expect(page.getByText("8 cm de ancho, 6 cm de alto")).toBeVisible()
 
+	// Una oferta al revés avisa y no se guarda.
+	await page.getByLabel("Precio", { exact: true }).fill("20.000")
+	await page.getByLabel("Precio anterior").fill("15.000")
+	await page.getByRole("button", { name: "Publicar" }).click()
+	await expect(page.locator("form [role=alert]").filter({ hasText: "El precio anterior tiene que ser mayor" })).toBeVisible()
+	await page.getByLabel("Precio anterior").fill("30.000")
+
 	await page.getByRole("button", { name: "Publicar" }).click()
 	await expect(page.getByRole("status").filter({ hasText: "Publicado." })).toBeVisible({ timeout: 40_000 })
 	await page.waitForURL(/\/admin\/catalogo\/productos\/[0-9a-f-]{36}$/)
@@ -88,6 +95,9 @@ test("se carga un producto con dos STL, se publica, se ve en la web y se borra",
 	let respuesta = await page.goto(`/productos/${fila.slug}`)
 	expect(respuesta!.status()).toBe(200)
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(PRODUCTO)
+	let portada = page.locator("[data-escena=portada]")
+	await expect(portada.locator("del")).toContainText("$30.000")
+	await expect(portada.locator("ins")).toContainText("$20.000")
 	await expect(page.locator("[data-modo=viva] canvas")).toBeVisible({ timeout: 20_000 })
 
 	await page.goto(`/admin/catalogo/productos/${id}`)

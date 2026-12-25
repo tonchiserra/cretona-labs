@@ -10,7 +10,7 @@ import type { Ajustes, Banner, LugarDeBanner, Producto } from "./tipos"
 export const TAG_CATALOGO = "catalogo"
 
 const COLUMNAS = `
-	id, slug, nombre, frase, precio, publicado,
+	id, slug, nombre, frase, precio, precio_anterior, publicado,
 	texto_cerca, texto_partes, texto_medidas, texto_colores,
 	ancho_mm, alto_mm, profundo_mm,
 	partes(nombre, modelo, giro_x, giro_y, giro_z, altura_mm, superficie_mm2, orden),
@@ -32,6 +32,7 @@ const armar = (fila: Fila): Producto => ({
 	nombre: fila.nombre,
 	frase: fila.frase,
 	precio: fila.precio,
+	precioAnterior: fila.precio_anterior,
 	publicado: fila.publicado,
 	textos: {
 		cerca: fila.texto_cerca,

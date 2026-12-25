@@ -70,6 +70,19 @@
 	margin-top: clamp(0.5rem, 1.6svh, 1.25rem);
 }
 
+/* El de antes es más chico para que el que se paga siga siendo el primero que se ve. */
+:is(.precio, .monto) del {
+	font-size: 0.6em;
+	font-weight: 400;
+	letter-spacing: -0.02em;
+}
+
+:is(.precio, .monto) ins {
+	margin-left: 0.15em;
+	color: var(--oferta);
+	text-decoration: none;
+}
+
 /* "Consultanos el precio" es una frase, no un número: así de grande gritaría. */
 :is(.precio, .monto)[data-a-consultar] {
 	font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);

@@ -23,6 +23,7 @@ const PRODUCTO: ProductoParaGuardar = {
 	nombre: "Lámpara",
 	frase: "",
 	precio: 12500.5,
+	precioAnterior: null,
 	publicado: true,
 	textos: { cerca: "", partes: "", medidas: "", colores: "" },
 	medidas: { ancho: 10, alto: 20, profundo: 10 },
@@ -47,6 +48,8 @@ test("lo que no tiene forma de producto se rechaza", () => {
 		con({ nombre: 3 }),
 		con({ precio: "12" }),
 		con({ precio: Infinity }),
+		con({ precioAnterior: "30000" }),
+		con({ precioAnterior: undefined }),
 		con({ publicado: "true" }),
 		con({ textos: { cerca: "" } }),
 		con({ medidas: null }),
@@ -70,6 +73,10 @@ test("cada problema lleva al campo que hay que arreglar", () => {
 	assert.equal(campo({ frase: "a".repeat(121) }), "frase")
 	assert.equal(campo({ precio: 0 }), "precio")
 	assert.equal(campo({ precio: null }), undefined)
+	assert.equal(campo({ precioAnterior: 30000 }), undefined)
+	assert.equal(campo({ precioAnterior: 12500.5 }), "precioAnterior")
+	assert.equal(campo({ precioAnterior: NaN }), "precioAnterior")
+	assert.equal(campo({ precio: null, precioAnterior: 30000 }), "precioAnterior")
 	assert.equal(campo({ textos: { ...PRODUCTO.textos, medidas: "a".repeat(281) } }), "texto-medidas")
 	assert.equal(campo({ partes: [], combinaciones: [] }), "partes")
 	assert.equal(campo({ partes: [], combinaciones: [], publicado: false }), undefined)

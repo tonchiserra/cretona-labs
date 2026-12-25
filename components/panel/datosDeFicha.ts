@@ -30,6 +30,7 @@ export type Datos = {
 	nombre: string
 	frase: string
 	precio: string
+	precioAnterior: string
 	textos: Textos
 	// De abajo para arriba.
 	partes: ParteDeFicha[]
@@ -81,6 +82,7 @@ export const abrirDatos = (producto: Producto | null): { datos: Datos, modelos: 
 			nombre: producto?.nombre ?? "",
 			frase: producto?.frase ?? "",
 			precio: paraCampo(producto?.precio ?? null),
+			precioAnterior: paraCampo(producto?.precioAnterior ?? null),
 			textos: producto?.textos ?? SIN_TEXTOS,
 			partes,
 			combinaciones
@@ -99,11 +101,15 @@ export const nombreDe = (combinacion: CombinacionDeFicha, partes: ParteDeFicha[]
 	combinacion.nombre.trim() || nombreSugerido(superficiesDe(partes, modelos), coloresDe(combinacion, partes))
 )
 
+// NaN es que hay algo escrito y no se entiende: al revisar, salta.
+const leerPrecio = (texto: string): number | null => texto.trim() ? leerNumero(texto) ?? NaN : null
+
 // Lo que se va a guardar, sin los archivos. Sirve para revisar y para saber si hay cambios.
-export const resumir = ({ nombre, frase, precio, textos, partes, combinaciones }: Datos, modelos: Modelos) => ({
+export const resumir = ({ nombre, frase, precio, precioAnterior, textos, partes, combinaciones }: Datos, modelos: Modelos) => ({
 	nombre: nombre.trim(),
 	frase: frase.trim(),
-	precio: precio.trim() ? leerNumero(precio) ?? NaN : null,
+	precio: leerPrecio(precio),
+	precioAnterior: leerPrecio(precioAnterior),
 	textos,
 	partes: partes.map(parte => ({ nombre: parte.nombre.trim(), giro: parte.giro, altura: alturaDe(parte), huella: modelos[parte.clave].huella })),
 	combinaciones: combinaciones.map(combinacion => ({ nombre: nombreDe(combinacion, partes, modelos), colores: coloresDe(combinacion, partes) }))

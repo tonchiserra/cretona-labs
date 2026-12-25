@@ -264,6 +264,7 @@ export type Database = {
           nombre: string
           orden: number
           precio: number | null
+          precio_anterior: number | null
           profundo_mm: number | null
           publicado: boolean
           publicado_en: string | null
@@ -285,6 +286,7 @@ export type Database = {
           nombre: string
           orden?: number
           precio?: number | null
+          precio_anterior?: number | null
           profundo_mm?: number | null
           publicado?: boolean
           publicado_en?: string | null
@@ -305,6 +307,7 @@ export type Database = {
           nombre?: string
           orden?: number
           precio?: number | null
+          precio_anterior?: number | null
           profundo_mm?: number | null
           publicado?: boolean
           publicado_en?: string | null

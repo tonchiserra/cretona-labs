@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright"
 import { expect, pedir, test } from "./base"
 
 // Comparan la web con lo que haya publicado en ese momento, así sirven con cualquier producto.
-type Publicado = { slug: string, nombre: string, precio: number | null }
+type Publicado = { slug: string, nombre: string, precio: number | null, precio_anterior: number | null }
 
 let publicados: Publicado[]
 let whatsapp: string
@@ -10,7 +10,7 @@ let whatsapp: string
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.beforeAll(async () => {
-	publicados = (await pedir("/rest/v1/productos?select=slug,nombre,precio&order=orden")).datos
+	publicados = (await pedir("/rest/v1/productos?select=slug,nombre,precio,precio_anterior&order=orden")).datos
 	whatsapp = (await pedir("/rest/v1/ajustes?select=whatsapp")).datos[0].whatsapp
 })
 
@@ -18,10 +18,12 @@ test("la home muestra todo lo publicado, en orden y con su precio", async ({ pag
 	await page.goto("/")
 	let tarjetas = page.locator("#productos").getByRole("listitem")
 	await expect(tarjetas).toHaveCount(publicados.length)
-	for (let [i, { slug, nombre, precio }] of publicados.entries()) {
+	for (let [i, { slug, nombre, precio, precio_anterior }] of publicados.entries()) {
 		await expect(tarjetas.nth(i).getByRole("link")).toHaveAttribute("href", `/productos/${slug}`)
 		await expect(tarjetas.nth(i)).toContainText(nombre)
 		await expect(tarjetas.nth(i)).toContainText(precio === null ? "Consultanos el precio" : "$")
+		// El tachado aparece solo si hay oferta.
+		await expect(tarjetas.nth(i).locator("del")).toHaveCount(precio_anterior === null ? 0 : 1)
 	}
 })
 

@@ -35,6 +35,8 @@ export type Producto = {
 	frase: string
 	// Null es "Consultanos el precio".
 	precio: number | null
+	// Sale tachado al lado del precio. Null es que no hay oferta.
+	precioAnterior: number | null
 	publicado: boolean
 	// Vacío usa el texto que trae el código.
 	textos: Textos

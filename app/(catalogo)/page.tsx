@@ -30,9 +30,9 @@ const HomePage = async () => {
 				{productos.length > 0
 					? (
 						<ul className={styles.grilla}>
-							{productos.map(({ id, slug, nombre, precio, combinaciones }) => (
+							{productos.map(({ id, slug, nombre, precio, precioAnterior, combinaciones }) => (
 								<li key={id}>
-									<Tarjeta producto={{ slug, nombre, precio, combinaciones }} sizes="(min-width: 60rem) 50vw, (min-width: 40rem) 50vw, 100vw" />
+									<Tarjeta producto={{ slug, nombre, precio, precioAnterior, combinaciones }} sizes="(min-width: 60rem) 50vw, (min-width: 40rem) 50vw, 100vw" />
 								</li>
 							))}
 						</ul>

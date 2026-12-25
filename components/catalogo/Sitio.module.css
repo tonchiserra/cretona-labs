@@ -6,6 +6,8 @@
 	--gris: #666663;
 	--linea: #dededb;
 	--noche: #23253a;
+	/* Solo para el precio en oferta. Es el salmón más claro que se lee sobre el muro, y nada más que en letra grande. */
+	--oferta: #e5594a;
 
 	--alto-encabezado: 4rem;
 	--aire: clamp(5rem, 10vw, 10rem);
