@@ -1,11 +1,11 @@
-/* La web pública es neutra: el color lo ponen los productos. Los cuatro de la marca quedan para el logo y el panel. */
+/* La web pública es neutra: el color lo ponen los productos. Los de la marca van en detalles, cada uno con un solo
+   trabajo: berenjena es la tinta y el footer, petróleo es pedir por WhatsApp y coral marca lo que está activo. */
 .sitio {
 	--papel: #fff;
 	--muro: #ededeb;
-	--tinta-web: #161616;
+	--tinta-web: var(--berenjena);
 	--gris: #666663;
 	--linea: #dededb;
-	--noche: #23253a;
 
 	--alto-encabezado: 4rem;
 	--aire: clamp(5rem, 10vw, 10rem);
@@ -22,6 +22,11 @@
 
 .sitio > main {
 	flex: 1;
+}
+
+.sitio ::selection {
+	background: var(--coral);
+	color: var(--berenjena);
 }
 
 .sitio :focus-visible {

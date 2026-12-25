@@ -26,9 +26,18 @@
 	color: var(--tinta-web);
 }
 
+/* Los que abren WhatsApp, y nada más. */
+.pedir {
+	background: var(--petroleo);
+}
+
 @media (hover: hover) {
 	.boton:hover {
-		background: #3a3a38;
+		background: #43295f;
+	}
+
+	.pedir:hover {
+		background: var(--petroleo-hondo);
 	}
 
 	.claro:hover {
