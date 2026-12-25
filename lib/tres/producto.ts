@@ -5,9 +5,7 @@ import {
 	Color as ColorDeTres,
 	DoubleSide,
 	Group,
-	LatheGeometry,
 	Mesh,
-	MeshDepthMaterial,
 	MeshStandardMaterial,
 	NeutralToneMapping,
 	PCFShadowMap,
@@ -15,7 +13,6 @@ import {
 	PlaneGeometry,
 	Scene,
 	ShadowMaterial,
-	Vector2,
 	Vector3,
 	WebGLRenderer,
 	type BufferGeometry
@@ -40,10 +37,6 @@ export const CAMPO = 22
 export const TAMANIO = 3
 // Cuánto aire queda alrededor en la foto.
 export const AIRE = 1.32
-// Alto de cada capa dibujada, en mm. Las de verdad son de 0,2 y no se verían: están exageradas a propósito.
-export const CAPA = 1.2
-// Cuánta pieza entra a lo alto cuando se mira de cerca, en mm.
-const DE_CERCA = 30
 // Más que esto no se nota y a una pantalla grande le cuesta.
 const PIXELES = 4_500_000
 const QUIETO = 0.0004
@@ -68,125 +61,26 @@ export const acomodar = ({ geometria, giro: [x, y, z], altura }: ParteEnEscena):
 type Uniforme<T> = { value: T }
 
 type Uniformes = {
-	corte: Uniforme<number>
-	cerca: Uniforme<number>
 	// Hasta qué altura llegó el color nuevo. De ahí para arriba sigue el de antes.
 	pintado: Uniforme<number>
 	antes: Uniforme<ColorDeTres>
 }
 
-const crearMaterial = ({ corte, cerca, pintado, antes }: Uniformes) => {
+const crearMaterial = ({ pintado, antes }: Uniformes) => {
 	let material = new MeshStandardMaterial({ roughness: 0.62, side: DoubleSide })
 	material.onBeforeCompile = shader => {
-		shader.uniforms.uCorte = corte
-		shader.uniforms.uCerca = cerca
 		shader.uniforms.uPintado = pintado
 		shader.uniforms.uAntes = antes
 		shader.vertexShader = shader.vertexShader
 			.replace("#include <common>", "#include <common>\nvarying vec3 vPieza;")
 			.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPieza = position;")
 		shader.fragmentShader = shader.fragmentShader
-			.replace("#include <common>", "#include <common>\nvarying vec3 vPieza;\nuniform float uCorte;\nuniform float uCerca;\nuniform float uPintado;\nuniform vec3 uAntes;")
+			.replace("#include <common>", "#include <common>\nvarying vec3 vPieza;\nuniform float uPintado;\nuniform vec3 uAntes;")
 			.replace("#include <color_fragment>", "#include <color_fragment>\nif (vPieza.y > uPintado) diffuseColor.rgb = uAntes;")
-			// Lo que todavía no se imprimió no existe.
-			.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vPieza.y > uCorte) discard;")
-			// Cada capa es un cordoncito redondeado. De lejos se apagan, para no hacer moiré.
-			.replace("#include <normal_fragment_maps>", `
-				float capas = vPieza.y / ${CAPA.toFixed(2)};
-				float nitidez = 1.0 - smoothstep(0.25, 0.6, fwidth(capas));
-				vec3 arriba = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-				normal = normalize(normal + arriba * sin(capas * 6.28318530718) * 0.26 * nitidez);
-			`)
-			// Por el corte se ve el revés de las paredes: pintado parejo parece la capa que se está imprimiendo.
-			.replace("#include <opaque_fragment>", `
-				if (!gl_FrontFacing) outgoingLight = diffuseColor.rgb * 0.55;
-				// De cerca se ve la ranura entre una capa y la otra, donde no llega la luz. De lejos no está.
-				outgoingLight *= 1.0 - 0.42 * uCerca * nitidez * pow(0.5 - 0.5 * cos(capas * 6.28318530718), 7.0);
-				#include <opaque_fragment>
-			`)
+			// El revés de una pared va parejo y más oscuro.
+			.replace("#include <opaque_fragment>", "if (!gl_FrontFacing) outgoingLight = diffuseColor.rgb * 0.55;\n#include <opaque_fragment>")
 	}
 	return material
-}
-
-// La sombra también crece capa por capa: sin esto, se vería la de la pieza entera antes de imprimirla.
-const crearMaterialDeSombra = (corte: { value: number }) => {
-	let material = new MeshDepthMaterial({ side: DoubleSide })
-	material.onBeforeCompile = shader => {
-		shader.uniforms.uCorte = corte
-		shader.vertexShader = shader.vertexShader
-			.replace("#include <common>", "#include <common>\nvarying float vAlto;")
-			.replace("#include <begin_vertex>", "#include <begin_vertex>\nvAlto = position.y;")
-		shader.fragmentShader = shader.fragmentShader
-			.replace("#include <common>", "#include <common>\nvarying float vAlto;\nuniform float uCorte;")
-			.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (vAlto > uCorte) discard;")
-	}
-	return material
-}
-
-const FRANJAS = 60
-
-// El radio de la pieza a cada altura, de la base a la punta. Una pared recta solo tiene puntos en las puntas:
-// las franjas vacías se completan con las de al lado.
-const medirRadios = (geometrias: BufferGeometry[], alto: number): number[] => {
-	let radios = Array.from({ length: FRANJAS }, () => 0)
-	geometrias.forEach(geometria => {
-		let puntos = geometria.getAttribute("position")
-		for (let i = 0; i < puntos.count; i++) {
-			let franja = Math.min(FRANJAS - 1, Math.max(0, Math.floor((puntos.getY(i) / alto) * FRANJAS)))
-			radios[franja] = Math.max(radios[franja], Math.hypot(puntos.getX(i), puntos.getZ(i)))
-		}
-	})
-	return radios.map((radio, i) => {
-		if (radio > 0) return radio
-		let antes = radios.findLastIndex((otro, j) => j < i && otro > 0)
-		let despues = radios.findIndex((otro, j) => j > i && otro > 0)
-		if (antes < 0 || despues < 0) return radios[Math.max(antes, despues)] ?? 0
-		return radios[antes] + (radios[despues] - radios[antes]) * ((i - antes) / (despues - antes))
-	})
-}
-
-// La punta de la impresora, en mm y apoyada en el origen. Está agrandada: la de verdad casi no se vería.
-const PUNTA = [[0, 0], [0.9, 0], [5.2, 5], [5.2, 10.5], [3.4, 10.5], [3.4, 19], [0, 19]].map(([radio, y]) => new Vector2(radio, y))
-// Vueltas que da la punta mientras se imprime la pieza entera. Una por capa sería un borrón.
-const VUELTAS_DE_PUNTA = 22
-
-// Hasta dónde llega la pared a una altura y mirando para un lado. Corta los triángulos que pasan por ahí con un
-// rayo que sale del eje, y se queda con el más lejano.
-const crearContorno = (geometrias: BufferGeometry[]) => {
-	let mallas = geometrias.map(geometria => {
-		let puntos = geometria.getAttribute("position").array
-		let indice = geometria.getIndex()?.array ?? Uint32Array.from({ length: puntos.length / 3 }, (_, i) => i)
-		return { puntos, indice }
-	})
-	return (altura: number, angulo: number): number => {
-		let [seno, coseno] = [Math.sin(angulo), Math.cos(angulo)]
-		let lejos = 0
-		for (let { puntos, indice } of mallas) {
-			for (let i = 0; i < indice.length; i += 3) {
-				let arriba = 0
-				for (let j = 0; j < 3; j++) if (puntos[indice[i + j] * 3 + 1] > altura) arriba++
-				if (arriba === 0 || arriba === 3) continue
-
-				// Los dos puntos donde el plano corta al triángulo: a lo largo del rayo y de costado.
-				let largos: number[] = []
-				let costados: number[] = []
-				for (let j = 0; j < 3; j++) {
-					let [a, b] = [indice[i + j] * 3, indice[i + ((j + 1) % 3)] * 3]
-					let [ya, yb] = [puntos[a + 1], puntos[b + 1]]
-					if (ya > altura === yb > altura) continue
-					let parte = (altura - ya) / (yb - ya)
-					let x = puntos[a] + (puntos[b] - puntos[a]) * parte
-					let z = puntos[a + 2] + (puntos[b + 2] - puntos[a + 2]) * parte
-					largos.push(x * seno + z * coseno)
-					costados.push(x * coseno - z * seno)
-				}
-				let [u, v] = costados
-				if (u > 0 === v > 0) continue
-				lejos = Math.max(lejos, largos[0] + (largos[1] - largos[0]) * (u / (u - v)))
-			}
-		}
-		return lejos
-	}
 }
 
 export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
@@ -202,13 +96,10 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 	ponerLucesDeEstudio(escena)
 
 	// De las partes acomodadas en más, todo se mide en mm.
-	let corte = { value: Infinity }
-	let cerca = { value: 0 }
 	let pintado = { value: Infinity }
 	let anteriores = partes.map(() => ({ value: new ColorDeTres() }))
 	let mallas = partes.map((parte, i) => {
-		let malla = new Mesh(acomodar(parte), crearMaterial({ corte, cerca, pintado, antes: anteriores[i] }))
-		malla.customDepthMaterial = crearMaterialDeSombra(corte)
+		let malla = new Mesh(acomodar(parte), crearMaterial({ pintado, antes: anteriores[i] }))
 		malla.castShadow = true
 		malla.receiveShadow = true
 		return malla
@@ -229,22 +120,6 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 	let escala = TAMANIO / Math.max(medida.y, diagonal / PROPORCION)
 	pieza.scale.setScalar(escala)
 	let alto = medida.y * escala
-
-	// De cerca entran unos 3 cm: se elige la altura donde ese pedazo de pared es más ancho, para que llene el cuadro.
-	let radios = medirRadios(mallas.map(({ geometry }) => geometry), medida.y)
-	let ventana = Math.min(FRANJAS / 2 - 1, Math.ceil((DE_CERCA * 0.7 / medida.y) * FRANJAS))
-	let masAngosto = (centro: number) => Math.min(...radios.slice(centro - ventana, centro + ventana + 1))
-	let centros = Array.from({ length: FRANJAS - 2 * ventana }, (_, i) => i + ventana)
-	let panza = (centros.reduce((mejor, centro) => masAngosto(centro) > masAngosto(mejor) ? centro : mejor) + 0.5) / FRANJAS
-
-	let contornoEn = crearContorno(mallas.map(({ geometry }) => geometry))
-	let punta = new Mesh(new LatheGeometry(PUNTA, 32), new MeshStandardMaterial({ roughness: 0.5, side: DoubleSide }))
-	punta.castShadow = true
-	punta.visible = false
-	pieza.add(punta)
-	// El tamaño de la punta, de 0 (guardada) a 1: aparece y se va creciendo.
-	let salida = 0
-	let imprimiendo = false
 
 	let sombra = new ShadowMaterial({ color: "#15161a", opacity: 0.2 })
 	// Se desvanece antes de llegar al borde de la foto: si no, quedaría cortada.
@@ -278,16 +153,10 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 	let alDibujar: (() => void) | null = null
 
 	let encuadrar = () => {
-		let { acercamiento, foco, altura, x, y, escala: zoom } = actual
-		let lejos = (TAMANIO * AIRE) / 2 / Math.tan((CAMPO * Math.PI) / 360)
-		let cerca = Math.min(lejos, (DE_CERCA * escala) / 2 / Math.tan((CAMPO * Math.PI) / 360))
-		// Exponencial, para que acercarse se sienta parejo de punta a punta.
-		let distancia = lejos * (cerca / lejos) ** acercamiento
-		let desde = alto / 2 + (alto * foco - alto / 2) * acercamiento
-		// De cerca apunta a la superficie y no al eje, que quedaría detrás.
-		let superficie = (Math.min(medida.x, medida.z) / 2) * escala * acercamiento
-		camara.position.set(0, desde + Math.sin(altura) * distancia, Math.cos(altura) * distancia + superficie)
-		camara.lookAt(0, desde, superficie)
+		let { altura, x, y, escala: zoom } = actual
+		let distancia = (TAMANIO * AIRE) / 2 / Math.tan((CAMPO * Math.PI) / 360)
+		camara.position.set(0, alto / 2 + Math.sin(altura) * distancia, Math.cos(altura) * distancia)
+		camara.lookAt(0, alto / 2, 0)
 		let proporcion = ancho / altoDeCuadro
 		camara.aspect = proporcion
 		// Más angosto que la foto: se abre el campo para que entre igual, sin mover la cámara ni cambiar la perspectiva.
@@ -302,21 +171,8 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 		pieza.rotation.y = actual.giro + propio
 		// Se abren hacia arriba y abajo desde el medio, para que la pieza no se vaya del cuadro.
 		mallas.forEach((malla, i) => { malla.position.y = (i - (mallas.length - 1) / 2) * medida.y * SEPARACION * actual.separacion })
-		// Sin nada impreso no hay ni base: si no, quedaría dibujado el contorno contra el piso.
-		pieza.visible = actual.impresa > 0.001
-		corte.value = actual.impresa >= 1 ? Infinity : actual.impresa * medida.y
-		cerca.value = actual.acercamiento
-		punta.visible = salida > 0.01 && actual.impresa > 0 && actual.impresa < 1
-		if (punta.visible) {
-			let angulo = actual.impresa * VUELTAS_DE_PUNTA * Math.PI * 2
-			let altura = actual.impresa * medida.y
-			let radio = contornoEn(altura, angulo)
-			punta.position.set(Math.sin(angulo) * radio, altura, Math.cos(angulo) * radio)
-			// En una pieza chica, más chica.
-			punta.scale.setScalar(salida * Math.min(1.25, 0.0072 * Math.max(medida.y, diagonal)))
-		}
-		piso.visible = actual.separacion < 0.98 && actual.acercamiento < 0.98
-		sombra.opacity = 0.2 * (1 - actual.separacion) * (1 - actual.acercamiento)
+		piso.visible = actual.separacion < 0.98
+		sombra.opacity = 0.2 * (1 - actual.separacion)
 		encuadrar()
 		render.render(escena, camara)
 		alDibujar?.()
@@ -353,9 +209,6 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 			pintado.value = pintura < 1 ? medida.y * pintura ** 2 * (3 - 2 * pintura) : Infinity
 			falta = 1
 		}
-		let tamanio = imprimiendo ? 1 : 0
-		salida = Math.abs(tamanio - salida) < 0.01 ? tamanio : salida + (tamanio - salida) * suave
-		falta = Math.max(falta, Math.abs(tamanio - salida))
 		propio += impulso * segundos
 		impulso *= Math.exp(-segundos * 2.6)
 		dibujar()
@@ -371,8 +224,6 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 	return {
 		canvas,
 		medidas,
-		// La altura que conviene mirar de cerca, de 0 (la base) a 1 (la punta).
-		panza,
 		// Compila sin trabar la página. Esperala antes de mostrar el canvas.
 		preparacion: render.compileAsync(escena, camara),
 		medir: (nuevoAncho: number, nuevoAlto: number) => {
@@ -393,7 +244,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 		},
 		colorear: (colores: Color[], yaMismo = false) => {
 			tonos.forEach((tono, i) => tono.set(colores[i] ?? NEUTRO))
-			// El color nuevo sube como si se imprimiera de nuevo.
+			// El color nuevo sube de la base a la punta.
 			mallas.forEach(({ material }, i) => {
 				anteriores[i].value.copy(material.color)
 				material.color.copy(tonos[i])
@@ -402,13 +253,6 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 			pintado.value = yaMismo ? Infinity : 0
 			if (yaMismo) dibujar()
 			else despertar()
-		},
-		// Muestra la punta de la impresora recorriendo el borde de lo que va impreso. Con null se guarda.
-		imprimir: (color: Color | null) => {
-			if (color) punta.material.color.set(color)
-			if (imprimiendo === Boolean(color)) return
-			imprimiendo = Boolean(color)
-			despertar()
 		},
 		// Girarla con el dedo o el mouse. "cuanto" son los píxeles que se movió.
 		empujar: (cuanto: number) => {
@@ -477,13 +321,10 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[]) => {
 		destruir: () => {
 			cancelAnimationFrame(cuadro)
 			alDibujar = null
-			mallas.forEach(({ geometry, material, customDepthMaterial }) => {
+			mallas.forEach(({ geometry, material }) => {
 				geometry.dispose()
 				material.dispose()
-				customDepthMaterial?.dispose()
 			})
-			punta.geometry.dispose()
-			punta.material.dispose()
 			piso.geometry.dispose()
 			sombra.dispose()
 			render.dispose()

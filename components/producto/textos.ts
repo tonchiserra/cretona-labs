@@ -1,28 +1,20 @@
 import type { Producto } from "@/lib/catalogo/tipos"
 
 const UN_DECIMAL = new Intl.NumberFormat("es-AR", { minimumFractionDigits: 0, maximumFractionDigits: 1 })
-const FIJO = new Intl.NumberFormat("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-const ENTERO = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 })
 
 // De milímetros a "20,9 cm".
 export const centimetros = (mm: number): string => `${UN_DECIMAL.format(mm / 10)} cm`
-
-// Siempre con un decimal, para que no salte mientras cuenta.
-export const centimetrosFijos = (mm: number): string => `${FIJO.format(mm / 10)} cm`
-
-export const entero = (numero: number): string => ENTERO.format(numero)
 
 const CUANTAS = ["", "una", "dos", "tres", "cuatro", "cinco", "seis"]
 
 // El título de cada escena es fijo. El texto lo puede cambiar el panel; si lo deja vacío, va este. Son los mismos para
 // una lámpara y para un florero: hablan de "la pieza" o de los colores, nunca de "ella" o "la tuya".
+// Tampoco cuentan cómo se fabrica: en la web pública no se habla de eso.
 export const textosDe = ({ textos, partes, combinaciones }: Producto) => {
 	let conVarias = combinaciones.length > 1
 	return {
-		// El espacio duro es para que no corte en "la".
-		impresion: { titulo: "Vos bajás, la\u00a0pieza sube", texto: textos.impresion || "Así se imprime, de abajo para arriba. En la impresora tarda bastante más que vos." },
-		cerca: { titulo: "Vení, acercate", texto: textos.cerca || "Esas rayitas son las capas, una arriba de la otra. La pieza que te llega también las tiene." },
-		partes: { titulo: `Son ${CUANTAS[partes.length] ?? partes.length} partes`, texto: textos.partes || "Se imprimen por separado, por eso cada una puede ir de otro color. Después se juntan." },
+		cerca: { titulo: "Dale una vuelta", texto: textos.cerca || "No tiene lado malo. Va contra la pared o en el medio de la mesa." },
+		partes: { titulo: `Son ${CUANTAS[partes.length] ?? partes.length} partes`, texto: textos.partes || "Por eso puede llevar más de un color." },
 		medidas: { titulo: "Hacele lugar", texto: textos.medidas || "Medí el estante antes de pedir. Después no digas que no te avisamos." },
 		colores: conVarias
 			? { titulo: "Elegí los colores", texto: textos.colores || "Probá todas las combinaciones, que ninguna se ofende. El pedido sale con la que dejes elegida." }
@@ -34,7 +26,7 @@ export const textosDe = ({ textos, partes, combinaciones }: Producto) => {
 export const descripcionDe = ({ nombre, frase, combinaciones }: Pick<Producto, "nombre" | "frase" | "combinaciones">): string => {
 	let inicio = frase || nombre
 	let punto = /[.!?…]$/.test(inicio) ? "" : "."
-	return `${inicio}${punto} Se imprime en 3D a pedido${combinaciones.length > 1 ? `, en ${combinaciones.length} combinaciones de color` : ""}.`
+	return `${inicio}${punto} Se hace a pedido${combinaciones.length > 1 ? `, en ${combinaciones.length} combinaciones de color` : ""}.`
 }
 
 // Cuánto ocupa una letra del título, en em y a ojo. Alcanza para que el nombre entre en su lugar.

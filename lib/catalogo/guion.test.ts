@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { armarGuion, capasDe, estadoEn, momentoEn, POSE, type Estado, type Pantalla, type Tramo } from "./guion.ts"
+import { armarGuion, estadoEn, momentoEn, POSE, type Estado, type Pantalla, type Tramo } from "./guion.ts"
 
 const ANCHA: Pantalla = { ancho: 1440, alto: 900, lienzo: 900, angosta: false }
 const ANGOSTA: Pantalla = { ancho: 390, alto: 664, lienzo: 745, angosta: true }
@@ -25,8 +25,8 @@ const recorrer = (guion: typeof LAMPARA, pantalla: Pantalla, paso: number): Esta
 }
 
 test("las escenas van en orden y las partes solo si hay más de una", () => {
-	assert.deepEqual(LAMPARA.map(({ id }) => id), ["portada", "impresion", "cerca", "partes", "medidas", "colores", "cierre"])
-	assert.deepEqual(FLORERO.map(({ id }) => id), ["portada", "impresion", "cerca", "medidas", "colores", "cierre"])
+	assert.deepEqual(LAMPARA.map(({ id }) => id), ["portada", "cerca", "partes", "medidas", "colores", "cierre"])
+	assert.deepEqual(FLORERO.map(({ id }) => id), ["portada", "cerca", "medidas", "colores", "cierre"])
 	assert.deepEqual(armarGuion({ partes: 0, conMedidas: false, conColores: false }).map(({ id }) => id), ["portada", "cierre"])
 })
 
@@ -79,17 +79,14 @@ test("la pieza nunca pega un salto ni gira para atrás", () => {
 	}
 })
 
-test("se imprime de la nada hasta entera, a la par del scroll", () => {
-	let impresa = (avance: number) => estadoEn(LAMPARA, { escena: 1, avance, salida: 0 }, ANCHA).impresa
-	assert.equal(impresa(0), 0)
-	assert.equal(impresa(1), 1)
-	assert.ok(Math.abs(impresa(0.47) - 0.5) < 0.01)
+test("de cerca da una vuelta entera, a la par del scroll", () => {
+	let giro = (avance: number) => estadoEn(LAMPARA, { escena: 1, avance, salida: 0 }, ANCHA).giro
+	assert.ok(giro(1) - giro(0) >= Math.PI * 2)
+	assert.ok(Math.abs(giro(0.5) - (giro(0) + giro(1)) / 2) < 0.01)
 })
 
 test("mientras se lee, la pieza descansa donde tiene que estar", () => {
 	let en = (id: string, avance: number) => estadoEn(LAMPARA, { escena: LAMPARA.findIndex(escena => escena.id === id), avance, salida: 0 }, ANCHA)
-	assert.equal(en("cerca", 0.5).acercamiento, 1)
-	assert.equal(en("cerca", 1).acercamiento, 0)
 	assert.equal(en("partes", 0.5).separacion, 1)
 	assert.equal(en("partes", 1).separacion, 0)
 	assert.equal(en("medidas", 0.5).altura, 0)
@@ -99,9 +96,4 @@ test("mientras se lee, la pieza descansa donde tiene que estar", () => {
 
 test("el cierre, que es donde se pide, se queda quieto un rato", () => {
 	for (let guion of [LAMPARA, FLORERO]) assert.ok(guion.at(-1)!.dura >= 0.5)
-})
-
-test("la cuenta de capas sale del alto de la pieza", () => {
-	assert.equal(capasDe(200), 1000)
-	assert.equal(capasDe(0.1), 1)
 })

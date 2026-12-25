@@ -3,13 +3,13 @@
 import { useRef, type ReactNode } from "react"
 import type { Medidas, Parte } from "@/lib/catalogo/tipos"
 import { useAlDibujar, useProductoEnEscena } from "./contexto"
-import { centimetros, centimetrosFijos } from "./textos"
+import { centimetros } from "./textos"
 import styles from "./Marcas.module.css"
 
 type Props = {
 	partes: Parte[]
 	medidas: Medidas | null
-	// El canvas: la línea de impresión le pasa por detrás y el resto, por adelante.
+	// El canvas: las líneas y los nombres le pasan por adelante.
 	children: ReactNode
 }
 
@@ -28,8 +28,6 @@ const correr = (elemento: HTMLElement | SVGElement | null, x: number, y: number)
 // Las líneas y los números que siguen a la pieza. Es todo dibujo: los mismos datos están en el texto de cada escena.
 const Marcas = ({ partes, medidas, children }: Props) => {
 	let { guion } = useProductoEnEscena()
-	let regla = useRef<HTMLDivElement>(null)
-	let lectura = useRef<HTMLSpanElement>(null)
 	let alto = useRef<SVGLineElement>(null)
 	let ancho = useRef<SVGLineElement>(null)
 	let numeroDeAlto = useRef<HTMLParagraphElement>(null)
@@ -42,12 +40,7 @@ const Marcas = ({ partes, medidas, children }: Props) => {
 	useAlDibujar(pieza => {
 		if (!medidas) return
 		let { ancho: a, alto: h } = pieza.medidas
-		let { impresa, separacion } = pieza.ver()
-
-		if (regla.current && lectura.current && impresa > 0 && impresa < 1) {
-			correr(regla.current, 0, pieza.proyectar(0, impresa * h).y)
-			lectura.current.textContent = centimetrosFijos(impresa * medidas.alto)
-		}
+		let { separacion } = pieza.ver()
 
 		let izquierda = pieza.proyectar(-a / 2, 0)
 		let derecha = pieza.proyectar(a / 2, 0)
@@ -75,11 +68,6 @@ const Marcas = ({ partes, medidas, children }: Props) => {
 
 	return (
 		<>
-			{medidas && (
-				<div ref={regla} className={styles.regla} data-de="impresion">
-					<span ref={lectura} className={styles.lectura} />
-				</div>
-			)}
 			{children}
 			{medidas && (
 				<div className={styles.grupo} data-de="medidas">

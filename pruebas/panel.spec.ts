@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
 import { randomUUID } from "node:crypto"
-import { expect, pedir, test } from "./base"
+import { asentar, expect, pedir, test } from "./base"
 
 test.use({ rol: "admin" })
 
@@ -57,6 +57,7 @@ test("las pantallas del catálogo no desbordan y son accesibles", async ({ page 
 
 test("un STL roto avisa y no crea nada", async ({ page }) => {
 	await page.goto("/admin/catalogo/productos/nuevo")
+	await asentar(page)
 	await page.locator("input[type=file]").first().setInputFiles({ name: "roto.stl", mimeType: "model/stl", buffer: Buffer.from("esto no es un STL") })
 	await expect(page.locator("form [role=alert]").first()).toBeVisible()
 	await expect(page.locator("canvas")).toHaveCount(0)

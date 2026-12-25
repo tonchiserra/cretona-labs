@@ -58,8 +58,7 @@ const DECIMAL = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 })
 const enMegas = (bytes: number) => `${DECIMAL.format(bytes / 1_000_000)} MB`
 
 const QUE_CUENTA: Record<keyof Textos, string> = {
-	impresion: "Se imprime",
-	cerca: "De cerca",
+	cerca: "Dando la vuelta",
 	partes: "Las partes",
 	medidas: "Medidas",
 	colores: "Colores"
@@ -387,7 +386,7 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 
 	// Lo que sale en la web si el texto queda vacío.
 	let ejemplos = textosDe({
-		textos: { impresion: "", cerca: "", partes: "", medidas: "", colores: "" },
+		textos: { cerca: "", partes: "", medidas: "", colores: "" },
 		partes,
 		combinaciones
 	} as unknown as Producto)

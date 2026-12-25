@@ -1,5 +1,6 @@
 import Image from "next/image"
 import type { Banner } from "@/lib/catalogo/tipos"
+import mesa from "@/public/portada/mesa.webp"
 import boton from "./Boton.module.css"
 import Enlace from "./Enlace"
 import styles from "./Historia.module.css"
@@ -12,7 +13,7 @@ const Historia = ({ banner }: { banner: Banner }) => {
 		<section className={styles.historia}>
 			<div className={styles.cuadro}>
 				<Image
-					src={imagen ?? "/portada/mesa.webp"}
+					src={imagen ?? mesa}
 					alt={imagen ? imagenAlt : "Una lámpara plisada prendida, una maceta y un florero naranja sobre una mesa"}
 					fill
 					sizes="(min-width: 52rem) 60vw, 100vw"

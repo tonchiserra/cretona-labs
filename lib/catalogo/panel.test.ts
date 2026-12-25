@@ -24,7 +24,7 @@ const PRODUCTO: ProductoParaGuardar = {
 	frase: "",
 	precio: 12500.5,
 	publicado: true,
-	textos: { impresion: "", cerca: "", partes: "", medidas: "", colores: "" },
+	textos: { cerca: "", partes: "", medidas: "", colores: "" },
 	medidas: { ancho: 10, alto: 20, profundo: 10 },
 	partes: [{ nombre: "Pie", modelo: `productos/${ID}/${ARCHIVO}.glb`, giro: [0, 3, 1], altura: 0, superficie: 900 }],
 	combinaciones: [{ nombre: "Naranja", colores: ["#e8622c"], foto: `productos/${ID}/${ARCHIVO}.webp` }]
@@ -48,7 +48,7 @@ test("lo que no tiene forma de producto se rechaza", () => {
 		con({ precio: "12" }),
 		con({ precio: Infinity }),
 		con({ publicado: "true" }),
-		con({ textos: { impresion: "" } }),
+		con({ textos: { cerca: "" } }),
 		con({ medidas: null }),
 		con({ medidas: { ancho: 0, alto: 1, profundo: 1 } }),
 		con({ partes: Array(11).fill(PRODUCTO.partes[0]) }),

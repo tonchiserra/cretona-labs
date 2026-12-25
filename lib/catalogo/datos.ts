@@ -11,7 +11,7 @@ export const TAG_CATALOGO = "catalogo"
 
 const COLUMNAS = `
 	id, slug, nombre, frase, precio, publicado,
-	texto_impresion, texto_cerca, texto_partes, texto_medidas, texto_colores,
+	texto_cerca, texto_partes, texto_medidas, texto_colores,
 	ancho_mm, alto_mm, profundo_mm,
 	partes(nombre, modelo, giro_x, giro_y, giro_z, altura_mm, superficie_mm2, orden),
 	combinaciones(nombre, colores, foto, orden)
@@ -34,7 +34,6 @@ const armar = (fila: Fila): Producto => ({
 	precio: fila.precio,
 	publicado: fila.publicado,
 	textos: {
-		impresion: fila.texto_impresion,
 		cerca: fila.texto_cerca,
 		partes: fila.texto_partes,
 		medidas: fila.texto_medidas,

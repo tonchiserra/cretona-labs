@@ -9,7 +9,7 @@ import { traerAjustes, traerBanner, traerPublicados } from "@/lib/catalogo/datos
 import styles from "./page.module.css"
 
 export const metadata: Metadata = {
-	title: { absolute: "Cretona Labs: objetos para la casa impresos en 3D" },
+	title: { absolute: "Cretona Labs: objetos para la casa con curvas de los 70" },
 	alternates: { canonical: "/" }
 }
 
@@ -39,7 +39,7 @@ const HomePage = async () => {
 					)
 					: (
 						<div className={styles.vacia}>
-							<p>Estamos imprimiendo las primeras piezas. ¿Tenés algo en mente? Contanos.</p>
+							<p>Estamos haciendo las primeras piezas. ¿Tenés algo en mente? Contanos.</p>
 							<LinkDeWhatsapp numero={whatsapp} className={boton.boton}>Escribinos por WhatsApp</LinkDeWhatsapp>
 						</div>
 					)}

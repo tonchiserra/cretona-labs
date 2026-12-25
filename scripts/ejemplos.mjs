@@ -53,6 +53,8 @@ const subir = async (ruta, contenido, tipo) => {
 	return ruta
 }
 
+const FOTOS = 80
+
 const cargar = async ({ numero, partes = [], combinaciones = [], ...datos }) => {
 	let id = uuid(numero)
 	let archivo = (n, extension) => `productos/${id}/${uuid(numero * 100 + n)}.${extension}`
@@ -63,8 +65,9 @@ const cargar = async ({ numero, partes = [], combinaciones = [], ...datos }) => 
 		filas.push({ nombre, modelo, altura_mm: altura, superficie_mm2: superficie(malla) })
 	}
 	// Con el mismo encuadre que las que saca el panel, así coinciden con el 3D.
+	// Si las cambiás, corré el número de abajo: con el mismo nombre, los navegadores siguen mostrando las viejas.
 	let fotos = []
-	for (let i of combinaciones.keys()) fotos.push(await subir(archivo(90 + i, "webp"), readFileSync(`scripts/ejemplos/${datos.slug}-${i}.webp`), "image/webp"))
+	for (let i of combinaciones.keys()) fotos.push(await subir(archivo(FOTOS + i, "webp"), readFileSync(`scripts/ejemplos/${datos.slug}-${i}.webp`), "image/webp"))
 
 	await pedir("/rest/v1/rpc/guardar_producto", "POST", {
 		datos: {
@@ -113,12 +116,12 @@ const PRODUCTOS = [
 const BANNERS = [
 	{
 		lugar: "principal", titulo: "Sacale lo beige a tu casa", acento: "",
-		texto: "Lámparas, floreros y macetas con curvas de los 70, impresos en 3D a pedido.",
+		texto: "Lámparas, floreros y macetas con curvas de los 70, hechos a pedido.",
 		boton: "Ver los productos", enlace: "/#productos"
 	},
 	{
 		lugar: "secundario", titulo: "Los 70 tenían razón", acento: "",
-		texto: "Una lámpara podía ser naranja y tener forma de hongo, y nadie pedía explicaciones. De ahí salen nuestras piezas. Las imprimimos de a una y vos elegís los colores.",
+		texto: "Una lámpara podía ser naranja y tener forma de hongo, y nadie pedía explicaciones. De ahí salen nuestras piezas. Las hacemos de a una y vos elegís los colores.",
 		boton: "", enlace: ""
 	}
 ]

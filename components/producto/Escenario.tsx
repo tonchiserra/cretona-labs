@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { useAnunciarPedido } from "@/components/catalogo/Pedido"
-import type { Color } from "@/lib/catalogo/colores"
 import { armarGuion, estadoEn, momentoEn, type IdDeEscena, type Momento, type Pantalla, type Tramo } from "@/lib/catalogo/guion"
 import type { Producto } from "@/lib/catalogo/tipos"
 import { mensajeDePedido } from "@/lib/catalogo/whatsapp"
@@ -19,8 +18,6 @@ type Props = {
 }
 
 const VUELTA = Math.PI * 2
-// La punta de la impresora.
-const PUNTA: Color = "#3b3b3d"
 const APAISADA = "(min-aspect-ratio: 1/1)"
 const QUIETA = "(prefers-reduced-motion: reduce)"
 
@@ -61,15 +58,11 @@ const marcarTextos = (secciones: HTMLElement[], tramos: Tramo[], scroll: number,
 		// El del cierre no se borra al salir: se va para arriba junto con la pieza, y el botón para pedir se ve más.
 		let seQueda = i === secciones.length - 1
 		seccion.toggleAttribute("data-texto", falta < llega && (seQueda || pasada < sale))
-		// De cerca la pieza ocupa todo: el texto se apoya en una tapa del color del fondo. Está solo mientras la
-		// escena no se mueve, así no pasa por adelante de la pieza al entrar ni al irse.
-		seccion.toggleAttribute("data-quieta", falta < 0.02 && pasada < 0.02)
-		seccion.toggleAttribute("data-llego", falta < 0.02)
 	})
 }
 
 // En qué parte de su escena se ven las líneas y los números que siguen a la pieza.
-const CUANDO: Partial<Record<string, [number, number]>> = { impresion: [0.04, 0.9], partes: [0.24, 0.78], medidas: [0, 1] }
+const CUANDO: Partial<Record<string, [number, number]>> = { partes: [0.24, 0.78], medidas: [0, 1] }
 
 const marcarLineas = (marcas: HTMLElement[], id: IdDeEscena, { avance, salida }: Momento) => {
 	marcas.forEach(marca => {
@@ -92,8 +85,10 @@ const Escenario = ({ producto, url, children }: Props) => {
 	let [modo, ponerModo] = useState<"foto" | "viva" | "fija">("foto")
 	let quieta = useMedia(QUIETA)
 
-	let datos = useMemo(() => ({ partes: partes.length, conMedidas: medidas !== null, conColores: combinaciones.length > 0 }), [partes, medidas, combinaciones])
-	let guion = useMemo(() => armarGuion(datos), [datos])
+	let guion = useMemo(
+		() => armarGuion({ partes: partes.length, conMedidas: medidas !== null, conColores: combinaciones.length > 0 }),
+		[partes, medidas, combinaciones]
+	)
 	let colores = combinaciones[elegida]?.colores
 
 	let mensaje = mensajeDePedido({ nombre, combinacion: combinaciones.length > 1 ? combinaciones[elegida].nombre : undefined, sinPrecio: precio === null, url })
@@ -122,7 +117,6 @@ const Escenario = ({ producto, url, children }: Props) => {
 		let armada: EscenaDeProducto | null = null
 		// La misma, pero recién cuando ya se puede mostrar.
 		let escena: EscenaDeProducto | null = null
-		let guionVivo = armarGuion(datos)
 		let tramos: Tramo[] = []
 		let pantalla: Pantalla = { ancho: 1, alto: 1, lienzo: 1, angosta: false }
 		let arranque = 0
@@ -141,20 +135,18 @@ const Escenario = ({ producto, url, children }: Props) => {
 
 		let acomodar = (yaMismo = false) => {
 			let momento = momentoEn(scrollY - arranque, tramos)
-			let { id } = guionVivo[momento.escena]
+			let { id } = guion[momento.escena]
 			marcarTextos(secciones, tramos, scrollY - arranque, pantalla)
 			marcarLineas(marcas, id, momento)
 			if (!escena) return
 
-			let estado = estadoEn(guionVivo, momento, pantalla)
-			// Para medirla tiene que estar de frente; de cerca, el mouse la movería de más.
-			let suelta = id === "medidas" || momento.salida > 0 ? 0 : 1 - estado.acercamiento
-			estado.giro += resto + mouse.x * 0.16 * suelta
-			estado.altura += mouse.y * 0.05 * suelta
+			let estado = estadoEn(guion, momento, pantalla)
+			// Para medirla tiene que estar de frente.
+			let suelta = id !== "medidas" && momento.salida === 0
+			estado.giro += resto + (suelta ? mouse.x * 0.16 : 0)
+			estado.altura += suelta ? mouse.y * 0.05 : 0
 			if (momento.escena !== ultima || momento.salida > 0.04) escena.soltarGiro()
 			ultima = momento.escena
-			let imprime = id === "impresion" && momento.salida === 0 && momento.avance > 0.03 && momento.avance < 0.9
-			escena.imprimir(imprime ? PUNTA : null)
 			escena.poner(estado, yaMismo)
 		}
 
@@ -206,7 +198,6 @@ const Escenario = ({ producto, url, children }: Props) => {
 
 				escena = lista
 				pieza.current = lista
-				guionVivo = armarGuion({ ...datos, foco: lista.panza })
 				hueco.append(lista.canvas)
 				lista.canvas.addEventListener("webglcontextlost", rendirse)
 				lista.cuandoDibuje(() => oyentes.current.forEach(avisar => avisar(lista)))
@@ -250,7 +241,7 @@ const Escenario = ({ producto, url, children }: Props) => {
 			festejar.current = null
 			ponerModo("foto")
 		}
-	}, [quieta, partes, datos])
+	}, [quieta, partes, guion])
 
 	let girar = useCallback((cuanto: number) => pieza.current?.empujar(cuanto), [])
 	let escuchar = useCallback((oyente: Oyente) => {

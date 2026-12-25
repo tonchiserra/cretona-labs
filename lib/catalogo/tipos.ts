@@ -19,7 +19,6 @@ export type Combinacion = {
 }
 
 export type Textos = {
-	impresion: string
 	cerca: string
 	partes: string
 	medidas: string

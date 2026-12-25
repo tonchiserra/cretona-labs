@@ -6,7 +6,6 @@ import { urlDeProducto } from "@/lib/catalogo/sitio"
 import type { Ajustes, Producto } from "@/lib/catalogo/tipos"
 import { pesos } from "@/lib/numeros"
 import Colores from "./Colores"
-import Contador from "./Contador"
 import Escena from "./Escena"
 import Escenario from "./Escenario"
 import { Elegida, Pedir } from "./Pedir"
@@ -35,21 +34,11 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 				</div>
 			</div>
 		),
-		impresion: medidas && (
-			<div className={styles.texto}>
-				<h2>{textos.impresion.titulo}</h2>
-				<Texto>{textos.impresion.texto}</Texto>
-				<Contador alto={medidas.alto} />
-			</div>
-		),
 		cerca: (
-			<>
-				<div className={styles.tapa} aria-hidden="true" />
-				<div className={styles.texto}>
-					<h2>{textos.cerca.titulo}</h2>
-					<Texto>{textos.cerca.texto}</Texto>
-				</div>
-			</>
+			<div className={styles.texto}>
+				<h2>{textos.cerca.titulo}</h2>
+				<Texto>{textos.cerca.texto}</Texto>
+			</div>
 		),
 		partes: (
 			<div className={styles.texto}>
@@ -84,9 +73,9 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 		),
 		cierre: (
 			<div className={styles.texto}>
-				<h2>¿Prendemos la impresora? <Elegida /></h2>
+				<h2>¿Arrancamos? <Elegida /></h2>
 				<p className={styles.monto}>{precioEscrito}</p>
-				<p className={styles.demora}>Se imprime a pedido.{ajustes.demora && <> {ajustes.demora}</>}</p>
+				<p className={styles.demora}>Se hace a pedido.{ajustes.demora && <> {ajustes.demora}</>}</p>
 				<Pedir numero={ajustes.whatsapp} />
 			</div>
 		)

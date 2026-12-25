@@ -116,22 +116,6 @@
 	margin-top: clamp(0.75rem, 2.4svh, 2rem);
 }
 
-/* ---------- De cerca ---------- */
-
-/* La pieza llena la pantalla y se pierde de a poco contra el fondo: el texto queda en limpio. */
-.tapa {
-	position: absolute;
-	inset: 0 0 auto;
-	height: 52svh;
-	background: linear-gradient(var(--muro) 78%, transparent);
-	opacity: 0;
-	transition: opacity 250ms ease-out;
-}
-
-[data-modo="viva"] [data-quieta] .tapa {
-	opacity: 1;
-}
-
 /* ---------- Entradas ---------- */
 
 /* Solo con el 3D andando. Si no, cada texto pasa junto con su foto y no hace falta esconder nada. */
@@ -197,13 +181,6 @@
 	.repartido {
 		justify-content: center;
 		gap: clamp(1.25rem, 4svh, 2.5rem);
-	}
-
-	.tapa {
-		inset: 0 auto 0 0;
-		width: 56vw;
-		height: 100svh;
-		background: linear-gradient(to right, var(--muro) 74%, transparent);
 	}
 }
 

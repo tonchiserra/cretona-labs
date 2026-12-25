@@ -52,7 +52,7 @@ export type Modelo = {
 
 export type Modelos = Record<string, Modelo>
 
-const SIN_TEXTOS: Textos = { impresion: "", cerca: "", partes: "", medidas: "", colores: "" }
+const SIN_TEXTOS: Textos = { cerca: "", partes: "", medidas: "", colores: "" }
 
 const rutaDe = (direccion: string): string => direccion.slice(urlDeArchivo("").length)
 

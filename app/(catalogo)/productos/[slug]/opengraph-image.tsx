@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import { TAG_CATALOGO, traerPublicados } from "@/lib/catalogo/datos"
 import { dibujarPieza } from "./dibujo"
 
-export const alt = "La pieza, impresa en 3D por Cretona Labs"
+export const alt = "La pieza, hecha por Cretona Labs"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 

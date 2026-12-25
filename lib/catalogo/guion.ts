@@ -7,14 +7,8 @@ export type Estado = {
 	giro: number
 	// Cuánto mira la cámara desde arriba, en radianes. 0 es de frente.
 	altura: number
-	// Hasta dónde está impresa, de 0 (nada) a 1 (entera).
-	impresa: number
 	// Cuánto se separan las partes, de 0 (armada) a 1.
 	separacion: number
-	// 0 es la pieza entera; 1, tan cerca que se cuentan las capas.
-	acercamiento: number
-	// A qué parte de la pieza se acerca, de 0 (la base) a 1 (la punta).
-	foco: number
 	// Dónde va en el cuadro, en fracciones del ancho y del alto. 0 es el centro; 0.25, un cuarto a la derecha o arriba.
 	x: number
 	y: number
@@ -26,10 +20,7 @@ export type Estado = {
 export const POSE: Estado = {
 	giro: -0.55,
 	altura: 0.17,
-	impresa: 1,
 	separacion: 0,
-	acercamiento: 0,
-	foco: 0.5,
 	x: 0,
 	y: 0,
 	escala: 1
@@ -41,12 +32,7 @@ export const FOTO = { ancho: 960, alto: 1200 }
 // Cuánto se corre cada parte de la de al lado cuando se separan, en altos de la pieza.
 export const SEPARACION = 0.32
 
-// Alto de una capa de verdad, en mm. Es la medida más usada, y al lado del número se aclara cuál es.
-export const CAPA_REAL = 0.2
-
-export const capasDe = (alto: number): number => Math.max(1, Math.round(alto / CAPA_REAL))
-
-export type IdDeEscena = "portada" | "impresion" | "cerca" | "partes" | "medidas" | "colores" | "cierre"
+export type IdDeEscena = "portada" | "cerca" | "partes" | "medidas" | "colores" | "cierre"
 
 // El marco de la foto en la pantalla: su centro y su tamaño, en fracciones. La foto fija usa el mismo.
 export type Caja = { x: number, y: number, ancho: number, alto: number }
@@ -86,11 +72,9 @@ export type DatosDelGuion = {
 	partes: number
 	conMedidas: boolean
 	conColores: boolean
-	// La altura más ancha de la pieza, de 0 a 1. Es la que se mira de cerca.
-	foco?: number
 }
 
-export const armarGuion = ({ partes, conMedidas, conColores, foco = 0.5 }: DatosDelGuion): Escena[] => {
+export const armarGuion = ({ partes, conMedidas, conColores }: DatosDelGuion): Escena[] => {
 	let bocetos: (Boceto | false)[] = [
 		{
 			id: "portada",
@@ -99,36 +83,22 @@ export const armarGuion = ({ partes, conMedidas, conColores, foco = 0.5 }: Datos
 			angosta: { x: 0.5, y: 0.55, ancho: 1.22, alto: 0.64 },
 			tomas: [{ en: 0 }]
 		},
-		partes > 0 && conMedidas && {
-			id: "impresion",
-			dura: 2,
-			// Corrida hacia el texto: del otro lado va el número de la altura.
-			ancha: { x: 0.71 },
-			angosta: { x: 0.45, y: 0.7, ancho: 1.12, alto: 0.63 },
-			// Crece a la par del scroll mientras da casi una vuelta, vista un poco de arriba para que se vea el corte.
-			tomas: [
-				{ en: 0, giro: 1.4, altura: 0.36, impresa: 0 },
-				{ en: 0.06, giro: 1.5 },
-				{ en: 0.88, giro: 5.3, altura: 0.2, impresa: 1, pareja: true },
-				{ en: 1, giro: 5.5, altura: 0.14 }
-			]
-		},
-		// Sin la escena anterior caería del otro lado, donde va el texto. Un modelo siempre trae sus medidas.
-		partes > 0 && conMedidas && {
+		partes > 0 && {
 			id: "cerca",
-			dura: 1.3,
+			dura: 1.6,
 			angosta: { x: 0.5, y: 0.67, ancho: 1.2, alto: 0.7 },
+			// Da una vuelta entera a la par del scroll, mientras se acerca y se la mira un poco de arriba.
 			tomas: [
-				{ en: 0, giro: 0.3, altura: 0.1, foco },
-				{ en: 0.36, giro: 0.8, altura: 0.05, acercamiento: 1, foco: foco - 0.015 },
-				{ en: 0.76, giro: 1.1, foco: foco + 0.015, pareja: true },
-				{ en: 1, giro: 1.6, altura: 0.14, acercamiento: 0 }
+				{ en: 0, giro: 0.3, altura: 0.12 },
+				{ en: 0.5, giro: 3.5, altura: 0.4, tamanio: 1.12, pareja: true },
+				{ en: 1, giro: 6.7, altura: 0.14, tamanio: 1, pareja: true }
 			]
 		},
 		partes > 1 && {
 			id: "partes",
 			dura: 1.3,
-			ancha: { x: 0.755 },
+			// Un poco al medio: a la derecha van los nombres de las partes.
+			ancha: { x: 0.71 },
 			angosta: { x: 0.36, y: 0.68, ancho: 1.12, alto: 0.72 },
 			tomas: [
 				{ en: 0, giro: 3 },
@@ -213,8 +183,8 @@ const mezclar = <T extends Record<string, number>>(a: T, b: T, cuanto: number): 
 	Object.fromEntries(Object.keys(a).map(clave => [clave, a[clave] + (b[clave] - a[clave]) * cuanto])) as T
 )
 
-const soloPostura = ({ giro, altura, impresa, separacion, acercamiento, foco, tamanio }: Toma): Postura => (
-	{ giro, altura, impresa, separacion, acercamiento, foco, tamanio }
+const soloPostura = ({ giro, altura, separacion, tamanio }: Toma): Postura => (
+	{ giro, altura, separacion, tamanio }
 )
 
 const posturaEn = ({ tomas }: Escena, avance: number): Postura => {

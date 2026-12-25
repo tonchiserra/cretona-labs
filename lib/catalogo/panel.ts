@@ -36,7 +36,7 @@ export const LARGO = {
 }
 export const MAXIMO = { partes: 10, combinaciones: 20, precio: 999_999_999, altura: 2000 }
 
-export const TEXTOS = ["impresion", "cerca", "partes", "medidas", "colores"] as const satisfies (keyof Textos)[]
+export const TEXTOS = ["cerca", "partes", "medidas", "colores"] as const satisfies (keyof Textos)[]
 const LUGARES: LugarDeBanner[] = ["principal", "secundario"]
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
@@ -154,7 +154,6 @@ export const leerProducto = (dato: unknown): ProductoParaGuardar | null => {
 		precio: precio === null ? null : redondear(precio, 2),
 		publicado,
 		textos: {
-			impresion: String(textos.impresion).trim(),
 			cerca: String(textos.cerca).trim(),
 			partes: String(textos.partes).trim(),
 			medidas: String(textos.medidas).trim(),
