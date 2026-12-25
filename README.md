@@ -1,31 +1,33 @@
 # Cretona Labs
 
-App de gestión: balance del proyecto y cotizador de piezas. Next.js, Supabase y Vercel.
+El catálogo público de Cretona Labs y, detrás de un login, el panel con el balance, el cotizador y la carga de
+productos. Next.js, Supabase y Vercel.
+
+- **Público:** la home y una página por producto. Se pide por WhatsApp, no hay carrito.
+- **Panel (`/admin`):** Balance y Cotizador los ve cualquier cuenta. Catálogo, solo las que tienen el rol `admin`.
 
 ## Correrla en tu máquina
 
-Necesitás un motor de Docker prendido (`colima start`).
-
 ```sh
 pnpm install
-pnpm db:start     # levanta Supabase local
-pnpm db:usuario   # crea el usuario de prueba y te muestra la contraseña
-cp .env.example .env.local   # y completá los dos valores que muestra `pnpm exec supabase status`
+cp .env.example .env.local   # y completá los dos valores: el archivo dice de dónde salen
 pnpm dev
 ```
 
+No hay una base local: tu máquina usa **la misma base que la web publicada**. Lo que cargues o borres es de verdad.
+
 | Comando | Para qué |
 | --- | --- |
-| `pnpm test` | Prueba las cuentas del cotizador y el formato de plata |
+| `pnpm test` | Prueba las cuentas: cotizador, plata, colores de fondo, modelos 3D |
 | `pnpm test:app` | Recorre la app en Chrome y en Safari (WebKit), en compu y celu |
 | `pnpm test:seguridad` | Intenta ver, editar y borrar datos ajenos, falsificar la sesión y demás |
 | `pnpm typecheck` / `pnpm lint` | Tipos y estilo |
-| `pnpm db:reset` | Borra la base local **con todo lo que hayas cargado** y la arma de cero |
 | `pnpm db:tipos` | Regenera `lib/supabase/tipos.ts` después de una migración |
-| `pnpm db:stop` | Apaga Supabase local |
+| `pnpm db:ejemplos` | Carga la lámpara, el florero y un borrador de ejemplo. Con `borrar` al final, los saca |
 
-Las pruebas de la app y de seguridad usan cuentas descartables: no tocan tus datos. La primera vez hay que
-bajar Safari con `pnpm exec playwright install webkit`.
+Las pruebas de la app y de seguridad crean cuentas descartables y las borran al terminar: no tocan tus datos.
+Necesitan la CLI de Supabase conectada (`pnpm exec supabase login`). La primera vez hay que bajar Safari con
+`pnpm exec playwright install webkit`.
 
 ## Las piezas en 3D
 
@@ -62,4 +64,11 @@ vercel deploy --prod
 ```
 
 Las cuentas se crean desde el panel de Supabase, porque el registro está cerrado. Cada cuenta nueva arranca con la
-compra de la impresora ya cargada.
+compra de la impresora ya cargada. Para que una pueda editar el catálogo, corré esto en el editor SQL, y después
+salí y volvé a entrar:
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"rol": "admin"}'
+where email = 'el-mail-de-la-cuenta';
+```

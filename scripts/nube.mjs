@@ -14,6 +14,8 @@ if (!url) {
 	;({ NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publica } = process.env)
 }
 
+if (!url || !publica) throw new Error("Faltan los datos de Supabase en .env.local.")
+
 export const API = url
 export const CLAVE_PUBLICA = publica
 

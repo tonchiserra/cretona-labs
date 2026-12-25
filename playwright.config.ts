@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test"
 const PUERTO = 3100
 const CI = Boolean(process.env.CI)
 
-// Prueba la versión de producción contra el Supabase local. Va en otro puerto para no chocar con pnpm dev.
+// Prueba la versión de producción con cuentas descartables. Va en otro puerto para no chocar con pnpm dev.
 export default defineConfig({
 	testDir: "pruebas",
 	outputDir: "node_modules/.cache/pruebas",

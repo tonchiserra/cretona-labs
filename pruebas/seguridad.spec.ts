@@ -1,7 +1,7 @@
-import { execFileSync } from "node:child_process"
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { Page, Request } from "@playwright/test"
+import { claveSecreta } from "../scripts/nube.mjs"
 import { borrarCuenta, crearCuenta, entrar, expect, pedir, test, type Cuenta } from "./base"
 
 const VISITA = { storageState: { cookies: [], origins: [] } }
@@ -26,7 +26,8 @@ test.describe("base de datos", () => {
 	test("sin sesión no se lee ni se escribe nada", async () => {
 		for (let tabla of ["movimientos", "costos", "balance"]) {
 			for (let metodo of ["GET", "POST", "PATCH", "DELETE"]) {
-				let { status } = await pedir(`/rest/v1/${tabla}?user_id=neq.00000000-0000-0000-0000-000000000000`, {
+				// Solo apunta a la víctima: si un permiso fallara, no se lleva puesto nada real.
+				let { status } = await pedir(`/rest/v1/${tabla}?user_id=eq.${victima.id}`, {
 					metodo,
 					cuerpo: metodo === "GET" ? undefined : {}
 				})
@@ -241,7 +242,7 @@ test.describe("navegador", () => {
 		let carpeta = join(process.cwd(), ".next/static")
 		let archivos = readdirSync(carpeta, { recursive: true, encoding: "utf8" }).filter(nombre => /\.(js|css|json|map)$/.test(nombre))
 		expect(archivos.length).toBeGreaterThan(5)
-		let secreta = JSON.parse(execFileSync("pnpm", ["exec", "supabase", "status", "--output", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })).SECRET_KEY
+		let secreta = claveSecreta()
 		for (let archivo of archivos) {
 			let contenido = readFileSync(join(carpeta, archivo), "utf8")
 			expect(contenido.includes(secreta) || /sb_secret_|service_role/.test(contenido), archivo).toBe(false)

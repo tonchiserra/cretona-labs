@@ -56,6 +56,20 @@ test.describe("sin sesión", () => {
 		await page.waitForTimeout(800)
 		await expect(page.getByText("851.900")).toHaveCount(0)
 	})
+
+	test("la home es pública y no deja cookies", async ({ page, context }) => {
+		let respuesta = await page.goto("/")
+		expect(respuesta!.status()).toBe(200)
+		expect(new URL(page.url()).pathname).toBe("/")
+		await expect(page.getByRole("img", { name: "Cretona Labs" })).toBeVisible()
+		expect(await context.cookies()).toEqual([])
+	})
+
+	test("la dirección vieja del cotizador sigue llevando ahí", async ({ request, baseURL }) => {
+		let respuesta = await request.get(`${baseURL}/cotizador`, { maxRedirects: 0 })
+		expect(respuesta.status()).toBe(307)
+		expect(respuesta.headers().location).toContain("/admin/cotizador")
+	})
 })
 
 test.describe("sin JavaScript", () => {
