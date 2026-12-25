@@ -1,0 +1,98 @@
+/* Banners y ajustes: el título a un costado y los campos al otro, como la lista de movimientos. */
+.formulario {
+	display: grid;
+	gap: 1.25rem;
+}
+
+.presentacion {
+	display: grid;
+	align-content: start;
+	gap: 0.6rem;
+}
+
+.presentacion h2 {
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: clamp(1.75rem, 3.6vw, 2.25rem);
+	font-weight: 800;
+	letter-spacing: -0.055em;
+	line-height: 1;
+}
+
+.presentacion p {
+	max-width: 24rem;
+	text-wrap: pretty;
+}
+
+.campos {
+	display: grid;
+	gap: 0.75rem;
+	min-width: 0;
+}
+
+.par {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.imagen {
+	display: grid;
+	justify-items: start;
+	gap: 0.25rem;
+	padding-top: 0.5rem;
+}
+
+.miniatura {
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: 18rem;
+	border-radius: var(--radio);
+}
+
+.acciones {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 1rem;
+}
+
+.imagen .acciones {
+	margin-left: -0.5rem;
+}
+
+.estado {
+	font-weight: 600;
+}
+
+.problema {
+	padding: 0.7rem 1.1rem;
+	border-radius: 14px;
+	background: var(--coral);
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.probar {
+	display: grid;
+	align-content: center;
+	justify-self: start;
+	margin-block: -0.35rem 0.25rem;
+	margin-left: 0.75rem;
+	color: inherit;
+}
+
+@media (min-width: 40rem) {
+	.par {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	}
+}
+
+@media (min-width: 60rem) {
+	.formulario:has(.presentacion) {
+		grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+	}
+
+	.formulario:not(:has(.presentacion)) {
+		max-width: 40rem;
+	}
+}

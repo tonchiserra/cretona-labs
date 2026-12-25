@@ -1,0 +1,27 @@
+/* Siempre a mano. El fondo hueso hace que se lea sobre cualquier color, y sobre hueso es solo texto. */
+.volver {
+	position: fixed;
+	z-index: 20;
+	top: 0.75rem;
+	left: 0.25rem;
+	display: grid;
+	place-content: center;
+	min-height: 48px;
+	padding: 0.5rem 1rem;
+	border-radius: 999px;
+	background: var(--hueso);
+	color: var(--berenjena);
+	font-weight: 600;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+
+.espera {
+	padding: var(--margen);
+}
+
+@media (hover: hover) {
+	.volver:hover {
+		color: var(--petroleo);
+	}
+}

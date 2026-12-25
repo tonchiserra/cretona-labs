@@ -124,6 +124,8 @@ const Escenario = ({ producto, url, children }: Props) => {
 		if (quieta || matchMedia(QUIETA).matches) return
 		let marco = raiz.current!
 		let hueco = lienzo.current!
+		// Se guarda acá: al salir de la página, React suelta las referencias un instante antes de que esto se apague.
+		let regla = vara.current!
 		let secciones = [...marco.querySelectorAll<HTMLElement>("[data-escena]")]
 		let marcas = [...marco.querySelectorAll<HTMLElement>("[data-de]")]
 		let apaisada = matchMedia(APAISADA)
@@ -143,7 +145,7 @@ const Escenario = ({ producto, url, children }: Props) => {
 		let ultima = -1
 
 		let medir = () => {
-			pantalla = { ancho: hueco.clientWidth, alto: vara.current!.offsetHeight, lienzo: hueco.clientHeight, angosta: !apaisada.matches }
+			pantalla = { ancho: hueco.clientWidth, alto: regla.offsetHeight, lienzo: hueco.clientHeight, angosta: !apaisada.matches }
 			arranque = marco.getBoundingClientRect().top + scrollY
 			tramos = secciones.map(({ offsetTop, offsetHeight }) => ({ desde: offsetTop, hasta: offsetTop + Math.max(0, offsetHeight - pantalla.alto) }))
 		}

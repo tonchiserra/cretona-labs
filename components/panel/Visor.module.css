@@ -1,0 +1,126 @@
+/* La vidriera de la ficha: un color pleno, la pieza y lo justo de texto. El color lo pone data-fondo (globals). */
+.visor {
+	position: relative;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	overflow: clip;
+	container-type: inline-size;
+	border-radius: var(--radio-bloque);
+	transition:
+		background-color 400ms ease-out,
+		color 400ms ease-out;
+}
+
+.titulo,
+.pie {
+	z-index: 1;
+	padding: clamp(1.1rem, 5cqi, 2rem);
+	pointer-events: none;
+}
+
+.titulo {
+	grid-row: 1;
+	padding-bottom: 0;
+}
+
+.pie {
+	grid-row: 3;
+	padding-top: 0;
+}
+
+/* La pieza ocupa todo el bloque y los textos van encima. */
+.marco {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.marco[data-estado="lista"] {
+	cursor: grab;
+	/* De costado gira la pieza; para arriba y abajo la página scrollea como siempre. */
+	touch-action: pan-y;
+}
+
+.marco[data-estado="lista"]:active {
+	cursor: grabbing;
+}
+
+.marco:focus-visible {
+	outline-offset: -8px;
+}
+
+.marco canvas {
+	position: absolute;
+	inset: 0;
+	width: 100% !important;
+	height: 100% !important;
+}
+
+.espera {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	padding: 2rem;
+	text-align: center;
+	text-wrap: balance;
+}
+
+.plegar {
+	display: none;
+}
+
+/* En el celu acompaña arriba mientras completás, y se puede plegar. */
+@media (max-width: 59.99rem) {
+	.visor {
+		position: sticky;
+		z-index: 3;
+		top: 0;
+		height: 40dvh;
+		min-height: 15rem;
+		margin-inline: calc(-1 * var(--margen));
+		transition:
+			background-color 400ms ease-out,
+			color 400ms ease-out,
+			/* Tarda en volver: si se tapara el botón que estás tocando, el toque se perdería. */
+			top 250ms ease-out 400ms;
+		border-radius: 0 0 var(--radio-bloque) var(--radio-bloque);
+	}
+
+	.visor[data-plegado="true"] {
+		height: 3.75rem;
+		min-height: 0;
+	}
+
+	.visor[data-plegado="true"] .marco,
+	.visor[data-plegado="true"] .pie {
+		display: none;
+	}
+
+	.titulo,
+	.pie {
+		padding-inline: var(--margen);
+	}
+
+	.plegar {
+		position: absolute;
+		z-index: 2;
+		right: calc(var(--margen) - 0.5rem);
+		bottom: 0.4rem;
+		display: block;
+		min-height: 48px;
+		padding: 0.5rem;
+		border: 0;
+		background: none;
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.25em;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.visor {
+		transition: top 0s 400ms;
+	}
+}

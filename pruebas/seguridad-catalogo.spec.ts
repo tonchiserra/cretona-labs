@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { API, CLAVE_PUBLICA, borrarCuenta, crearCuenta, expect, pedir, test, type Cuenta } from "./base"
+import { API, CLAVE_PUBLICA, borrarCuenta, crearCuenta, entrar, expect, pedir, test, type Cuenta } from "./base"
 
 const armarProducto = (cambios: object = {}) => {
 	let id = randomUUID()
@@ -208,4 +208,42 @@ test("sin sesión, el catálogo del panel manda al login", async ({ request, bas
 	let respuesta = await request.get(`${baseURL}/admin/catalogo`, { maxRedirects: 0, headers: { cookie: "" } })
 	expect(respuesta.status()).toBe(307)
 	expect(respuesta.headers().location).toContain("/login")
+})
+
+test("las acciones del panel no le hacen caso a una cuenta sin rol, ni entrando por otra página", async ({ browser, page, baseURL }) => {
+	// Se captura el pedido que manda el panel y se frena antes de que llegue: acá no se reordena nada.
+	let admin = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+	let panel = await admin.newPage()
+	await entrar(panel, duenia)
+	await panel.waitForURL("/admin")
+	await panel.goto("/admin/catalogo")
+	let capturado = new Promise<{ headers: Record<string, string>, cuerpo: string }>(listo => {
+		panel.route("**/admin/catalogo", async ruta => {
+			let pedido = ruta.request()
+			if (!pedido.headers()["next-action"]) return ruta.continue()
+			listo({ headers: pedido.headers(), cuerpo: pedido.postData()! })
+			return ruta.abort()
+		})
+	})
+	await panel.getByRole("button", { name: /^Bajar/ }).first().click()
+	let { headers, cuerpo } = await capturado
+
+	// Con un producto que no existe: si alguna pasara, tampoco cambia nada.
+	let inofensivo = cuerpo.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/, randomUUID())
+	expect(inofensivo).not.toBe(cuerpo)
+	let mandar = async (ruta: string, contexto: typeof admin) => {
+		let cookie = (await contexto.cookies()).map(({ name, value }) => `${name}=${value}`).join("; ")
+		let respuesta = await fetch(`${baseURL}${ruta}`, {
+			method: "POST",
+			headers: { "next-action": headers["next-action"], "content-type": headers["content-type"], accept: "text/x-component", origin: baseURL!, cookie },
+			body: inofensivo,
+			redirect: "manual"
+		})
+		return respuesta.status === 200 && (await respuesta.text()).includes('"error":null')
+	}
+
+	// Control: a la dueña sí le contesta. Si no, lo de abajo pasaría por la razón equivocada.
+	expect(await mandar("/admin/catalogo", admin)).toBe(true)
+	for (let ruta of ["/admin/catalogo", "/admin/%63atalogo", "/admin", "/login", "/"]) expect(await mandar(ruta, page.context()), ruta).toBe(false)
+	await admin.close()
 })

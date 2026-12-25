@@ -1,0 +1,14 @@
+.volver {
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	color: inherit;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+
+@media (hover: hover) {
+	.volver:hover {
+		color: var(--petroleo);
+	}
+}

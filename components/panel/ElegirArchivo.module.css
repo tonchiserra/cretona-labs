@@ -1,0 +1,31 @@
+.elegir {
+	position: relative;
+	display: inline-grid;
+	place-content: center;
+	overflow: clip;
+	cursor: pointer;
+}
+
+/* Ocupa todo el botón, invisible: así también se le puede soltar un archivo encima. */
+.elegir input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: inherit;
+}
+
+.elegir input::file-selector-button {
+	cursor: inherit;
+}
+
+.elegir:has(:focus-visible) {
+	outline: 3px solid var(--petroleo);
+	outline-offset: 3px;
+}
+
+.elegir[data-deshabilitado="true"] {
+	cursor: progress;
+	opacity: 0.6;
+}

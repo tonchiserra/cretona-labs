@@ -1,0 +1,237 @@
+/* Lo que queda fijo arriba y abajo no tiene que tapar el campo donde estás escribiendo. */
+:global(html):has(.ficha) {
+	scroll-padding-block: 1.5rem 8rem;
+}
+
+.columnas {
+	display: grid;
+	gap: 2rem;
+}
+
+.datos {
+	display: grid;
+	align-content: start;
+	gap: clamp(2.25rem, 5vw, 3.25rem);
+	min-width: 0;
+}
+
+.datos section {
+	display: grid;
+	justify-items: start;
+	gap: 0.9rem;
+	min-width: 0;
+}
+
+.datos h2 {
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: clamp(1.75rem, 3.6vw, 2.25rem);
+	font-weight: 800;
+	letter-spacing: -0.055em;
+	line-height: 1;
+}
+
+.datos section > p {
+	max-width: 34rem;
+	text-wrap: pretty;
+}
+
+.campos,
+.grupo {
+	display: grid;
+	gap: 0.75rem;
+	width: 100%;
+	min-width: 0;
+}
+
+.titular {
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: clamp(1.5rem, 8cqi, 2.75rem);
+	font-weight: 800;
+	letter-spacing: -0.055em;
+	line-height: 1;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+
+.bajada {
+	margin-top: 0.3em;
+	font-family: var(--fuente-acento), serif;
+	font-size: clamp(1.125rem, 4.4cqi, 1.5rem);
+	font-style: italic;
+	line-height: 1.1;
+	text-wrap: balance;
+}
+
+.leyenda {
+	display: grid;
+	line-height: 1.35;
+}
+
+.decision {
+	display: grid;
+	gap: 0.35rem;
+	max-width: 34rem;
+}
+
+.decision legend {
+	padding: 0 0 0.35rem;
+	font-weight: 600;
+}
+
+.decision label {
+	display: flex;
+	align-items: baseline;
+	gap: 0.65rem;
+	min-height: 44px;
+	padding-block: 0.4rem;
+	cursor: pointer;
+}
+
+.decision input {
+	flex: none;
+	width: 1.15rem;
+	height: 1.15rem;
+	margin: 0;
+	translate: 0 0.15rem;
+	accent-color: var(--petroleo);
+}
+
+.nota {
+	font-size: 0.9375rem;
+}
+
+/* El coral marca el error como relleno; el texto sigue en berenjena para que se lea. */
+.problema {
+	padding: 0.7rem 1.1rem;
+	border-radius: 14px;
+	background: var(--coral);
+	color: var(--berenjena);
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.problema a {
+	color: inherit;
+}
+
+.borrar {
+	justify-self: start;
+	margin-left: -0.5rem;
+}
+
+.barra {
+	position: sticky;
+	z-index: 4;
+	bottom: 0;
+	display: grid;
+	gap: 0.6rem;
+	margin-top: 2rem;
+	margin-inline: calc(-1 * var(--margen));
+	padding: 0.75rem var(--margen) max(0.75rem, env(safe-area-inset-bottom));
+	background: var(--hueso);
+}
+
+.acciones {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 1rem;
+}
+
+.enlace {
+	display: grid;
+	place-content: center;
+	color: inherit;
+}
+
+.estado {
+	flex: 1 1 12rem;
+	font-weight: 600;
+	text-align: end;
+}
+
+@media (max-width: 59.99rem) {
+	:global(html):has(.ficha) {
+		scroll-padding-top: calc(40dvh + 1rem);
+	}
+
+	:global(html):has(.ficha [data-plegado="true"]) {
+		scroll-padding-top: 5rem;
+	}
+
+	/* Sin una caja propia, la vidriera queda pegada arriba durante toda la ficha. */
+	.vidriera {
+		display: contents;
+	}
+
+	.columnas {
+		display: block;
+	}
+
+	.datos {
+		margin-top: 1.5rem;
+	}
+
+	/* Mientras escribís, el teclado ya ocupa media pantalla: la pieza se corre y vuelve sola al terminar. */
+	.ficha:has(:is(textarea, input:not([type="radio"], [type="file"])):focus) .vidriera > * {
+		top: -100dvh;
+		transition-delay: 0s;
+	}
+
+	:global(html):has(.ficha :is(textarea, input:not([type="radio"], [type="file"])):focus) {
+		scroll-padding-top: 1.5rem;
+	}
+}
+
+@media (max-width: 40rem) {
+	/* Dos renglones: cómo está y la vista previa arriba, los botones abajo. */
+	.estado {
+		flex-basis: calc(100% - 9rem);
+		order: -2;
+		line-height: 1.3;
+		text-align: start;
+	}
+
+	.enlace {
+		order: -1;
+		margin-right: -0.5rem;
+	}
+
+	.acciones:not(:has(.enlace)) .estado {
+		flex-basis: 100%;
+	}
+
+	.acciones:not(:has(.enlace)) .estado:empty {
+		display: none;
+	}
+}
+
+/* Con el celu acostado, fija taparía casi todo. */
+@media (max-width: 59.99rem) and (max-height: 32rem) {
+	.ficha .vidriera > * {
+		top: -100dvh;
+	}
+
+	:global(html):has(.ficha) {
+		scroll-padding-top: 1.5rem;
+	}
+}
+
+@media (min-width: 60rem) {
+	.columnas {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: clamp(2rem, 4vw, 3.5rem);
+	}
+
+	.vidriera {
+		position: sticky;
+		top: 1.25rem;
+		display: grid;
+		order: 2;
+		align-self: start;
+		/* Entra entera entre la cabecera y la barra de guardar, sin tener que bajar. */
+		height: calc(100dvh - 14.75rem);
+		min-height: 24rem;
+		max-height: 52rem;
+	}
+}

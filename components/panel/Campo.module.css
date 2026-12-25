@@ -1,0 +1,93 @@
+/* El mismo casillero que CampoNumero, para texto. */
+.casillero {
+	display: grid;
+	align-content: start;
+	min-width: 0;
+	padding: 1rem 1.25rem 1.1rem;
+	border: 2px solid transparent;
+	border-radius: var(--radio);
+	background: var(--crema);
+	cursor: text;
+	transition: border-color 150ms ease-out;
+}
+
+.casillero label {
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.casillero:focus-within {
+	border-color: var(--petroleo);
+	outline: 3px solid rgb(31 95 99 / 0.2);
+}
+
+.casillero[data-invalido="true"] {
+	border-color: var(--coral);
+	outline: 3px solid rgb(242 115 94 / 0.35);
+}
+
+.casillero input,
+.casillero textarea {
+	width: 100%;
+	min-width: 0;
+	padding: 0.3rem 0 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: 1.125rem;
+	line-height: 1.4;
+	text-overflow: ellipsis;
+}
+
+.casillero textarea {
+	display: block;
+	min-height: 4.2rem;
+	/* Crece solo. Donde no hay field-sizing, se estira a mano. */
+	resize: vertical;
+}
+
+@supports (field-sizing: content) {
+	.casillero textarea {
+		min-height: 0;
+		field-sizing: content;
+		resize: none;
+	}
+}
+
+/* El foco se ve en el casillero entero. */
+.casillero input:focus-visible,
+.casillero textarea:focus-visible {
+	outline: 0;
+}
+
+.casillero input::placeholder,
+.casillero textarea::placeholder {
+	color: rgb(42 22 64 / 0.66);
+	opacity: 1;
+}
+
+.casillero[data-grande="true"] input {
+	font-family: var(--fuente-titulo), sans-serif;
+	font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+	font-weight: 800;
+	letter-spacing: -0.05em;
+	line-height: 1.2;
+}
+
+.casillero[data-grande="true"] input::placeholder {
+	color: rgb(42 22 64 / 0.3);
+}
+
+.nota {
+	padding-top: 0.25rem;
+	font-size: 0.9375rem;
+	line-height: 1.3;
+	text-wrap: pretty;
+}
+
+@media (hover: hover) {
+	.casillero:hover:not(:focus-within, [data-invalido="true"]) {
+		border-color: rgb(31 95 99 / 0.35);
+	}
+}
