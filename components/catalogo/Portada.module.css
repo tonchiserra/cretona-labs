@@ -16,7 +16,8 @@
 	top: 0;
 	height: 100svh;
 	min-height: 34rem;
-	overflow: hidden;
+	/* Con hidden, llegar con el teclado a una pieza cortada por el borde correría la escena. */
+	overflow: clip;
 }
 
 .imagen {
@@ -43,6 +44,7 @@
 .texto,
 .deNoche {
 	position: absolute;
+	z-index: 1;
 	top: 0;
 	bottom: 0;
 	left: var(--borde);
@@ -52,6 +54,12 @@
 	justify-content: center;
 	width: min(34vw, 32rem);
 	padding-block: var(--alto-encabezado);
+	/* La caja es más grande que el texto: lo que sobra deja pasar los clics a las piezas. */
+	pointer-events: none;
+}
+
+:is(.texto, .deNoche) > * {
+	pointer-events: auto;
 }
 
 .texto {
@@ -91,21 +99,6 @@
 	text-wrap: pretty;
 }
 
-.acciones {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.25rem 1.5rem;
-}
-
-.destacado {
-	padding-block: 0.75rem;
-	color: inherit;
-	font-weight: 500;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 0.35em;
-}
-
 @media (orientation: portrait) {
 	.portada {
 		height: 230svh;
@@ -126,13 +119,6 @@
 
 	.bajada {
 		margin-block: 0.9rem 1.25rem;
-	}
-
-	/* Abajo, al pie del soporte: arriba se pisaría con la lámpara. */
-	.destacado {
-		position: absolute;
-		bottom: 1rem;
-		left: 0;
 	}
 }
 

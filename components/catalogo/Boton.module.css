@@ -21,17 +21,8 @@
 	scale: 0.98;
 }
 
-.claro {
-	background: #fff;
-	color: var(--tinta-web);
-}
-
 @media (hover: hover) {
 	.boton:hover {
 		background: #3a3a38;
-	}
-
-	.claro:hover {
-		background: #e6e6e3;
 	}
 }

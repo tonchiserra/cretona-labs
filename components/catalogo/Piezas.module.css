@@ -1,0 +1,135 @@
+/* Ocupa lo mismo que la foto con su object-fit y su object-position (los de Dia.module.css), también lo que queda
+   afuera de la pantalla. Así las zonas van en % de la foto y calzan en cualquier tamaño. */
+.piezas {
+	--alto: max(100svh, 34rem);
+
+	position: absolute;
+	top: 60%;
+	left: 78%;
+	width: max(100%, var(--alto) * 16 / 9);
+	aspect-ratio: 16 / 9;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	pointer-events: none;
+	translate: -78% -60%;
+}
+
+.pieza {
+	position: absolute;
+	inset: var(--ancho);
+	border-radius: 0.5rem;
+	color: var(--tinta-web);
+	text-decoration: none;
+	pointer-events: auto;
+	-webkit-tap-highlight-color: transparent;
+}
+
+[data-fondo="noche"] .pieza:focus-visible {
+	outline-color: #fff;
+}
+
+.punto {
+	position: absolute;
+	top: var(--y);
+	left: var(--x);
+	display: grid;
+	place-items: center;
+	width: 1.25rem;
+	height: 1.25rem;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 2px 8px rgb(0 0 0 / 0.28);
+	translate: -50% -50%;
+	transition: scale 160ms ease-out;
+}
+
+.punto::after {
+	width: 0.375rem;
+	height: 0.375rem;
+	border-radius: 50%;
+	background: var(--tinta-web);
+	content: "";
+}
+
+.pieza:active .punto {
+	scale: 0.85;
+}
+
+/* Arriba de todas las zonas, no solo de la suya. */
+.etiqueta {
+	position: absolute;
+	z-index: 1;
+	bottom: calc(100% - var(--y) + 1.25rem);
+	left: var(--x);
+	display: grid;
+	padding: 0.6rem 0.9rem;
+	background: #fff;
+	box-shadow: 0 4px 20px rgb(0 0 0 / 0.16);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	line-height: 1.35;
+	white-space: nowrap;
+	opacity: 0;
+	pointer-events: none;
+	translate: -50% 0.35rem;
+	transition:
+		opacity 160ms ease-out,
+		translate 160ms ease-out;
+}
+
+.etiqueta[data-al-borde] {
+	right: calc(100% - var(--x) - 0.625rem);
+	left: auto;
+	translate: 0 0.35rem;
+}
+
+.pieza:focus-visible .etiqueta {
+	opacity: 1;
+	translate: -50% 0;
+}
+
+.pieza:focus-visible .etiqueta[data-al-borde] {
+	translate: 0 0;
+}
+
+/* Con el dedo se va directo al producto: la etiqueta aparecería justo al irse. */
+@media (hover: hover) {
+	.pieza:hover .punto {
+		scale: 1.2;
+	}
+
+	.pieza:hover .etiqueta {
+		opacity: 1;
+		translate: -50% 0;
+	}
+
+	.pieza:hover .etiqueta[data-al-borde] {
+		translate: 0 0;
+	}
+}
+
+@media (orientation: portrait) {
+	.piezas {
+		top: 100%;
+		left: 50%;
+		width: max(100%, var(--alto) * 9 / 16);
+		aspect-ratio: 9 / 16;
+		translate: -50% -100%;
+	}
+
+	.pieza {
+		inset: var(--angosto);
+	}
+
+	.piezas [data-solo-ancho] {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.punto,
+	.etiqueta {
+		transition: none;
+	}
+}

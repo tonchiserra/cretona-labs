@@ -53,6 +53,37 @@ test("en la portada pasa el día y al final se prende la lámpara", async ({ pag
 	await expect(portada).toHaveAttribute("data-fondo", "muro")
 })
 
+test("las piezas de la portada llevan a su producto", async ({ page }) => {
+	let piezas = page.getByRole("list", { name: "Productos de la foto" })
+	await page.goto("/")
+	let destinos = await piezas.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")!))
+	test.skip(destinos.length === 0, "Ningún producto de la foto está publicado.")
+	for (let destino of destinos) {
+		await page.goto("/")
+		// Un clic de verdad en el puntito: falla si algo lo tapa.
+		await piezas.locator(`a[href="${destino}"] > span`).first().click()
+		await page.waitForURL(`**${destino}`)
+	}
+})
+
+test("las zonas de la portada calzan con la foto en cualquier pantalla", async ({ page }) => {
+	await page.goto("/")
+	for (let [width, height] of [[1440, 900], [1024, 768], [1920, 700], [844, 390], [390, 844], [768, 1024], [320, 568]]) {
+		await page.setViewportSize({ width, height })
+		let corrida = await page.evaluate(() => {
+			let foto = document.querySelector<HTMLImageElement>("[data-portada] picture img")!
+			let zonas = document.querySelector("[data-portada] ul")!.getBoundingClientRect()
+			let caja = foto.getBoundingClientRect()
+			let proporcion = matchMedia("(orientation: portrait)").matches ? 9 / 16 : 16 / 9
+			let [x, y] = getComputedStyle(foto).objectPosition.split(" ").map(lado => parseFloat(lado) / 100)
+			let ancho = Math.max(caja.width, caja.height * proporcion)
+			let esperada = [caja.left + (caja.width - ancho) * x, caja.top + (caja.height - ancho / proporcion) * y, ancho]
+			return Math.max(...[zonas.left, zonas.top, zonas.width].map((lado, i) => Math.abs(lado - esperada[i])))
+		})
+		expect(corrida, `a ${width} x ${height}`).toBeLessThan(1.5)
+	}
+})
+
 test("si los cuadros del día no cargan, la portada queda como al principio", async ({ page }) => {
 	await page.route("**/portada/a*/**", ruta => ruta.abort())
 	await page.goto("/")
