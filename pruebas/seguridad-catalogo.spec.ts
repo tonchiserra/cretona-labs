@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { API, CLAVE_PUBLICA, asentar, borrarCuenta, crearCuenta, entrar, expect, pedir, test, type Cuenta } from "./base"
+import { API, CLAVE_PUBLICA, asentar, borrarCuenta, crearCuenta, entrar, expect, pedir, sacarRol, test, type Cuenta } from "./base"
 
 const armarProducto = (cambios: object = {}) => {
 	let id = randomUUID()
@@ -122,6 +122,23 @@ test("nadie se puede dar el rol admin", async () => {
 	expect(claims.app_metadata.rol).toBeUndefined()
 	expect((await guardar(armarProducto(), sesion.access_token)).status).toBeGreaterThanOrEqual(400)
 	await borrarCuenta(colada)
+})
+
+test("a quien le sacan el rol deja de editar en el acto, aunque su sesión siga abierta", async () => {
+	let ex = await crearCuenta({ rol: "admin" })
+	try {
+		let ve = async () => (await pedir(`/rest/v1/productos?select=id&id=eq.${borrador.id}`, { token: ex.token })).datos.length
+		expect(await ve()).toBe(1)
+
+		await sacarRol(ex)
+		expect(await ve()).toBe(0)
+		await intentarTodo(ex.token, ({ status, datos }) => status >= 400 || (Array.isArray(datos) && datos.length === 0))
+		expect((await guardar(armarProducto(), ex.token)).status).toBeGreaterThanOrEqual(400)
+		expect((await subir(`productos/${borrador.id}/${randomUUID()}.webp`, { token: ex.token })).status).toBeGreaterThanOrEqual(400)
+		await nadaHackeado()
+	} finally {
+		await borrarCuenta(ex)
+	}
 })
 
 test("solo el admin sube y borra archivos, y nunca se pisan", async ({ cuenta }) => {

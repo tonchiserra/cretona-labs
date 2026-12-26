@@ -58,7 +58,15 @@ export const crearCuenta = async ({ rol } = {}) => {
 	return { id: usuario.id, email, password, token: sesion.access_token, refresh: sesion.refresh_token }
 }
 
+const soloDePrueba = email => { if (!email.endsWith("@cretona.test")) throw new Error("Esa cuenta no es de prueba.") }
+
+// La sesión que ya tenía abierta sigue con el token de antes, que todavía dice "admin".
+export const sacarRol = ({ id, email }) => {
+	soloDePrueba(email)
+	return admin(`/users/${id}`, "PUT", { app_metadata: { rol: null } })
+}
+
 export const borrarCuenta = ({ id, email }) => {
-	if (!email.endsWith("@cretona.test")) throw new Error("Esa cuenta no es de prueba.")
+	soloDePrueba(email)
 	return admin(`/users/${id}`, "DELETE")
 }

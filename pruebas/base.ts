@@ -3,7 +3,7 @@ import { borrarCuenta, crearCuenta as crear, pedir as pedirALaNube } from "../sc
 
 // Las pruebas corren contra la base de verdad. Por eso cada una trabaja solo con cuentas descartables y con lo
 // que ella misma creó: ningún filtro puede alcanzar los datos de Tonchi, ni siquiera si fallara un permiso.
-export { API, CLAVE_PUBLICA, borrarCuenta } from "../scripts/nube.mjs"
+export { API, CLAVE_PUBLICA, borrarCuenta, sacarRol } from "../scripts/nube.mjs"
 
 const IMPRESORA = { tipo: "egreso", monto: 851900, detalle: "Impresora Bambu Lab A1", fecha: "2026-12-14" }
 const COSTOS_DE_ARRANQUE = {
