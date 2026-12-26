@@ -60,10 +60,29 @@ test("las piezas de la portada llevan a su producto", async ({ page }) => {
 	test.skip(destinos.length === 0, "Ningún producto de la foto está publicado.")
 	for (let destino of destinos) {
 		await page.goto("/")
-		// Un clic de verdad en el puntito: falla si algo lo tapa.
-		await piezas.locator(`a[href="${destino}"] > span`).first().click()
+		// Un clic de verdad en el medio de la pieza: falla si algo la tapa.
+		await piezas.locator(`a[href="${destino}"]`).click()
 		await page.waitForURL(`**${destino}`)
 	}
+})
+
+test("al pasar por una pieza se ilumina y dice qué es", async ({ page, isMobile }) => {
+	test.skip(isMobile, "Con el dedo no hay hover.")
+	await page.goto("/")
+	let pieza = page.getByRole("list", { name: "Productos de la foto" }).getByRole("listitem").first()
+	test.skip(await pieza.count() === 0, "Ningún producto de la foto está publicado.")
+	let [sombra, etiqueta] = [pieza.locator("> span").first(), pieza.locator("> span").last()]
+	await expect(sombra).toHaveCSS("opacity", "0")
+	await pieza.getByRole("link").hover()
+	await expect(sombra).toHaveCSS("opacity", "1")
+	await expect(etiqueta).toHaveCSS("opacity", "1")
+	await page.getByRole("heading", { level: 1 }).hover()
+	await expect(sombra).toHaveCSS("opacity", "0")
+	// Con el teclado pasa lo mismo.
+	await pieza.getByRole("link").focus()
+	await page.keyboard.press("Shift+Tab")
+	await page.keyboard.press("Tab")
+	await expect(sombra).toHaveCSS("opacity", "1")
 })
 
 test("las zonas de la portada calzan con la foto en cualquier pantalla", async ({ page }) => {

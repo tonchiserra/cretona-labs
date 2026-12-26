@@ -1,5 +1,5 @@
 /* Ocupa lo mismo que la foto con su object-fit y su object-position (los de Dia.module.css), también lo que queda
-   afuera de la pantalla. Así las zonas van en % de la foto y calzan en cualquier tamaño. */
+   afuera de la pantalla. Así las siluetas van en % de la foto y calzan en cualquier tamaño. */
 .piezas {
 	--alto: max(100svh, 34rem);
 
@@ -15,97 +15,88 @@
 	translate: -78% -60%;
 }
 
+.lugar {
+	position: absolute;
+	inset: var(--caja);
+}
+
 .pieza {
 	position: absolute;
-	inset: var(--ancho);
-	border-radius: 0.5rem;
-	color: var(--tinta-web);
-	text-decoration: none;
+	inset: 0;
+	clip-path: polygon(var(--forma));
 	pointer-events: auto;
+	transition: backdrop-filter 300ms ease-out;
 	-webkit-tap-highlight-color: transparent;
 }
 
-[data-fondo="noche"] .pieza:focus-visible {
-	outline-color: #fff;
-}
-
-.punto {
+/* Toda la escena menos la silueta. El relleno la agranda hasta pasarse de la pantalla sin mover la caja de la pieza,
+   que es la medida del recorte. */
+.sombra {
 	position: absolute;
-	top: var(--y);
-	left: var(--x);
-	display: grid;
-	place-items: center;
-	width: 1.25rem;
-	height: 1.25rem;
-	border-radius: 50%;
-	background: #fff;
-	box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 2px 8px rgb(0 0 0 / 0.28);
-	translate: -50% -50%;
-	transition: scale 160ms ease-out;
+	inset: -100vmax;
+	padding: 100vmax;
+	background: rgb(18 18 24 / 0.26);
+	clip-path: polygon(evenodd, -100vmax -100vmax, calc(100% + 100vmax) -100vmax, calc(100% + 100vmax) calc(100% + 100vmax), -100vmax calc(100% + 100vmax), -100vmax -100vmax, var(--forma)) content-box;
+	opacity: 0;
+	transition: opacity 300ms ease-out;
 }
 
-.punto::after {
-	width: 0.375rem;
-	height: 0.375rem;
-	border-radius: 50%;
-	background: var(--tinta-web);
-	content: "";
+[data-fondo="noche"] .sombra {
+	background: rgb(8 8 14 / 0.45);
 }
 
-.pieza:active .punto {
-	scale: 0.85;
-}
-
-/* Arriba de todas las zonas, no solo de la suya. */
+/* Por arriba de las sombras de todas. */
 .etiqueta {
 	position: absolute;
 	z-index: 1;
-	bottom: calc(100% - var(--y) + 1.25rem);
-	left: var(--x);
+	bottom: calc(100% + 0.75rem);
+	left: 50%;
 	display: grid;
 	padding: 0.6rem 0.9rem;
 	background: #fff;
-	box-shadow: 0 4px 20px rgb(0 0 0 / 0.16);
+	color: var(--tinta-web);
 	font-size: 0.9375rem;
 	font-weight: 500;
 	line-height: 1.35;
 	white-space: nowrap;
 	opacity: 0;
-	pointer-events: none;
-	translate: -50% 0.35rem;
+	translate: -50% 0.5rem;
 	transition:
-		opacity 160ms ease-out,
-		translate 160ms ease-out;
+		opacity 200ms ease-out,
+		translate 300ms ease-out;
 }
 
-.etiqueta[data-al-borde] {
-	right: calc(100% - var(--x) - 0.625rem);
-	left: auto;
-	translate: 0 0.35rem;
+/* El recorte también se lleva el contorno del foco: lo que marca dónde estás es la luz, igual que con el mouse. */
+.pieza:is(:focus-visible, :active) {
+	backdrop-filter: brightness(1.05);
 }
 
-.pieza:focus-visible .etiqueta {
+.pieza:is(:focus-visible, :active) ~ .sombra {
+	opacity: 1;
+}
+
+.pieza:focus-visible ~ .etiqueta {
 	opacity: 1;
 	translate: -50% 0;
 }
 
-.pieza:focus-visible .etiqueta[data-al-borde] {
-	translate: 0 0;
-}
-
-/* Con el dedo se va directo al producto: la etiqueta aparecería justo al irse. */
 @media (hover: hover) {
-	.pieza:hover .punto {
-		scale: 1.2;
+	.pieza:hover {
+		backdrop-filter: brightness(1.05);
 	}
 
-	.pieza:hover .etiqueta {
+	/* Las que no tienen luz propia, de noche casi no se ven. */
+	[data-fondo="noche"] .pieza:not([data-con-luz]):hover {
+		backdrop-filter: brightness(1.7);
+	}
+
+	.pieza:hover ~ .sombra {
+		opacity: 1;
+	}
+
+	.pieza:hover ~ .etiqueta {
 		opacity: 1;
 		translate: -50% 0;
-	}
-
-	.pieza:hover .etiqueta[data-al-borde] {
-		translate: 0 0;
 	}
 }
 
@@ -117,18 +108,11 @@
 		aspect-ratio: 9 / 16;
 		translate: -50% -100%;
 	}
-
-	.pieza {
-		inset: var(--angosto);
-	}
-
-	.piezas [data-solo-ancho] {
-		display: none;
-	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.punto,
+	.pieza,
+	.sombra,
 	.etiqueta {
 		transition: none;
 	}
