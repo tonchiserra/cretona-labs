@@ -98,42 +98,6 @@ export type Database = {
         }
         Relationships: []
       }
-      combinaciones: {
-        Row: {
-          colores: string[]
-          foto: string
-          id: string
-          nombre: string
-          orden: number
-          producto_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          colores: string[]
-          foto: string
-          id?: string
-          nombre: string
-          orden: number
-          producto_id: string
-        }
-        Update: {
-          colores?: string[]
-          foto?: string
-          id?: string
-          nombre?: string
-          orden?: number
-          producto_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "combinaciones_producto_id_fkey"
-            columns: ["producto_id"]
-            isOneToOne: false
-            referencedRelation: "productos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       costos: {
         Row: {
           actualizado_en: string
