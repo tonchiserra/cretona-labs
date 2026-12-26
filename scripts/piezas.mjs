@@ -25,9 +25,6 @@ const vasija = (afuera, piso = 3) => {
 	return [[0, 0], [afuera[0][0] * 0.98, 0], ...afuera, ...adentro, [adentro.at(-1)[0] * 0.98, piso], [0, piso]]
 }
 
-// Abierta abajo, como una pantalla.
-const campana = afuera => [...afuera, ...desplazar(afuera, PARED).toReversed().map(([radio, y], i) => [i === 0 ? 0 : radio, y])]
-
 const maciza = afuera => [[0, afuera[0][1]], ...afuera, [0, afuera.at(-1)[1]]]
 
 // Gira el perfil. "relieve" dice cuánto se aparta el radio en cada ángulo y altura.
@@ -60,17 +57,6 @@ const coser = (geometria, filas, vueltas) => {
 const mezclar = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t))
 // Pliegues de papel: suben y bajan derecho, con el filo apenas redondeado.
 const pliegue = angulo => Math.asin(Math.sin(angulo) * 0.94) / Math.asin(0.94)
-
-// ---------- Lámpara Hongo ----------
-
-const hongo = () => {
-	let pie = suave([[58, 0], [60, 5], [55, 24], [39, 52], [27, 86], [23, 122], [24, 150]], 70)
-	let pantalla = suave([[106, 138], [108.5, 146], [106, 168], [94, 198], [70, 222], [38, 235], [0, 239]], 80)
-	return [
-		{ nombre: "Pie", geometria: tornear(maciza(pie)), altura: 0 },
-		{ nombre: "Pantalla", geometria: tornear(campana(pantalla)).translate(0, -138, 0), altura: 138 }
-	]
-}
 
 // ---------- Lámpara Pliegue ----------
 
@@ -130,7 +116,7 @@ const canal = () => {
 	]
 }
 
-export const PIEZAS = { hongo, pliegue: pliegueLampara, onda, torsion, bolas, gajo, canal }
+export const PIEZAS = { pliegue: pliegueLampara, onda, torsion, bolas, gajo, canal }
 
 export const armarPieza = (nombre, cuanto = 1) => {
 	detalle = cuanto

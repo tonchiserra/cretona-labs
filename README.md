@@ -23,7 +23,7 @@ No hay una base local: tu máquina usa **la misma base que la web publicada**. L
 | `pnpm test:seguridad` | Intenta ver, editar y borrar datos ajenos, falsificar la sesión y demás |
 | `pnpm typecheck` / `pnpm lint` | Tipos y estilo |
 | `pnpm db:tipos` | Regenera `lib/supabase/tipos.ts` después de una migración |
-| `pnpm db:ejemplos` | Carga siete productos de ejemplo. Con `borrar` al final, los saca |
+| `pnpm db:ejemplos` | Carga seis productos de ejemplo. Con `borrar` al final, los saca |
 
 Las pruebas de la app y de seguridad crean cuentas descartables y las borran al terminar: no tocan tus datos.
 Necesitan la CLI de Supabase conectada (`pnpm exec supabase login`). La primera vez hay que bajar Safari con

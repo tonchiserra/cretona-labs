@@ -37,7 +37,7 @@ test("el admin llega al catálogo desde el menú y ve todo, con su estado", asyn
 	await page.waitForURL("/admin/catalogo")
 	await expect(page.getByRole("link", { name: "Catálogo" })).toHaveAttribute("aria-current", "page")
 	for (let { nombre, publicado } of datos) {
-		await expect(page.getByRole("listitem").filter({ hasText: nombre })).toContainText(publicado ? "Publicado" : "Borrador")
+		await expect(page.getByRole("listitem").filter({ has: page.getByText(nombre, { exact: true }) })).toContainText(publicado ? "Publicado" : "Borrador")
 	}
 })
 

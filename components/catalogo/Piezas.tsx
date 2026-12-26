@@ -6,7 +6,7 @@ import siluetas from "./Siluetas.module.css"
 import tarjeta from "./Tarjeta.module.css"
 
 // Los que están en la foto, de atrás para adelante.
-const PIEZAS = ["lampara-hongo", "florero-torsion", "florero-bolas", "bowl-gajo", "soporte-persiana"]
+const PIEZAS = ["florero-torsion", "florero-bolas", "bowl-gajo", "posavasos-monstera", "lampara-hongo", "soporte-persiana"]
 // La lámpara y la pantalla de la tablet: de noche no hace falta iluminarlas.
 const CON_LUZ = ["lampara-hongo", "soporte-persiana"]
 

@@ -428,7 +428,7 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 				<div className={styles.datos}>
 					<div className={styles.campos}>
 						<Campo grande campo="nombre" etiqueta="Nombre" largo={LARGO.nombre} valor={nombre} ejemplo="Lámpara Hongo" mal={problema?.campo === "nombre"} alCambiar={valor => cambiar({ nombre: valor })} />
-						<Campo campo="frase" etiqueta="Frase" largo={LARGO.frase} valor={frase} ejemplo="De día es un hongo. De noche es la luz del living." mal={problema?.campo === "frase"} alCambiar={valor => cambiar({ frase: valor })} />
+						<Campo campo="frase" etiqueta="Frase" largo={LARGO.frase} valor={frase} ejemplo="De día es un hongo. De noche es el velador." mal={problema?.campo === "frase"} alCambiar={valor => cambiar({ frase: valor })} />
 						<div data-campo="precio">
 							<CampoNumero nombre="precio" etiqueta="Precio" antes="$" valor={precio} alCambiar={valor => cambiar({ precio: valor })} ayuda="Vacío dice “Consultanos el precio”." />
 						</div>

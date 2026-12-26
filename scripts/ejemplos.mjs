@@ -1,4 +1,4 @@
-// Carga siete productos de ejemplo, para tener con qué mostrar y probar el catálogo hasta que estén los de verdad.
+// Carga seis productos de ejemplo, para tener con qué mostrar y probar el catálogo hasta que estén los de verdad.
 // Se puede correr las veces que quieras: los actualiza. Con "borrar" los saca.
 import { readFileSync } from "node:fs"
 import { escribirGlb } from "../lib/tres/glb.ts"
@@ -86,10 +86,6 @@ const [BLANCO, AZUL] = ["#ffffff", "#0056b8"]
 
 const PRODUCTOS = [
 	{
-		numero: 1, pieza: "hongo", slug: "lampara-hongo", nombre: "Lámpara Hongo", frase: "De día es un hongo. De noche es la luz del living.",
-		combinaciones: [["Blanco con pie azul cobalto", AZUL, BLANCO], ["Azul cobalto con pie blanco", BLANCO, AZUL], ["Blanco", BLANCO, BLANCO], ["Azul cobalto", AZUL, AZUL]]
-	},
-	{
 		numero: 2, pieza: "onda", slug: "florero-onda", nombre: "Florero Onda", frase: "Se banca estar sin flores.",
 		combinaciones: [["Azul cobalto", AZUL], ["Blanco", BLANCO]]
 	},
@@ -129,6 +125,7 @@ const BANNERS = [
 	}
 ]
 
+// El 1 era una Lámpara Hongo inventada. Ya no se carga porque está la de verdad, pero si quedó, se borra.
 const EJEMPLOS = [1, 2, 3, 4, 5, 6, 7]
 
 const borrar = async () => {
