@@ -31,7 +31,11 @@ const nextConfig: NextConfig = {
 	},
 	// Por si quedó guardada en favoritos.
 	redirects: async () => [{ source: "/cotizador", destination: "/admin/cotizador", permanent: false }],
-	headers: async () => [{ source: "/:ruta*", headers: ENCABEZADOS }]
+	headers: async () => [
+		{ source: "/:ruta*", headers: ENCABEZADOS },
+		// Vercel deja que el navegador se guarde el panel. Después de salir, con "atrás" se veía el balance.
+		{ source: "/admin/:ruta*", headers: [{ key: "Cache-Control", value: "private, no-store" }] }
+	]
 }
 
 export default nextConfig

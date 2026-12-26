@@ -235,7 +235,7 @@ test.describe("navegador", () => {
 			expect(headers["x-content-type-options"], ruta).toBe("nosniff")
 			expect(headers["referrer-policy"], ruta).toBe("strict-origin-when-cross-origin")
 			expect(headers["x-powered-by"], ruta).toBeUndefined()
-			expect(headers["cache-control"], ruta).toMatch(/private|no-store/)
+			expect(headers["cache-control"], ruta).toContain("no-store")
 		}
 	})
 
