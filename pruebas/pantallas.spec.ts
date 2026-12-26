@@ -50,10 +50,15 @@ test.describe("sin sesión", () => {
 	test("entra, y al salir no se puede volver con atrás", async ({ page, cuenta }) => {
 		await entrar(page, cuenta)
 		await expect(page.getByText("−$851.900").first()).toBeVisible()
+		// Pasa por otra pantalla para que atrás lleve al balance, y no a lo que había antes de entrar.
+		await page.getByRole("link", { name: "Cotizador" }).click()
+		await page.waitForURL("/admin/cotizador")
 		await page.getByRole("button", { name: "Salir" }).click()
 		await page.waitForURL("/login")
-		await page.goBack()
-		await page.waitForTimeout(800)
+		await page.evaluate(() => history.back())
+		await page.waitForTimeout(1500)
+		await expect(page).toHaveURL("/login")
+		await expect(page.getByLabel("Mail")).toBeVisible()
 		await expect(page.getByText("851.900")).toHaveCount(0)
 	})
 
