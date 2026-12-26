@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright"
-import { asentar, entrar, expect, pedir, test } from "./base"
+import { asentar, borrarCuenta, crearCuenta, entrar, expect, pedir, test } from "./base"
 
 const ANCHOS = [320, 390, 768, 1024, 1440]
 
@@ -55,6 +55,35 @@ test.describe("sin sesión", () => {
 		await page.goBack()
 		await page.waitForTimeout(800)
 		await expect(page.getByText("851.900")).toHaveCount(0)
+	})
+
+	test("los costos de una cuenta no le quedan a la que entra después", async ({ page, context, cuenta }) => {
+		let otra = await crearCuenta()
+		try {
+			await entrar(page, cuenta)
+			await page.waitForURL("/admin")
+			await page.getByRole("link", { name: "Cotizador" }).click()
+			let kilo = page.getByRole("form", { name: "Tus costos" }).getByLabel("Filamento")
+			await kilo.fill("33.333")
+
+			// Sale desde otra pestaña: esta no se entera hasta que toca algo.
+			let pestania = await context.newPage()
+			await pestania.goto("/admin")
+			await pestania.getByRole("button", { name: "Salir" }).click()
+			await pestania.waitForURL("/login")
+			await page.getByRole("link", { name: "Balance" }).click()
+			await page.waitForURL("/login")
+
+			await page.getByLabel("Mail").fill(otra.email)
+			await page.getByRole("textbox", { name: "Contraseña" }).fill(otra.password)
+			await page.getByRole("button", { name: "Entrar" }).click()
+			await page.waitForURL("/admin")
+			await page.getByRole("link", { name: "Cotizador" }).click()
+			await page.waitForURL("/admin/cotizador")
+			await expect(kilo).toHaveValue("")
+		} finally {
+			await borrarCuenta(otra)
+		}
 	})
 
 	test("la home es pública y no deja cookies", async ({ page, context }) => {

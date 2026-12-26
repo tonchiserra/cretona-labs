@@ -55,24 +55,27 @@ export const traerMovimientos = async () => {
 }
 
 // Privada: queda solo en el navegador de quien entró, nunca en el servidor. Así los costos ya
-// están cuando tocás "Cotizador" y el bloque hace un solo viaje.
-export const traerCostos = async (): Promise<CostosGuardados> => {
+// están cuando tocás "Cotizador" y el bloque hace un solo viaje. Dice de quién son para no mezclar cuentas.
+export const traerCostos = async (): Promise<{ userId: string, guardados: CostosGuardados }> => {
 	"use cache: private"
 	cacheTag(TAG_COSTOS)
 	cacheLife("minutes")
 
-	let { supabase } = await exigirSesion()
+	let { supabase, userId } = await exigirSesion()
 	let { data, error } = await supabase.from("costos").select().single()
 	if (error || !data) throw new Error("No pude traer los costos", { cause: error })
 	return {
-		precioKilo: data.precio_kilo,
-		precioKwh: data.precio_kwh,
-		valorHora: data.valor_hora,
-		precioMaquina: data.precio_maquina,
-		vidaUtilHoras: data.vida_util_horas,
-		consumoWatts: data.consumo_watts,
-		fallasPct: data.fallas_pct,
-		comisionPct: data.comision_pct,
-		gananciaPct: data.ganancia_pct
+		userId,
+		guardados: {
+			precioKilo: data.precio_kilo,
+			precioKwh: data.precio_kwh,
+			valorHora: data.valor_hora,
+			precioMaquina: data.precio_maquina,
+			vidaUtilHoras: data.vida_util_horas,
+			consumoWatts: data.consumo_watts,
+			fallasPct: data.fallas_pct,
+			comisionPct: data.comision_pct,
+			gananciaPct: data.ganancia_pct
+		}
 	}
 }

@@ -23,15 +23,25 @@ const conLaSesion = (destino: NextResponse, respuesta: NextResponse) => {
 // Renueva la sesión en cada pedido y manda al login a quien no entró.
 export const renovarSesion = async (request: NextRequest) => {
 	let respuesta = NextResponse.next({ request })
+	let saturado = false
 
 	let supabase = createServerClient(
 		process.env.NEXT_PUBLIC_SUPABASE_URL!,
 		process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
 		{
 			cookieOptions: OPCIONES_DE_GALLETA,
+			global: {
+				fetch: async (...pedido: Parameters<typeof fetch>) => {
+					let contesto = await fetch(...pedido)
+					saturado ||= contesto.status === 429
+					return contesto
+				}
+			},
 			cookies: {
 				getAll: () => request.cookies.getAll(),
 				setAll: (nuevas, headers) => {
+					// Con "demasiados pedidos" Supabase borraría la sesión, que está sana: se la deja para el próximo intento.
+					if (saturado && nuevas.every(({ value }) => !value)) return
 					nuevas.forEach(({ name, value }) => request.cookies.set(name, value))
 					respuesta = NextResponse.next({ request })
 					nuevas.forEach(({ name, value, options }) => respuesta.cookies.set(name, value, options))

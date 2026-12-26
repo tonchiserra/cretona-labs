@@ -7,7 +7,11 @@ import { traerCostos } from "@/lib/datos"
 
 export const metadata: Metadata = { title: "Cotizador" }
 
-const CotizadorConCostos = async () => <Cotizador guardados={await traerCostos()} />
+// Next guarda lo escrito aunque cambies de pantalla. Con la cuenta de clave, lo de una no le queda a la otra.
+const CotizadorConCostos = async () => {
+	let { userId, guardados } = await traerCostos()
+	return <Cotizador key={userId} guardados={guardados} />
+}
 
 const CotizadorPage = () => (
 	<Pagina>

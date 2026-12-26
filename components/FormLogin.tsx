@@ -1,19 +1,26 @@
 "use client"
 
-import { startTransition, useActionState, useState, type FormEvent } from "react"
-import { entrar } from "@/app/login/acciones"
+import { useActionState, useState, useTransition, type FormEvent } from "react"
+import { abrirSesion, entrar } from "@/app/login/acciones"
 import styles from "./FormLogin.module.css"
 
 const FormLogin = () => {
 	let [visible, setVisible] = useState(false)
-	let [error, accion, pendiente] = useActionState(entrar, "")
+	let [errorSinJs, accion] = useActionState(entrar, "")
+	let [error, setError] = useState(errorSinJs)
+	let [pendiente, arrancar] = useTransition()
 
 	// El action solo alcanza si tocás Entrar antes de que cargue el JavaScript. Con onSubmit, además,
 	// React no borra el mail cuando la contraseña está mal.
 	let enviar = (evento: FormEvent<HTMLFormElement>) => {
 		evento.preventDefault()
 		let datos = new FormData(evento.currentTarget)
-		startTransition(() => accion(datos))
+		arrancar(async () => {
+			let problema = await abrirSesion(datos).catch(() => "No pude conectarme. Esperá unos minutos y probá de nuevo.")
+			if (problema) return setError(problema)
+			// Carga completa a propósito, como al salir: así no queda en memoria nada de otra cuenta.
+			location.replace("/admin")
+		})
 	}
 
 	return (

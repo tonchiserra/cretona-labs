@@ -79,3 +79,15 @@ update auth.users
 set raw_app_meta_data = raw_app_meta_data || '{"rol": "admin"}'
 where email = 'el-mail-de-la-cuenta';
 ```
+
+Para sacárselo, lo mismo al revés. Deja de poder editar en el acto, aunque tenga la sesión abierta:
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data - 'rol'
+where email = 'el-mail-de-la-cuenta';
+```
+
+El login tiene un límite que no está en el código sino en el firewall de Vercel, en la regla "Frenar intentos de
+login": 10 intentos cada 5 minutos por conexión. Supabase cuenta los intentos de todas las visitas juntas, así que
+sin esa regla cualquiera podría gastarlos y dejarte afuera del panel. Se ve con `vercel firewall rules list`.
