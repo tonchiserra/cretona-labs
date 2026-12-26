@@ -46,11 +46,12 @@ const PROPIAS = {
 	fotos: `producto_id=eq.${publicado.id}`
 }
 
-// Banners y ajustes son los de la web de verdad. Se intenta guardar lo mismo que ya tienen y borrar una fila
+// Banners, ajustes y portada son los de la web de verdad. Se intenta guardar lo mismo que ya tienen y borrar una fila
 // que no existe: el permiso se prueba igual, y si fallara no se rompe nada.
 const COMPARTIDAS = {
 	banners: { filtro: "lugar=eq.principal", ninguna: "lugar=eq.no-existe", campo: "titulo" },
-	ajustes: { filtro: "id=is.true", ninguna: "id=is.false", campo: "demora" }
+	ajustes: { filtro: "id=is.true", ninguna: "id=is.false", campo: "demora" },
+	portada: { filtro: "id=is.true", ninguna: "id=is.false", campo: "firma" }
 }
 
 // Prueba todas las escrituras. "frenada" dice si la respuesta es la de alguien sin permiso.
@@ -209,6 +210,17 @@ test("en los colores que hay solo entran colores", async () => {
 		expect(datos.message).toContain("ajustes_colores_validos")
 	}
 	expect((await pedir(`${ajustes}&select=colores`)).datos).toEqual([antes])
+})
+
+test("en la portada solo entra lo que arma el panel", async () => {
+	let portada = "/rest/v1/portada?id=is.true"
+	let { datos: [antes] } = await pedir(`${portada}&select=carpeta,firma,piezas`)
+	for (let malo of [{ carpeta: "../productos" }, { firma: "x" }, { piezas: {} }, { piezas: Array(7).fill({}) }, { piezas: ["x".repeat(200_001)] }]) {
+		let { status } = await pedir(portada, { token: duenia.token, metodo: "PATCH", cuerpo: malo })
+		if (status !== 400) await pedir(portada, { token: duenia.token, metodo: "PATCH", cuerpo: antes })
+		expect(status, JSON.stringify(malo).slice(0, 60)).toBe(400)
+	}
+	expect((await pedir(`${portada}&select=carpeta,firma,piezas`)).datos).toEqual([antes])
 })
 
 test("la dirección se puede cambiar hasta publicar, y después queda fija", async () => {

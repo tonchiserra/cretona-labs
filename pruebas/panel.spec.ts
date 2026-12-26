@@ -30,6 +30,12 @@ test.afterAll(async ({ cuenta: { token } }) => {
 	}
 })
 
+// La portada de la web es una sola: que el producto de prueba no termine ahí. Las fotos se hacen, pero la subida queda
+// esperando y nunca se guarda.
+const SUBIDA_DE_PORTADA = /\/upload\/sign\/catalogo\/portada\//
+
+test.beforeEach(async ({ page }) => page.route(SUBIDA_DE_PORTADA, () => {}))
+
 test("el admin llega al catálogo desde el menú y ve todo, con su estado", async ({ page, cuenta }) => {
 	let { datos } = await pedir("/rest/v1/productos?select=nombre,publicado&order=orden", { token: cuenta.token })
 	await page.goto("/admin")
@@ -120,6 +126,15 @@ test("se carga un producto con dos STL, se publica, se ve en la web y se borra",
 	await expect(portada.locator("ins")).toContainText("$20.000")
 	await expect(page.locator("[data-modo=viva] canvas")).toBeVisible({ timeout: 20_000 })
 
+	// Como quedó entre los primeros seis, el panel empieza a rehacer la portada. Si se mueve, arranca de nuevo.
+	await page.goto("/admin/catalogo")
+	let aviso = page.getByRole("status").filter({ hasText: "Actualizando la portada" })
+	await expect(aviso).toBeVisible({ timeout: 10_000 })
+	await page.getByRole("button", { name: `Subir ${PRODUCTO}` }).click()
+	await expect(aviso).toBeHidden()
+	await expect(aviso).toBeVisible({ timeout: 10_000 })
+	await page.goto(`/productos/${fila.slug}`)
+
 	// Las fotos reales van en la última sección.
 	let ultima = page.locator("main > section").last()
 	await expect(ultima.getByRole("heading")).toHaveText("Ver fotos reales")
@@ -147,4 +162,45 @@ test("se carga un producto con dos STL, se publica, se ve en la web y se borra",
 	await page.goto(`/productos/${fila.slug}`)
 	await expect(page.getByText(PRODUCTO)).toHaveCount(0)
 	await expect(page.locator("meta[name=robots][content*=noindex]").first()).toBeAttached()
+})
+
+test("cuando la portada queda vieja, el panel la rehace sola", async ({ page, cuenta: { token }, browserName }) => {
+	test.skip(browserName === "webkit", "Safari no genera WebP: el panel avisa que uses Chrome.")
+	test.setTimeout(150_000)
+	let traer = async () => (await pedir("/rest/v1/portada?select=carpeta,firma,piezas", { token })).datos[0]
+	let contar = async (carpeta: string) => (await pedir("/storage/v1/object/list/catalogo", { token, metodo: "POST", cuerpo: { prefix: `portada/${carpeta}`, limit: 200 } })).datos.length
+
+	// Se marca como vieja sin cambiar nada de la lista: las fotos nuevas salen iguales a las que había.
+	let antes = await traer()
+	let ids = (filas: { [clave: string]: string }[], clave: string) => filas.map(fila => fila[clave])
+	let { datos: publicados } = await pedir("/rest/v1/productos?select=id&publicado=is.true&order=orden&limit=6", { token })
+	expect(ids(publicados, "id"), "La portada no está al día, o hay otra prueba con productos publicados.").toEqual(ids(antes.piezas, "producto"))
+	await pedir("/rest/v1/portada?id=is.true", { token, metodo: "PATCH", cuerpo: { firma: "" } })
+	try {
+		// Si se corta la subida, avisa y queda la de antes.
+		await page.route(SUBIDA_DE_PORTADA, ruta => ruta.abort())
+		await page.goto("/admin/catalogo")
+		await expect(page.getByRole("alert").filter({ hasText: "No pude actualizar la portada" })).toBeVisible({ timeout: 60_000 })
+		expect((await traer()).carpeta).toBe(antes.carpeta)
+
+		await page.unrouteAll()
+		await page.getByRole("button", { name: "Probar de nuevo" }).click()
+		await expect(page.getByRole("status").filter({ hasText: "ya está actualizada" })).toBeVisible({ timeout: 90_000 })
+		let despues = await traer()
+		expect(despues.carpeta).not.toBe(antes.carpeta)
+		expect(despues.firma).toBe(antes.firma)
+		expect(ids(despues.piezas, "producto")).toEqual(ids(antes.piezas, "producto"))
+		// Las dos tapas y los dos días. La anterior sigue, por si alguien tiene la home abierta.
+		expect(await contar(despues.carpeta)).toBe(68)
+		expect(await contar(antes.carpeta)).toBe(68)
+		let carpetas = (await pedir("/storage/v1/object/list/catalogo", { token, metodo: "POST", cuerpo: { prefix: "portada" } })).datos
+		expect(carpetas).toHaveLength(2)
+
+		// La home ya usa las nuevas.
+		await page.goto("/")
+		await expect(page.locator("[data-portada] picture img")).toHaveAttribute("src", new RegExp(despues.carpeta))
+	} finally {
+		// Si algo falló a la mitad, no queda marcada como vieja.
+		if ((await traer()).firma === "") await pedir("/rest/v1/portada?id=is.true", { token, metodo: "PATCH", cuerpo: { firma: antes.firma } })
+	}
 })

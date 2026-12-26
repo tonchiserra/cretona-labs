@@ -1,13 +1,8 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { nombreDeCuadro, nombreDeTapa, SERIES } from "@/lib/catalogo/portada"
 import styles from "./Dia.module.css"
-
-// Los cuadros están en public/portada. Es una sola escena, sacada a distintas horas.
-const SERIES = {
-	ancho: { cuadros: 36, ancho: 1600, alto: 900 },
-	angosto: { cuadros: 30, ancho: 720, alto: 1280 }
-}
 
 const DE_A_VARIOS = 4
 // Desde acá el fondo es oscuro y los textos cambian de color.
@@ -22,7 +17,8 @@ const enOrden = (cuantos: number): number[] => {
 	return orden
 }
 
-const Dia = () => {
+// La escena de la portada a distintas horas. Las fotos las hace el panel y están todas en "carpeta".
+const Dia = ({ carpeta, alt }: { carpeta: string, alt: string }) => {
 	let ref = useRef<HTMLCanvasElement>(null)
 
 	useEffect(() => {
@@ -86,8 +82,8 @@ const Dia = () => {
 
 		let bajar = async () => {
 			let esta = ++tanda
-			let serie = vertical.matches ? "angosto" : "ancho"
-			let { cuadros, ancho, alto } = SERIES[serie as keyof typeof SERIES]
+			let serie: keyof typeof SERIES = vertical.matches ? "angosto" : "ancho"
+			let { cuadros, ancho, alto } = SERIES[serie]
 			imagenes = []
 			lienzo.width = ancho
 			lienzo.height = alto
@@ -96,7 +92,7 @@ const Dia = () => {
 			let traer = async () => {
 				for (let i = cola.shift(); i !== undefined; i = cola.shift()) {
 					let imagen = new Image()
-					imagen.src = `/portada/${serie}/${String(i).padStart(2, "0")}.webp`
+					imagen.src = `${carpeta}/${nombreDeCuadro(serie, i)}`
 					await imagen.decode().catch(() => null)
 					if (!vivo || esta !== tanda) return
 					if (!imagen.naturalWidth) continue
@@ -125,17 +121,17 @@ const Dia = () => {
 			removeEventListener("resize", avisar)
 			vertical.removeEventListener("change", empezar)
 		}
-	}, [])
+	}, [carpeta])
 
 	return (
 		<div className={styles.dia}>
 			<picture>
-				<source media="(orientation: portrait)" srcSet="/portada/angosto-tapa.webp" width={1080} height={1920} />
+				<source media="(orientation: portrait)" srcSet={`${carpeta}/${nombreDeTapa("angosto")}`} width={SERIES.angosto.tapa.ancho} height={SERIES.angosto.tapa.alto} />
 				<img
-					src="/portada/ancho-tapa.webp"
-					alt="Una lámpara con forma de hongo, un soporte naranja con una tablet apoyada, dos floreros y una planta de hojas azules, al sol de la mañana"
-					width={2400}
-					height={1350}
+					src={`${carpeta}/${nombreDeTapa("ancho")}`}
+					alt={alt}
+					width={SERIES.ancho.tapa.ancho}
+					height={SERIES.ancho.tapa.alto}
 					fetchPriority="high"
 				/>
 			</picture>

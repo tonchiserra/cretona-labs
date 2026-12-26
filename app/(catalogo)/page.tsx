@@ -5,7 +5,7 @@ import Historia from "@/components/catalogo/Historia"
 import { LinkDeWhatsapp } from "@/components/catalogo/Pedido"
 import Portada from "@/components/catalogo/Portada"
 import Tarjeta from "@/components/catalogo/Tarjeta"
-import { traerAjustes, traerBanner, traerPublicados } from "@/lib/catalogo/datos"
+import { traerAjustes, traerBanner, traerPortada, traerPublicados } from "@/lib/catalogo/datos"
 import styles from "./page.module.css"
 
 export const metadata: Metadata = {
@@ -14,16 +14,17 @@ export const metadata: Metadata = {
 }
 
 const HomePage = async () => {
-	let [principal, secundario, productos, { whatsapp, demora }] = await Promise.all([
+	let [principal, secundario, productos, escena, { whatsapp, demora }] = await Promise.all([
 		traerBanner("principal"),
 		traerBanner("secundario"),
 		traerPublicados(),
+		traerPortada(),
 		traerAjustes()
 	])
 
 	return (
 		<main>
-			<Portada banner={principal} productos={productos} />
+			<Portada banner={principal} escena={escena} productos={productos} />
 
 			<section id="productos" className={styles.productos} aria-labelledby="titulo-productos">
 				<h2 id="titulo-productos" className={styles.titulo}>Productos</h2>

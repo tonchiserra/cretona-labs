@@ -292,6 +292,28 @@ export type Database = {
           },
         ]
       }
+      portada: {
+        Row: {
+          carpeta: string | null
+          firma: string
+          id: boolean
+          piezas: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          carpeta?: string | null
+          firma?: string
+          id?: boolean
+          piezas?: NonNullable<Json>
+        }
+        Update: {
+          carpeta?: string | null
+          firma?: string
+          id?: boolean
+          piezas?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       productos: {
         Row: {
           actualizado_en: string

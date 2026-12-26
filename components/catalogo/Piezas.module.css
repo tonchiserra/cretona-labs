@@ -16,6 +16,9 @@
 }
 
 .lugar {
+	--caja: var(--caja-ancho);
+	--forma: var(--forma-ancho);
+
 	position: absolute;
 	inset: var(--caja);
 }
@@ -107,6 +110,11 @@
 		width: max(100%, var(--alto) * 9 / 16);
 		aspect-ratio: 9 / 16;
 		translate: -50% -100%;
+	}
+
+	.lugar {
+		--caja: var(--caja-angosto);
+		--forma: var(--forma-angosto);
 	}
 }
 

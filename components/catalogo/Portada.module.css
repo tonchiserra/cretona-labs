@@ -92,7 +92,8 @@
 }
 
 .bajada {
-	max-width: 24rem;
+	/* Lo segundo es para que en una tablet no llegue a las piezas. */
+	max-width: min(24rem, 29vw);
 	margin-block: 1.25rem 1.75rem;
 	font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
 	line-height: 1.4;
@@ -118,6 +119,7 @@
 	}
 
 	.bajada {
+		max-width: 24rem;
 		margin-block: 0.9rem 1.25rem;
 	}
 }

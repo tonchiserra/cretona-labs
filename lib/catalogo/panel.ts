@@ -1,6 +1,7 @@
 // Las reglas de lo que se carga en el panel. Las usan el formulario, para avisar antes de subir nada, y las
 // acciones del servidor, que no confían en lo que mandó el navegador.
 import { esColor, FILAMENTOS, LARGO_DE_COMBINACION, type Color } from "./colores.ts"
+import { MAXIMO_EN_PORTADA, ORIENTACIONES, type Contorno, type PiezaEnPortada } from "./portada.ts"
 import type { Ajustes, Banner, Foto, LugarDeBanner, Medidas, Textos } from "./tipos"
 
 export type ProductoParaGuardar = {
@@ -173,6 +174,42 @@ export const leerProducto = (dato: unknown): ProductoParaGuardar | null => {
 	}
 	let completo = producto.partes.length === partes.length && producto.combinaciones.length === combinaciones.length && producto.fotos.length === fotos.length
 	return completo && (partes.length === 0 || producto.medidas) ? producto : null
+}
+
+// ---------- Portada ----------
+
+export type PortadaParaGuardar = { carpeta: string, firma: string, piezas: PiezaEnPortada[] }
+
+const FIRMA = /^[0-9a-f]{64}$/
+const MAXIMO_DE_PUNTOS = 1500
+
+export const esFirma = (valor: unknown): valor is string => esTexto(valor) && FIRMA.test(valor)
+
+const esPorciento = (valor: unknown): valor is number => esNumero(valor) && valor >= 0 && valor <= 100
+
+const leerContorno = (dato: unknown): Contorno | null => (
+	Array.isArray(dato) && dato.length <= MAXIMO_DE_PUNTOS && dato.every(punto => Array.isArray(punto) && punto.length === 2 && punto.every(esPorciento))
+		? dato.map(([x, y]) => [x, y])
+		: null
+)
+
+// Las siluetas terminan en el CSS de la home: acá se asegura que sean solo números. La usan el panel al guardar y
+// la web al leer.
+export const leerPiezas = (dato: unknown): PiezaEnPortada[] | null => {
+	if (!Array.isArray(dato) || dato.length > MAXIMO_EN_PORTADA) return null
+	let piezas = dato.flatMap(pieza => {
+		if (!esObjeto(pieza) || !esUuid(pieza.producto)) return []
+		let [ancho, angosto] = ORIENTACIONES.map(orientacion => leerContorno(pieza[orientacion]))
+		return ancho && angosto ? [{ producto: pieza.producto, ancho, angosto }] : []
+	})
+	return piezas.length === dato.length ? piezas : null
+}
+
+export const leerPortada = (dato: unknown): PortadaParaGuardar | null => {
+	if (!esObjeto(dato)) return null
+	let { carpeta, firma } = dato
+	let piezas = leerPiezas(dato.piezas)
+	return esUuid(carpeta) && esFirma(firma) && piezas ? { carpeta, firma, piezas } : null
 }
 
 // ---------- Banners ----------

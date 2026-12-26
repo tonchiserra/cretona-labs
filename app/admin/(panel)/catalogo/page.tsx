@@ -13,7 +13,12 @@ export const metadata: Metadata = { title: "Catálogo" }
 const Lista = async () => {
 	let productos = await traerProductosDelPanel()
 	if (productos.length === 0) return <p>Todavía no hay productos. Con un STL y un nombre ya podés cargar el primero.</p>
-	return <ListaDeProductos productos={productos.map(({ id, nombre, precio, publicado, combinaciones: [primera] }) => ({ id, nombre, precio, publicado, foto: primera?.foto ?? null }))} />
+	return (
+		<>
+			<p>La web los muestra en este orden. Los primeros seis publicados son también los de la portada.</p>
+			<ListaDeProductos productos={productos.map(({ id, nombre, precio, publicado, combinaciones: [primera] }) => ({ id, nombre, precio, publicado, foto: primera?.foto ?? null }))} />
+		</>
+	)
 }
 
 const CatalogoPage = () => (

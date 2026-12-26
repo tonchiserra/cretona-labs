@@ -31,10 +31,17 @@ Necesitan la CLI de Supabase conectada (`pnpm exec supabase login`). La primera 
 
 ## La portada
 
-- La escena de la portada son 36 cuadros (30 en vertical) que están en `public/portada`: la misma escena a distintas
-  horas. `components/catalogo/Dia.tsx` los pasa con el scroll. Si en el panel cargás una imagen para el banner
-  principal, va esa imagen quieta en lugar de la escena.
-- Las piezas de ejemplo están modeladas en `scripts/piezas.mjs`.
+- Muestra los primeros seis productos publicados de la lista, en ese orden y con los colores de su primera combinación
+  que haya. Si en el panel cargás una imagen para el banner principal, va esa imagen quieta en lugar de la escena.
+- La escena son fotos: 36 cuadros en horizontal y 30 en vertical, de la mañana a la noche, más una tapa para cada una.
+  `components/catalogo/Dia.tsx` los pasa con el scroll.
+- Las saca el panel. Cuando cambia algo que se ve en la escena (el orden, los colores, un modelo, qué está publicado),
+  `components/panel/PortadaAlDia.tsx` las rehace en el navegador y las sube a Supabase. Tarda unos 30 segundos y hace
+  falta Chrome en la compu: Safari no genera WebP. Mientras tanto la web muestra la anterior.
+- `lib/catalogo/portada.ts` decide dónde va cada pieza según cuántas son y cuánto miden. `lib/tres/portada.ts` tiene la
+  habitación, las luces y la cámara. Si cambiás cómo se ve, subí `VERSION_DE_ESCENA` y el panel la rehace.
+- La parte de un producto que se llama "Pantalla" se prende de noche.
+- La imagen que sale al compartir el link (`app/(catalogo)/opengraph-image.jpg`) es fija.
 
 ## Los colores y las fotos reales
 

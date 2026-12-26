@@ -3,12 +3,14 @@
 import { randomUUID } from "node:crypto"
 import { updateTag } from "next/cache"
 import { redirect } from "next/navigation"
-import { TAG_CATALOGO } from "@/lib/catalogo/datos"
+import { portadaQueVa, TAG_CATALOGO } from "@/lib/catalogo/datos"
 import {
+	esFirma,
 	esUuid,
 	explicarError,
 	leerAjustes,
 	leerBanner,
+	leerPortada,
 	leerProducto,
 	MAXIMO,
 	NO_SE_GUARDO,
@@ -16,6 +18,7 @@ import {
 	revisarProducto,
 	type Problema
 } from "@/lib/catalogo/panel"
+import { ARCHIVOS_DE_PORTADA } from "@/lib/catalogo/portada"
 import { slugDe } from "@/lib/catalogo/slug"
 import { exigirAdmin } from "@/lib/datos"
 
@@ -44,11 +47,12 @@ const permitir = async (supabase: Cliente, rutas: string[]): Promise<Permiso[] |
 	return otorgados.length === rutas.length ? otorgados : null
 }
 
-const archivosDe = async (supabase: Cliente, id: string): Promise<string[] | null> => {
-	let carpeta = `productos/${id}`
+const archivosEn = async (supabase: Cliente, carpeta: string): Promise<string[] | null> => {
 	let { data } = await supabase.storage.from(BUCKET).list(carpeta, { limit: 1000 })
 	return data && data.map(({ name }) => `${carpeta}/${name}`)
 }
+
+const archivosDe = (supabase: Cliente, id: string) => archivosEn(supabase, `productos/${id}`)
 
 // Lo que ya se guardó, guardado está: si no se puede borrar un archivo viejo, la próxima vez se vuelve a intentar.
 const borrarArchivos = async (supabase: Cliente, rutas: string[]) => {
@@ -159,6 +163,53 @@ export const moverProducto = async (id: string, hacia: "arriba" | "abajo"): Prom
 	)))
 	updateTag(TAG_CATALOGO)
 	return cambios.some(({ error }) => error) ? { error: noSeMovio } : OK
+}
+
+// ---------- Portada ----------
+
+// "vieja" es que la lista cambió mientras se hacían las fotos: hay que empezar de nuevo con la de ahora.
+type ResultadoDePortada = Resultado & { vieja?: boolean }
+
+const NO_SE_ACTUALIZO = "No pude actualizar la portada. Fijate la conexión."
+
+// Un permiso por foto, todas en una carpeta nueva: la que se está viendo no se toca hasta que esté lista la otra.
+export const pedirPermisosDePortada = async (firma: string): Promise<ResultadoDePortada & { carpeta: string, permisos: Permiso[] }> => {
+	let { supabase } = await exigirAdmin()
+	let fallo = { error: NO_SE_ACTUALIZO, carpeta: "", permisos: [] }
+	let queVa = await portadaQueVa(supabase)
+	if (!esFirma(firma) || !queVa) return fallo
+	if (queVa.firma !== firma) return { ...fallo, vieja: true }
+
+	let carpeta = randomUUID()
+	let permisos = await permitir(supabase, ARCHIVOS_DE_PORTADA.map(archivo => `portada/${carpeta}/${archivo}`))
+	return permisos ? { error: null, carpeta, permisos } : fallo
+}
+
+export const guardarPortada = async (dato: unknown): Promise<ResultadoDePortada> => {
+	let { supabase } = await exigirAdmin()
+
+	let portada = leerPortada(dato)
+	let queVa = await portadaQueVa(supabase)
+	if (!portada || !queVa) return { error: NO_SE_ACTUALIZO }
+	if (queVa.firma !== portada.firma) return { error: NO_SE_ACTUALIZO, vieja: true }
+	if (portada.piezas.length !== queVa.piezas.length || portada.piezas.some(({ producto }, i) => producto !== queVa.piezas[i].id)) return { error: NO_SE_ACTUALIZO }
+
+	let { carpeta, firma, piezas } = portada
+	let subidos = await archivosEn(supabase, `portada/${carpeta}`)
+	if (!subidos || ARCHIVOS_DE_PORTADA.some(archivo => !subidos.includes(`portada/${carpeta}/${archivo}`))) return { error: NO_SE_ACTUALIZO }
+
+	let { data: anterior } = await supabase.from("portada").select("carpeta").single()
+	let { error } = await supabase.from("portada").update({ carpeta, firma, piezas }).eq("id", true).select("id").single()
+	if (error) return { error: NO_SE_ACTUALIZO }
+
+	updateTag(TAG_CATALOGO)
+	// La anterior queda una vuelta más, por si alguien tiene la home abierta. Las de antes, y las que se cortaron a la
+	// mitad, se borran.
+	let { data: carpetas } = await supabase.storage.from(BUCKET).list("portada", { limit: 100 })
+	let viejas = (carpetas ?? []).filter(({ name }) => name !== carpeta && name !== anterior?.carpeta)
+	let archivos = await Promise.all(viejas.map(({ name }) => archivosEn(supabase, `portada/${name}`)))
+	await borrarArchivos(supabase, archivos.flatMap(rutas => rutas ?? []))
+	return OK
 }
 
 // ---------- Banners ----------

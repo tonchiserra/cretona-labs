@@ -1,0 +1,75 @@
+/* Flota abajo: si empujara la página, se correrían los botones justo cuando estás ordenando. */
+.portada {
+	position: fixed;
+	z-index: 5;
+	right: var(--margen);
+	bottom: 1.25rem;
+	display: grid;
+	gap: 0.6rem;
+	width: min(24rem, 100vw - var(--margen) * 2);
+	padding: 0.9rem 1.1rem;
+	border-radius: var(--radio);
+	background: var(--berenjena);
+	color: var(--hueso);
+	font-size: 0.9375rem;
+	line-height: 1.4;
+	opacity: 0;
+	visibility: hidden;
+	translate: 0 0.5rem;
+	transition:
+		opacity 200ms ease-out,
+		translate 200ms ease-out,
+		visibility 200ms;
+}
+
+.portada[data-visible] {
+	opacity: 1;
+	visibility: visible;
+	translate: 0 0;
+}
+
+/* En la ficha de un producto, arriba de la barra de guardar. */
+:global(body:has([data-barra])) .portada {
+	bottom: 6.75rem;
+}
+
+.portada p:empty {
+	display: none;
+}
+
+.barra {
+	width: 100%;
+	height: 6px;
+	border: 0;
+	border-radius: 999px;
+	background: rgb(243 236 221 / 0.25);
+	overflow: hidden;
+	appearance: none;
+}
+
+.barra::-webkit-progress-bar {
+	background: none;
+}
+
+.barra::-webkit-progress-value {
+	border-radius: 999px;
+	background: var(--coral);
+	transition: width 300ms ease-out;
+}
+
+.barra::-moz-progress-bar {
+	background: var(--coral);
+}
+
+.error button {
+	min-height: 0;
+	padding: 0;
+	color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.portada,
+	.barra::-webkit-progress-value {
+		transition: none;
+	}
+}

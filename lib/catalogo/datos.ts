@@ -1,10 +1,13 @@
 import "server-only"
+import { createHash } from "node:crypto"
 import { cacheLife, cacheTag } from "next/cache"
 import { exigirAdmin } from "../datos"
 import { crearClientePublico } from "../supabase/publico"
 import { urlDeArchivo } from "./archivos"
 import { lasQueHay, type Color } from "./colores"
-import type { Ajustes, Banner, LugarDeBanner, Producto } from "./tipos"
+import { leerPiezas } from "./panel"
+import { piezasDePortada, VERSION_DE_ESCENA, type PiezaParaFotografiar } from "./portada"
+import type { Ajustes, Banner, EscenaDePortada, LugarDeBanner, Producto } from "./tipos"
 
 // El panel la renueva con updateTag(TAG_CATALOGO) cada vez que guarda.
 export const TAG_CATALOGO = "catalogo"
@@ -106,6 +109,17 @@ export const traerAjustes = async (): Promise<Ajustes> => {
 	return { ...data, colores: data.colores as Color[] }
 }
 
+// Null si el panel todavía no la armó.
+export const traerPortada = async (): Promise<EscenaDePortada | null> => {
+	"use cache"
+	cacheTag(TAG_CATALOGO)
+	cacheLife("days")
+
+	let { data, error } = await crearClientePublico().from("portada").select("carpeta, piezas").single()
+	if (error || !data) throw new Error("No pude traer la portada", { cause: error })
+	return data.carpeta ? { carpeta: urlDeArchivo(`portada/${data.carpeta}`), piezas: leerPiezas(data.piezas) ?? [] } : null
+}
+
 // ---------- Panel ----------
 // Sin caché: acá siempre se ve lo último guardado, borradores incluidos.
 
@@ -121,4 +135,29 @@ export const traerProductoDelPanel = async (id: string): Promise<Producto | null
 	let { data, error } = await pedirProductos(supabase).eq("id", id).maybeSingle()
 	if (error) throw new Error("No pude traer el producto", { cause: error })
 	return data && armar(data)
+}
+
+type Supabase = Awaited<ReturnType<typeof exigirAdmin>>["supabase"]
+
+// Lo que tiene que mostrar la portada según la lista de ahora. La firma cambia con cualquier cosa que cambie la foto.
+export const portadaQueVa = async (supabase: Supabase): Promise<{ firma: string, piezas: PiezaParaFotografiar[] } | null> => {
+	let [{ data }, { data: ajustes }] = await Promise.all([
+		pedirProductos(supabase).eq("publicado", true),
+		supabase.from("ajustes").select("colores").single()
+	])
+	if (!data || !ajustes) return null
+	let piezas = piezasDePortada(data.map(armar), ajustes.colores as Color[])
+	return { firma: createHash("sha256").update(JSON.stringify([VERSION_DE_ESCENA, piezas])).digest("hex"), piezas }
+}
+
+// Null si no hay nada que rehacer: está al día, o el banner principal tiene una imagen propia y la escena no se ve.
+export const traerPortadaPendiente = async (): Promise<{ firma: string, piezas: PiezaParaFotografiar[] } | null> => {
+	let { supabase } = await exigirAdmin()
+	let [queVa, { data: guardada }, { data: banner }] = await Promise.all([
+		portadaQueVa(supabase),
+		supabase.from("portada").select("firma").single(),
+		supabase.from("banners").select("imagen").eq("lugar", "principal").single()
+	])
+	if (!queVa || !guardada || !banner || banner.imagen || guardada.firma === queVa.firma) return null
+	return queVa
 }

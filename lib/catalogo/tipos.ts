@@ -1,4 +1,5 @@
 import type { Color } from "./colores"
+import type { PiezaEnPortada } from "./portada"
 
 // Lo que se ve del catálogo. Los archivos ya vienen con la dirección completa.
 export type Parte = {
@@ -69,6 +70,9 @@ export type Banner = {
 }
 
 export type LugarDeBanner = "principal" | "secundario"
+
+// Las fotos de la escena, que hace el panel. "carpeta" trae la dirección completa.
+export type EscenaDePortada = { carpeta: string, piezas: PiezaEnPortada[] }
 
 // Vacío es que no está cargado, y no se muestra.
 export type Ajustes = {

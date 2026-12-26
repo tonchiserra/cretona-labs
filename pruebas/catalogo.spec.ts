@@ -53,11 +53,11 @@ test("en la portada pasa el día y al final se prende la lámpara", async ({ pag
 	await expect(portada).toHaveAttribute("data-fondo", "muro")
 })
 
-test("las piezas de la portada llevan a su producto", async ({ page }) => {
+test("la portada muestra los primeros seis de la lista, en orden, y llevan a su producto", async ({ page }) => {
 	let piezas = page.getByRole("list", { name: "Productos de la foto" })
 	await page.goto("/")
 	let destinos = await piezas.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")!))
-	test.skip(destinos.length === 0, "Ningún producto de la foto está publicado.")
+	expect(destinos).toEqual(publicados.slice(0, 6).map(({ slug }) => `/productos/${slug}`))
 	for (let destino of destinos) {
 		await page.goto("/")
 		// Un clic de verdad en el medio de la pieza: falla si algo la tapa.
@@ -104,7 +104,7 @@ test("las zonas de la portada calzan con la foto en cualquier pantalla", async (
 })
 
 test("si los cuadros del día no cargan, la portada queda como al principio", async ({ page }) => {
-	await page.route("**/portada/a*/**", ruta => ruta.abort())
+	await page.route(/\/portada\/.+\/(ancho|angosto)-\d+\.webp$/, ruta => ruta.abort())
 	await page.goto("/")
 	await page.evaluate(() => scrollTo({ top: innerHeight, behavior: "instant" }))
 	await page.waitForTimeout(800)

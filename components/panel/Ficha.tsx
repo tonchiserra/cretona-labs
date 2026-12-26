@@ -555,7 +555,7 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 				</div>
 			</div>
 
-			<div className={styles.barra}>
+			<div className={styles.barra} data-barra>
 				{problema && (
 					<p role="alert" className={styles.problema}>
 						{problema.mensaje} {problema.enlace && <Link href={problema.enlace.href}>{problema.enlace.texto}</Link>}
