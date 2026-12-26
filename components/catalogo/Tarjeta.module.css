@@ -9,31 +9,17 @@
 	background: var(--muro, #ededeb);
 }
 
-.fotos {
+.lugar {
 	position: absolute;
 	inset: 0;
 }
 
 .foto {
 	object-fit: cover;
-	opacity: 0;
-	transition: opacity 280ms ease-out;
-}
-
-.foto[data-elegida="true"] {
-	opacity: 1;
-}
-
-.pie {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 0.5rem 1rem;
-	padding-block: 0.85rem 0;
 }
 
 .nombre {
-	margin: 0;
+	margin: 0.85rem 0 0;
 	font-size: 1rem;
 	font-weight: 500;
 	line-height: 1.35;
@@ -72,62 +58,8 @@
 	text-decoration: none;
 }
 
-.colores {
-	position: relative;
-	z-index: 1;
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: flex-end;
-	/* Cada bolita se toca en 32 px aunque se vea más chica. */
-	margin: -0.35rem -0.45rem 0 0;
-}
-
-.colores label {
-	display: grid;
-	place-items: center;
-	width: 2rem;
-	height: 2rem;
-	cursor: pointer;
-}
-
-.muestra {
-	width: 1.125rem;
-	height: 1.125rem;
-	border-radius: 50%;
-	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
-	outline: 1.5px solid transparent;
-	outline-offset: 2.5px;
-	transition: outline-color 150ms ease-out;
-}
-
-.colores input:checked + .muestra {
-	outline-color: var(--tinta-web, #161616);
-}
-
-.colores input:focus-visible + .muestra {
-	outline: 3px solid var(--tinta-web, #161616);
-}
-
 @media (hover: hover) {
 	.tarjeta:hover .nombre a {
 		text-decoration-color: currentColor;
-	}
-}
-
-/* Con tarjetas angostas, las muestras van abajo: al costado quedan pegadas al nombre de la de al lado. */
-@media (max-width: 52rem) {
-	.pie {
-		flex-direction: column;
-	}
-
-	.colores {
-		justify-content: flex-start;
-		margin: 0 0 0 -0.45rem;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.foto {
-		transition: none;
 	}
 }

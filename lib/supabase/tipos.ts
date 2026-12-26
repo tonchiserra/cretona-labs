@@ -247,6 +247,7 @@ export type Database = {
       partes: {
         Row: {
           altura_mm: number
+          color: string
           giro_x: number
           giro_y: number
           giro_z: number
@@ -260,6 +261,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           altura_mm?: number
+          color?: string
           giro_x?: number
           giro_y?: number
           giro_z?: number
@@ -272,6 +274,7 @@ export type Database = {
         }
         Update: {
           altura_mm?: number
+          color?: string
           giro_x?: number
           giro_y?: number
           giro_z?: number
@@ -320,6 +323,7 @@ export type Database = {
           alto_mm: number | null
           ancho_mm: number | null
           creado_en: string
+          foto: string
           frase: string
           id: string
           nombre: string
@@ -342,6 +346,7 @@ export type Database = {
           alto_mm?: number | null
           ancho_mm?: number | null
           creado_en?: string
+          foto?: string
           frase?: string
           id?: string
           nombre: string
@@ -363,6 +368,7 @@ export type Database = {
           alto_mm?: number | null
           ancho_mm?: number | null
           creado_en?: string
+          foto?: string
           frase?: string
           id?: string
           nombre?: string

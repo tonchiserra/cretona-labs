@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import { exigirAdmin } from "../datos"
 import { crearClientePublico } from "../supabase/publico"
 import { urlDeArchivo } from "./archivos"
-import { lasQueHay, type Color } from "./colores"
+import type { Color } from "./colores"
 import { leerPiezas } from "./panel"
 import { piezasDePortada, VERSION_DE_ESCENA, type PiezaParaFotografiar } from "./portada"
 import type { Ajustes, Banner, EscenaDePortada, LugarDeBanner, Producto } from "./tipos"
@@ -13,11 +13,10 @@ import type { Ajustes, Banner, EscenaDePortada, LugarDeBanner, Producto } from "
 export const TAG_CATALOGO = "catalogo"
 
 const COLUMNAS = `
-	id, slug, nombre, frase, precio, precio_anterior, publicado,
+	id, slug, nombre, frase, precio, precio_anterior, publicado, foto,
 	texto_cerca, texto_partes, texto_medidas, texto_colores,
 	ancho_mm, alto_mm, profundo_mm,
-	partes(nombre, modelo, giro_x, giro_y, giro_z, altura_mm, superficie_mm2, orden),
-	combinaciones(nombre, colores, foto, orden),
+	partes(nombre, modelo, giro_x, giro_y, giro_z, altura_mm, superficie_mm2, color, orden),
 	fotos(archivo, ancho, alto, orden)
 ` as const
 
@@ -26,7 +25,6 @@ const pedirProductos = (cliente: ReturnType<typeof crearClientePublico>) => clie
 	.select(COLUMNAS)
 	.order("orden")
 	.order("orden", { referencedTable: "partes" })
-	.order("orden", { referencedTable: "combinaciones" })
 	.order("orden", { referencedTable: "fotos" })
 
 type Fila = NonNullable<Awaited<ReturnType<typeof pedirProductos>>["data"]>[number]
@@ -53,14 +51,11 @@ const armar = (fila: Fila): Producto => ({
 		modelo: urlDeArchivo(parte.modelo),
 		giro: [parte.giro_x, parte.giro_y, parte.giro_z],
 		altura: parte.altura_mm,
-		superficie: parte.superficie_mm2
-	})),
-	combinaciones: fila.combinaciones.map(({ nombre, colores, foto }) => ({
-		nombre,
+		superficie: parte.superficie_mm2,
 		// La base solo acepta "#rrggbb".
-		colores: colores as Color[],
-		foto: urlDeArchivo(foto)
+		color: parte.color as Color
 	})),
+	foto: fila.foto ? urlDeArchivo(fila.foto) : null,
 	fotos: fila.fotos.map(({ archivo, ancho, alto }) => ({ archivo: urlDeArchivo(archivo), ancho, alto }))
 })
 
@@ -72,13 +67,9 @@ export const traerPublicados = async (): Promise<Producto[]> => {
 	cacheTag(TAG_CATALOGO)
 	cacheLife("days")
 
-	let [{ data, error }, { colores }] = await Promise.all([
-		pedirProductos(crearClientePublico()).eq("publicado", true),
-		traerAjustes()
-	])
+	let { data, error } = await pedirProductos(crearClientePublico()).eq("publicado", true)
 	if (error || !data) throw new Error("No pude traer los productos", { cause: error })
-	// Una combinación con un color agotado no se muestra en ningún lado.
-	return data.map(armar).map(producto => ({ ...producto, combinaciones: lasQueHay(producto.combinaciones, colores) }))
+	return data.map(armar)
 }
 
 export const traerBanner = async (lugar: LugarDeBanner): Promise<Banner> => {
@@ -141,12 +132,9 @@ type Supabase = Awaited<ReturnType<typeof exigirAdmin>>["supabase"]
 
 // Lo que tiene que mostrar la portada según la lista de ahora. La firma cambia con cualquier cosa que cambie la foto.
 export const portadaQueVa = async (supabase: Supabase): Promise<{ firma: string, piezas: PiezaParaFotografiar[] } | null> => {
-	let [{ data }, { data: ajustes }] = await Promise.all([
-		pedirProductos(supabase).eq("publicado", true),
-		supabase.from("ajustes").select("colores").single()
-	])
-	if (!data || !ajustes) return null
-	let piezas = piezasDePortada(data.map(armar), ajustes.colores as Color[])
+	let { data } = await pedirProductos(supabase).eq("publicado", true)
+	if (!data) return null
+	let piezas = piezasDePortada(data.map(armar))
 	return { firma: createHash("sha256").update(JSON.stringify([VERSION_DE_ESCENA, piezas])).digest("hex"), piezas }
 }
 

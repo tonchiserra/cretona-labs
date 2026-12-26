@@ -27,20 +27,21 @@ const PRODUCTO: ProductoParaGuardar = {
 	publicado: true,
 	textos: { cerca: "", partes: "", medidas: "", colores: "" },
 	medidas: { ancho: 10, alto: 20, profundo: 10 },
-	partes: [{ nombre: "Pie", modelo: `productos/${ID}/${ARCHIVO}.glb`, giro: [0, 3, 1], altura: 0, superficie: 900 }],
-	combinaciones: [{ nombre: "Naranja", colores: ["#e8622c"], foto: `productos/${ID}/${ARCHIVO}.webp` }],
+	partes: [{ nombre: "Pie", modelo: `productos/${ID}/${ARCHIVO}.glb`, giro: [0, 3, 1], altura: 0, superficie: 900, color: "#e8622c" }],
+	foto: `productos/${ID}/${ARCHIVO}.webp`,
 	fotos: [{ archivo: `productos/${ID}/${ARCHIVO}.webp`, ancho: 2400, alto: 1800 }]
 }
 
 const con = (cambios: object) => ({ ...structuredClone(PRODUCTO), ...cambios })
 const conParte = (cambios: object) => con({ partes: [{ ...PRODUCTO.partes[0], ...cambios }] })
 const conFoto = (cambios: object) => con({ fotos: [{ ...PRODUCTO.fotos[0], ...cambios }] })
-const conCombinacion = (cambios: object) => con({ combinaciones: [{ ...PRODUCTO.combinaciones[0], ...cambios }] })
 
 test("un producto bien armado pasa entero", () => {
 	assert.deepEqual(leerProducto(PRODUCTO), PRODUCTO)
 	assert.equal(revisarProducto(PRODUCTO), null)
 	assert.equal(leerProducto(con({ nombre: "  Lámpara " }))?.nombre, "Lámpara")
+	// Un borrador puede no tener pieza todavía, y entonces tampoco foto.
+	assert.deepEqual(leerProducto(con({ partes: [], foto: "" })), con({ partes: [], foto: "" }))
 })
 
 test("lo que no tiene forma de producto se rechaza", () => {
@@ -63,8 +64,12 @@ test("lo que no tiene forma de producto se rechaza", () => {
 		conParte({ giro: [0, 4, 0] }),
 		conParte({ giro: [0, 0] }),
 		conParte({ superficie: -1 }),
-		conCombinacion({ foto: "https://otro.sitio/foto.webp" }),
-		conCombinacion({ colores: ["coral"] }),
+		conParte({ color: "coral" }),
+		conParte({ color: undefined }),
+		con({ foto: "https://otro.sitio/foto.webp" }),
+		con({ foto: `productos/${OTRO}/${ARCHIVO}.webp` }),
+		con({ foto: "" }),
+		con({ partes: [] }),
 		con({ fotos: undefined }),
 		con({ fotos: Array(21).fill(PRODUCTO.fotos[0]) }),
 		conFoto({ archivo: `productos/${OTRO}/${ARCHIVO}.webp` }),
@@ -86,11 +91,9 @@ test("cada problema lleva al campo que hay que arreglar", () => {
 	assert.equal(campo({ precioAnterior: NaN }), "precioAnterior")
 	assert.equal(campo({ precio: null, precioAnterior: 30000 }), "precioAnterior")
 	assert.equal(campo({ textos: { ...PRODUCTO.textos, medidas: "a".repeat(281) } }), "texto-medidas")
-	assert.equal(campo({ partes: [], combinaciones: [] }), "partes")
-	assert.equal(campo({ partes: [], combinaciones: [], publicado: false }), undefined)
-	assert.equal(campo({ combinaciones: [] }), "combinaciones")
+	assert.equal(campo({ partes: [], foto: "" }), "partes")
+	assert.equal(campo({ partes: [], foto: "", publicado: false }), undefined)
 	assert.equal(revisarProducto(conParte({ altura: -1 }))?.campo, "altura-0")
-	assert.equal(revisarProducto(conCombinacion({ colores: ["#e8622c", "#e8622c"] }))?.campo, "combinacion-0")
 })
 
 test("el WhatsApp se entiende como lo escriba cada uno", () => {

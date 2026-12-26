@@ -4,7 +4,12 @@ export type Malla = {
 	posiciones: Float32Array
 	normales: Float32Array
 	indice: Uint32Array
+	// El X y el Z por donde pasa el eje de la pieza. Sin esto, la parte va centrada: lo traen las que en la pieza armada
+	// quedan corridas, como los tallos de una planta.
+	eje?: Eje
 }
+
+export type Eje = [number, number]
 
 const FLOAT = 5126
 const USHORT = 5123
@@ -25,7 +30,7 @@ const limites = (posiciones: Float32Array) => {
 	return { min, max }
 }
 
-export const escribirGlb = ({ posiciones, normales, indice }: Malla): Uint8Array<ArrayBuffer> => {
+export const escribirGlb = ({ posiciones, normales, indice, eje }: Malla): Uint8Array<ArrayBuffer> => {
 	let vertices = posiciones.length / 3
 	// Con menos de 65.536 vértices, los índices entran en la mitad del lugar.
 	let corto = vertices < 65536
@@ -38,7 +43,7 @@ export const escribirGlb = ({ posiciones, normales, indice }: Malla): Uint8Array
 		asset: { version: "2.0", generator: "Cretona Labs" },
 		scene: 0,
 		scenes: [{ nodes: [0] }],
-		nodes: [{ mesh: 0 }],
+		nodes: [{ mesh: 0, ...(eje && { extras: { eje } }) }],
 		meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1 }, indices: 2 }] }],
 		buffers: [{ byteLength: largoBin }],
 		bufferViews: [
@@ -79,6 +84,8 @@ export const escribirGlb = ({ posiciones, normales, indice }: Malla): Uint8Array
 	return archivo
 }
 
+const esEje = (valor: unknown): valor is Eje => Array.isArray(valor) && valor.length === 2 && valor.every(Number.isFinite)
+
 const FIRMA = 0x46546c67
 const ENCABEZADOS = 28
 
@@ -101,7 +108,9 @@ export const leerGlb = (archivo: ArrayBuffer): Malla => {
 	let indices = archivo.slice(desdeIndices, hasta)
 	let indice = corto ? Uint32Array.from(new Uint16Array(indices)) : new Uint32Array(indices)
 	if (indice.some(vertice => vertice >= vertices)) throw new Error("Este modelo usa puntos que no trae.")
+	let eje = json.nodes?.[0]?.extras?.eje
 	return {
+		...(esEje(eje) && { eje }),
 		posiciones: new Float32Array(archivo.slice(desde, desde + vertices * 12)),
 		normales: new Float32Array(archivo.slice(desde + vertices * 12, desdeIndices)),
 		indice

@@ -1,6 +1,6 @@
 // La escena de la portada: qué productos van, dónde se para cada uno y cómo se llaman las fotos. Las saca
 // lib/tres/portada.ts en el panel, y la home las muestra.
-import { lasQueHay, type Color } from "./colores.ts"
+import type { Color } from "./colores.ts"
 import { enUsoDe, type Tablet } from "./enUso.ts"
 import type { Parte, Producto } from "./tipos"
 
@@ -43,11 +43,11 @@ export type PiezaParaFotografiar = {
 }
 
 // Todo lo que cambia la foto, y nada más: si se corrige un nombre o un precio no hace falta sacarla de nuevo.
-export const piezasDePortada = (productos: Pick<Producto, "id" | "slug" | "publicado" | "partes" | "combinaciones">[], disponibles: Color[]): PiezaParaFotografiar[] => (
-	productos.filter(({ publicado }) => publicado).slice(0, MAXIMO_EN_PORTADA).map(({ id, slug, partes, combinaciones }) => ({
+export const piezasDePortada = (productos: Pick<Producto, "id" | "slug" | "publicado" | "partes">[]): PiezaParaFotografiar[] => (
+	productos.filter(({ publicado }) => publicado).slice(0, MAXIMO_EN_PORTADA).map(({ id, slug, partes }) => ({
 		id,
 		partes: partes.map(({ modelo, giro, altura }) => ({ modelo, giro, altura })),
-		colores: lasQueHay(combinaciones, disponibles)[0]?.colores ?? [],
+		colores: partes.map(({ color }) => color),
 		tablet: enUsoDe(slug)?.tablet ?? null,
 		pantalla: pantallaDe(partes)
 	}))

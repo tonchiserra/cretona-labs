@@ -15,7 +15,7 @@ import { abrirTaller, type Taller, type Version, type Versiones } from "@/lib/tr
 import boton from "../Boton.module.css"
 import CampoNumero from "../CampoNumero"
 import Campo from "./Campo"
-import Combinaciones from "./Combinaciones"
+import Colores from "./Colores"
 import { useAlDia } from "./DeNuevo"
 import Dialogo from "./Dialogo"
 import ElegirArchivo from "./ElegirArchivo"
@@ -24,11 +24,10 @@ import {
 	abrirDatos,
 	acomodar,
 	coloresDe,
+	comoQueda,
 	firmaDeFoto,
 	medidasDe,
-	nombreDe,
 	nombreDeArchivo,
-	nuevaCombinacion,
 	reconocerApiladas,
 	resumir,
 	type Datos,
@@ -92,7 +91,6 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 	}))
 	// Desde que guardás, lo último es lo que hay acá.
 	let [guardadaAca, setGuardadaAca] = useState(false)
-	let [mirando, setMirando] = useState("")
 
 	let [trayendo, setTrayendo] = useState(inicial.datos.partes.length > 0)
 	let [leyendo, setLeyendo] = useState("")
@@ -139,7 +137,7 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 		return () => { vigente = false }
 	}, [inicial])
 
-	let { nombre, frase, precio, precioAnterior, textos, partes, combinaciones, reales } = datos
+	let { nombre, frase, precio, precioAnterior, textos, partes, reales } = datos
 	let resumen = resumir(datos, modelos)
 	let sucio = JSON.stringify(resumen) !== guardado.resumen
 	let ocupado = paso !== "" || leyendo !== "" || trayendo
@@ -162,8 +160,8 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 	}, [ubicacion, modelos])
 
 	let medidas = medidasDe(partes, modelos) ?? producto?.medidas ?? null
-	let vista = combinaciones.find(({ clave }) => clave === mirando) ?? combinaciones[0]
-	let colores = vista ? coloresDe(vista, partes) : partes.map((): Color => NEUTRO)
+	// Una parte nueva arranca en blanco, o en el primero que haya.
+	let deEntrada = disponibles.includes(NEUTRO) ? NEUTRO : disponibles[0] ?? NEUTRO
 
 	// ---------- STL ----------
 
@@ -186,19 +184,18 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 
 	// Reparte el presupuesto entre todas las partes, empezando siempre por el original de cada una.
 	let repartir = async (lista: ParteDeFicha[], base: Modelos): Promise<Modelos> => {
+		let { armarGeometria, desarmarGeometria } = await import("./motor")
 		let claves = lista.map(({ clave }) => clave)
 		let ids = claves.map(clave => base[clave].id)
 		for (let clave of claves) {
 			let { id, geometria } = base[clave]
 			if (enTaller.current.has(id)) continue
 			if (!geometria) throw new Error("Falta el modelo de una parte que ya estaba guardada. Recargá la página y probá de nuevo.")
-			let indice = geometria.getIndex()?.array as Uint32Array | Uint16Array | undefined
-			await taller.current!.sumar(id, geometria.getAttribute("position").array as Float32Array, indice)
+			await taller.current!.sumar(id, desarmarGeometria(geometria))
 			enTaller.current.add(id)
 		}
 		let nuevas = await taller.current!.aligerar(ids)
 		enTaller.current = new Set(ids)
-		let { armarGeometria } = await import("./motor")
 		setVersiones(nuevas)
 		setElegida("liviana")
 		return versionPuesta(nuevas.liviana, base, claves, armarGeometria)
@@ -223,22 +220,12 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 				base[destino] = { id, huella: id, ...medida, geometria: null, ruta: null, glb: null }
 				lista = clave
 					? lista.map(parte => parte.clave === clave ? { ...parte, archivo: archivo.name } : parte)
-					: [...lista, { clave: destino, nombre: nombreDeArchivo(archivo.name), giro: [0, 0, 0], altura: "0", apilada: true, archivo: archivo.name }]
+					: [...lista, { clave: destino, nombre: nombreDeArchivo(archivo.name), giro: [0, 0, 0], altura: "0", apilada: true, archivo: archivo.name, color: deEntrada }]
 			}
 			setLeyendo("Alivianando la pieza para la web…")
 			let nuevos = await repartir(lista, base)
 			setModelos(nuevos)
-			setDatos(previos => {
-				let conNeutro = previos.combinaciones.map(combinacion => ({
-					...combinacion,
-					colores: { ...Object.fromEntries(lista.map(parte => [parte.clave, NEUTRO])), ...combinacion.colores }
-				}))
-				return {
-					...previos,
-					partes: acomodar(lista, nuevos),
-					combinaciones: conNeutro.length > 0 ? conNeutro : [nuevaCombinacion("primera", { partes: lista, combinaciones: [] }, nuevos, disponibles)]
-				}
-			})
+			setDatos(previos => ({ ...previos, partes: acomodar(lista, nuevos) }))
 		} catch (error) {
 			setProblemaDelStl((error as Error).message)
 		} finally {
@@ -256,7 +243,7 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 
 	let sacarParte = async (clave: string) => {
 		let quedan = partes.filter(parte => parte.clave !== clave)
-		cambiar({ partes: acomodar(quedan, modelos), combinaciones: quedan.length > 0 ? combinaciones : [] })
+		cambiarPartes(quedan)
 		setVersiones(null)
 		// Lo que libera se lo quedan las demás. Las que ya estaban guardadas no se tocan.
 		if (!quedan.some(parte => modelos[parte.clave].glb)) return
@@ -289,26 +276,23 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 
 		try {
 			setPaso("Preparando todo…")
-			let firmas = combinaciones.map(combinacion => firmaDeFoto(partes, modelos, coloresDe(combinacion, partes)))
-			let faltan = [...new Set(firmas)].filter(firma => !fotos.current.has(firma))
-			if (faltan.length > 0) {
-				if (piezas.length === 0) throw new ErrorDelPanel("Falta traer el modelo para sacarle las fotos. Recargá la página y probá de nuevo.")
-				let { sacarFotos } = await import("./motor")
-				let nuevas = await sacarFotos(
-					piezas,
-					faltan.map(firma => (JSON.parse(firma) as [unknown, Color[]])[1]),
-					hechas => setPaso(`Sacando la foto ${hechas + 1} de ${faltan.length}…`)
-				).catch((error: Error) => {
-					throw new ErrorDelPanel(error.message.startsWith("Este navegador") ? error.message : "No pude sacar las fotos porque este navegador no muestra el 3D. Probá con Chrome y la aceleración gráfica prendida.")
+			let firma = firmaDeFoto(partes, modelos)
+			if (partes.length > 0 && !fotos.current.has(firma)) {
+				if (piezas.length === 0) throw new ErrorDelPanel("Falta traer el modelo para sacarle la foto. Recargá la página y probá de nuevo.")
+				setPaso("Sacando la foto…")
+				let { sacarFoto } = await import("./motor")
+				let nueva = await sacarFoto(piezas, coloresDe(partes)).catch((error: Error) => {
+					throw new ErrorDelPanel(error.message.startsWith("Este navegador") ? error.message : "No pude sacar la foto porque este navegador no muestra el 3D. Probá con Chrome y la aceleración gráfica prendida.")
 				})
-				nuevas.forEach((foto, i) => fotos.current.set(faltan[i], foto))
+				fotos.current.set(firma, nueva)
 			}
+			let foto = fotos.current.get(firma)
 
 			idNuevo.current ||= producto?.id ?? crypto.randomUUID()
 			let id = idNuevo.current
 			let glbs = partes.flatMap(({ clave }) => modelos[clave].glb ?? [])
 			let imagenes = [
-				...[...new Set(firmas)].map(firma => fotos.current.get(firma)!).filter(foto => foto instanceof Blob),
+				...(foto instanceof Blob ? [foto] : []),
 				...reales.flatMap(({ ruta, imagen }) => ruta || !imagen ? [] : [imagen])
 			]
 			let porSubir = [glbs, imagenes].map(archivos => archivos.filter(archivo => !subidos.current.has(archivo)))
@@ -337,14 +321,15 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 				...resumen,
 				publicado,
 				medidas,
-				partes: resumen.partes.map(({ nombre, giro, altura }, i) => ({
+				partes: resumen.partes.map(({ nombre, giro, altura, color }, i) => ({
 					nombre,
 					giro,
 					altura,
+					color,
 					modelo: rutas[i],
 					superficie: modelos[partes[i].clave].superficie
 				})),
-				combinaciones: resumen.combinaciones.map((combinacion, i) => ({ ...combinacion, foto: rutaDe(fotos.current.get(firmas[i])!) })),
+				foto: foto ? rutaDe(foto) : "",
 				fotos: subidas.map(({ ruta, ancho, alto }) => ({ archivo: ruta, ancho, alto }))
 			})
 			if (resultado.error !== null) {
@@ -355,8 +340,8 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 			let mensaje = publicado ? guardado.publicado ? "Guardado. Ya se ve en la web." : "Publicado. Ya se ve en la web." : guardado.publicado ? "Pasó a borrador. En la web ya no está." : "Guardado como borrador."
 			setModelos(previos => ({ ...previos, ...Object.fromEntries(partes.map(({ clave }, i) => [clave, { ...previos[clave], ruta: rutas[i], glb: null }])) }))
 			setDatos(previos => ({ ...previos, reales: previos.reales.map(real => subidas.find(({ clave }) => clave === real.clave) ?? real) }))
-			// Las fotos de combinaciones que ya no están se borraron del bucket.
-			fotos.current = new Map(firmas.map(firma => [firma, rutaDe(fotos.current.get(firma)!)]))
+			// La anterior se borró del bucket.
+			fotos.current = new Map(foto ? [[firma, rutaDe(foto)]] : [])
 			setGuardadaAca(true)
 			setGuardado({ resumen: JSON.stringify(resumen), existe: true, publicado, slug: resultado.slug })
 			setExito(mensaje)
@@ -408,7 +393,7 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 				<div className={styles.vidriera}>
 					<Visor
 						partes={piezas}
-						colores={colores}
+						colores={coloresDe(partes)}
 						espera={trayendo ? "Trayendo la pieza…" : leyendo || (partes.length > 0 ? "No pude traer la pieza." : "Subí un STL y aparece acá.")}
 						titulo={(
 							<>
@@ -416,9 +401,9 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 								{frase && <p className={styles.bajada}>{frase}</p>}
 							</>
 						)}
-						pie={vista && partes.length > 0 && (
+						pie={partes.length > 0 && (
 							<p className={styles.leyenda}>
-								<strong>{nombreDe(vista, partes, modelos)}</strong>
+								<strong>{comoQueda(partes, modelos)}</strong>
 								{medidas && <span>{centimetros(medidas.ancho)} de ancho, {centimetros(medidas.alto)} de alto</span>}
 							</p>
 						)}
@@ -483,37 +468,14 @@ const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 						)}
 					</section>
 
-					<section aria-labelledby="titulo-combinaciones">
-						<h2 id="titulo-combinaciones">Combinaciones</h2>
-						<p>{partes.length > 0 ? "Son las que se ven en la home, con su foto; la primera es la que abre el producto. En su página se puede elegir cualquier color que haya. Si no les ponés nombre, va el que se ve en gris." : "Primero subí la pieza y después elegís sus colores."}</p>
+					<section aria-labelledby="titulo-colores">
+						<h2 id="titulo-colores">Colores</h2>
+						<p>{partes.length > 0 ? "Con estos se ve en el banner y en las fotos. En la página del producto se puede elegir cualquier otro que haya." : "Primero subí la pieza y después elegís sus colores."}</p>
 						{partes.length > 0 && (
-							<>
-								<fieldset disabled={paso !== ""} className={styles.grupo}>
-									<legend className="oculto">Las combinaciones</legend>
-									<Combinaciones
-										combinaciones={combinaciones}
-										partes={partes}
-										modelos={modelos}
-										disponibles={disponibles}
-										mal={problema?.campo}
-										alCambiar={nuevas => cambiar({ combinaciones: nuevas })}
-										alMirar={setMirando}
-									/>
-								</fieldset>
-								<button
-									type="button"
-									className={boton.secundario}
-									data-campo="combinaciones"
-									disabled={paso !== "" || combinaciones.length >= MAXIMO.combinaciones}
-									onClick={() => {
-										let nueva = nuevaCombinacion(crypto.randomUUID(), datos, modelos, disponibles)
-										cambiar({ combinaciones: [...combinaciones, nueva] })
-										setMirando(nueva.clave)
-									}}
-								>
-									Sumar combinación
-								</button>
-							</>
+							<fieldset disabled={paso !== ""} className={styles.grupo}>
+								<legend className="oculto">El color de cada parte</legend>
+								<Colores partes={partes} disponibles={disponibles} alCambiar={nuevas => cambiar({ partes: nuevas })} />
+							</fieldset>
 						)}
 					</section>
 

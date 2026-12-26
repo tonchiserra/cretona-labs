@@ -1,4 +1,4 @@
-/* Las partes y las combinaciones de la ficha: el mismo casillero de los demás campos, con más cosas adentro. */
+/* Las partes y los colores de la ficha: el mismo casillero de los demás campos, con más cosas adentro. */
 .lista {
 	display: grid;
 	gap: 0.75rem;
@@ -111,27 +111,26 @@
 	border-color: var(--coral);
 }
 
+/* Diez por renglón, y menos si no entran. */
 .colores {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 0;
-	min-height: 48px;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(max(2.25rem, 100% / 10.5), 1fr));
+	min-width: 0;
 }
 
-/* El legend flota para quedar en el mismo renglón que las muestras. */
+.colores + .colores {
+	margin-top: 0.9rem;
+}
+
 .colores legend {
-	float: left;
-	width: 7.5rem;
-	padding: 0 0.75rem 0 0;
+	padding: 0;
 	overflow-wrap: anywhere;
 }
 
 .colores label {
 	position: relative;
 	display: grid;
-	place-items: center;
-	width: 40px;
+	place-items: center start;
 	height: 44px;
 	cursor: pointer;
 }
@@ -146,7 +145,7 @@
 	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.22);
 }
 
-/* Los que no hay se pueden elegir igual, para ir preparando la combinación. */
+/* Los que no hay se pueden elegir igual: es solo cómo se muestra. */
 .colores label[data-agotado]::before {
 	background: linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--crema) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)), var(--muestra);
 }
@@ -173,8 +172,9 @@
 }
 
 .elegido {
-	margin-inline-start: 0.4rem;
+	margin-inline-start: 0.6rem;
 	font-size: 0.9375rem;
+	font-weight: 400;
 }
 
 @media (hover: hover) {
@@ -187,17 +187,5 @@
 @media (max-width: 30rem) {
 	.controles[role="group"] > span:first-child {
 		width: 100%;
-	}
-
-	.colores {
-		flex-wrap: wrap;
-	}
-
-	.colores legend {
-		width: 100%;
-	}
-
-	.colores label:first-of-type {
-		margin-inline-start: -8px;
 	}
 }

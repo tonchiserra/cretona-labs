@@ -12,8 +12,8 @@ const armarProducto = (cambios: object = {}) => {
 		ancho_mm: 100,
 		alto_mm: 200,
 		profundo_mm: 100,
-		partes: [{ nombre: "Cuerpo", modelo: archivo("glb"), superficie_mm2: 1000 }],
-		combinaciones: [{ nombre: "Naranja", colores: ["#e8622c"], foto: archivo("webp") }],
+		partes: [{ nombre: "Cuerpo", modelo: archivo("glb"), superficie_mm2: 1000, color: "#e8622c" }],
+		foto: archivo("webp"),
 		fotos: [{ archivo: archivo("webp"), ancho: 1200, alto: 900 }],
 		...cambios
 	}
@@ -42,7 +42,6 @@ let borrador = armarProducto()
 const PROPIAS = {
 	productos: `id=eq.${publicado.id}`,
 	partes: `producto_id=eq.${publicado.id}`,
-	combinaciones: `producto_id=eq.${publicado.id}`,
 	fotos: `producto_id=eq.${publicado.id}`
 }
 
@@ -95,7 +94,7 @@ test("ni el público ni otra cuenta ven los borradores", async ({ cuenta }) => {
 	let ambos = `in.(${publicado.id},${borrador.id})`
 	for (let token of [undefined, cuenta.token]) {
 		expect((await pedir(`/rest/v1/productos?select=id&id=${ambos}`, { token })).datos).toEqual([{ id: publicado.id }])
-		for (let tabla of ["partes", "combinaciones", "fotos"]) {
+		for (let tabla of ["partes", "fotos"]) {
 			let { datos } = await pedir(`/rest/v1/${tabla}?select=producto_id&producto_id=${ambos}`, { token })
 			expect(datos, tabla).toEqual([{ producto_id: publicado.id }])
 		}
@@ -180,11 +179,11 @@ test("un banner no acepta enlaces peligrosos", async () => {
 
 test("un producto se guarda entero o no se guarda", async () => {
 	let malos = {
-		un_color_por_parte: { combinaciones: [{ ...publicado.combinaciones[0], colores: ["#e8622c", "#f3ead6"] }] },
-		faltan_partes: { partes: [], combinaciones: [] },
-		faltan_combinaciones: { combinaciones: [] },
+		faltan_partes: { partes: [] },
+		falta_foto: { foto: "" },
+		productos_foto_valida: { foto: "https://malo.example/x.webp" },
 		// Se escribe adentro de un estilo: tiene que ser un color y nada más.
-		combinaciones_colores_validos: { combinaciones: [{ ...publicado.combinaciones[0], colores: ["red;background:url(//malo.example)"] }] },
+		partes_color_valido: { partes: [{ ...publicado.partes[0], color: "red;background:url(//malo.example)" }] },
 		productos_precio_anterior_mayor: { precio: 20000, precio_anterior: 20000 },
 		fotos_archivo_valido: { fotos: [{ ...publicado.fotos[0], archivo: "https://malo.example/x.webp" }] },
 		fotos_tamanio_valido: { fotos: [{ ...publicado.fotos[0], ancho: 0 }] },
@@ -195,8 +194,8 @@ test("un producto se guarda entero o no se guarda", async () => {
 		expect(status, motivo).toBe(400)
 		expect(datos.message).toContain(motivo)
 	}
-	let { datos: [fila] } = await pedir(`/rest/v1/productos?id=eq.${publicado.id}&select=nombre,partes(nombre),combinaciones(nombre),fotos(ancho)`, { token: duenia.token })
-	expect(fila).toEqual({ nombre: "Pieza de prueba", partes: [{ nombre: "Cuerpo" }], combinaciones: [{ nombre: "Naranja" }], fotos: [{ ancho: 1200 }] })
+	let { datos: [fila] } = await pedir(`/rest/v1/productos?id=eq.${publicado.id}&select=nombre,partes(nombre,color),fotos(ancho)`, { token: duenia.token })
+	expect(fila).toEqual({ nombre: "Pieza de prueba", partes: [{ nombre: "Cuerpo", color: "#e8622c" }], fotos: [{ ancho: 1200 }] })
 })
 
 test("en los colores que hay solo entran colores", async () => {

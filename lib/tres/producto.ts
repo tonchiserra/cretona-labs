@@ -19,10 +19,10 @@ import {
 	WebGLRenderer
 } from "three"
 import { NEUTRO, type Color } from "../catalogo/colores"
-import { FOTO, POSE, SEPARACION, type Estado } from "../catalogo/guion"
+import { FOTO, POSE, separar, type Estado } from "../catalogo/guion"
 import type { Tablet } from "../catalogo/enUso"
 import type { Medidas, Parte } from "../catalogo/tipos"
-import { leerGlb, type Malla } from "./glb"
+import { leerGlb, type Eje, type Malla } from "./glb"
 import { ponerLucesDeEstudio } from "./luces"
 import { crearTablet } from "./tablet"
 
@@ -53,12 +53,22 @@ const PINTAR = 0.75
 // la luz del estudio es cálida y si no parece crema.
 const tonoDe = (color: Color): string => color === "#ffffff" ? "#e9eaec" : color
 
-export const armarGeometria = ({ posiciones, normales, indice }: Malla): BufferGeometry => (
-	new BufferGeometry()
+export const armarGeometria = ({ posiciones, normales, indice, eje }: Malla): BufferGeometry => {
+	let geometria = new BufferGeometry()
 		.setAttribute("position", new BufferAttribute(posiciones, 3))
 		.setAttribute("normal", new BufferAttribute(normales, 3))
 		.setIndex(new BufferAttribute(indice, 1))
-)
+	geometria.userData = { eje }
+	return geometria
+}
+
+// Lo contrario, para volver a alivianarla.
+export const desarmarGeometria = (geometria: BufferGeometry): Malla => ({
+	posiciones: geometria.getAttribute("position").array as Float32Array,
+	normales: geometria.getAttribute("normal").array as Float32Array,
+	indice: geometria.getIndex()!.array as Uint32Array,
+	eje: geometria.userData.eje
+})
 
 export const cargarModelo = async (url: string): Promise<BufferGeometry> => {
 	let respuesta = await fetch(url)
@@ -66,13 +76,15 @@ export const cargarModelo = async (url: string): Promise<BufferGeometry> => {
 	return armarGeometria(leerGlb(await respuesta.arrayBuffer()))
 }
 
-// Una copia girada, centrada y apoyada a su altura.
+// Una copia girada, centrada y apoyada a su altura. La que trae su eje se queda corrida, como va en la pieza armada.
 export const acomodar = ({ geometria, giro: [x, y, z], altura }: ParteEnEscena): BufferGeometry => {
 	let propia = geometria.clone()
+	let eje: Eje | undefined = geometria.userData.eje
+	if (eje) propia.translate(-eje[0], 0, -eje[1])
 	propia.rotateX(x * Math.PI / 2).rotateY(y * Math.PI / 2).rotateZ(z * Math.PI / 2)
 	propia.computeBoundingBox()
 	let { min, max } = propia.boundingBox!
-	return propia.translate(-(min.x + max.x) / 2, altura - min.y, -(min.z + max.z) / 2)
+	return propia.translate(eje ? 0 : -(min.x + max.x) / 2, altura - min.y, eje ? 0 : -(min.z + max.z) / 2)
 }
 
 type Uniforme<T> = { value: T }
@@ -136,6 +148,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[], tablet: Tablet | 
 	})
 	let medida = caja.isEmpty() ? new Vector3(1, 1, 1) : caja.getSize(new Vector3())
 	let medidas: Medidas = { ancho: medida.x, alto: medida.y, profundo: medida.z }
+	let separadas = separar(mallas.map(({ geometry }) => ({ desde: geometry.boundingBox!.min.y, hasta: geometry.boundingBox!.max.y })), medida.y)
 	// Al girar ocupa el ancho de su diagonal.
 	let diagonal = Math.hypot(medida.x, medida.z)
 	let escala = TAMANIO / Math.max(medida.y, diagonal / PROPORCION)
@@ -190,8 +203,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[], tablet: Tablet | 
 
 	let dibujar = () => {
 		pieza.rotation.y = actual.giro + propio
-		// Se abren hacia arriba y abajo desde el medio, para que la pieza no se vaya del cuadro.
-		mallas.forEach((malla, i) => { malla.position.y = (i - (mallas.length - 1) / 2) * medida.y * SEPARACION * actual.separacion })
+		mallas.forEach((malla, i) => { malla.position.y = separadas[i] * actual.separacion })
 		if (tablet && puesta) {
 			// Baja siguiendo el respaldo, así no atraviesa nada.
 			let falta = (1 - actual.puesta) * DESDE_ARRIBA
@@ -323,7 +335,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[], tablet: Tablet | 
 		ver: (): Readonly<Estado> => actual,
 		// Avisa después de cada dibujo, por ejemplo para mover las líneas de las medidas.
 		cuandoDibuje: (aviso: (() => void) | null) => { alDibujar = aviso },
-		// Una foto por combinación, en la pose de siempre y con fondo transparente.
+		// En la pose de siempre y con fondo transparente.
 		fotografiar: async (colores: Color[]): Promise<Blob> => {
 			let previo = { ancho, altoDeCuadro, densidad, propio, pintado: pintado.value, actual: { ...actual }, tonos: mallas.map(({ material }) => material.color.clone()) }
 			cancelAnimationFrame(cuadro)

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { useAnunciarPedido } from "@/components/catalogo/Pedido"
-import { coloresIniciales, laMasParecida, nombreSugerido, type Color } from "@/lib/catalogo/colores"
+import { coloresIniciales, decirColores, type Color } from "@/lib/catalogo/colores"
 import type { Tablet } from "@/lib/catalogo/enUso"
 import { armarGuion, estadoEn, momentoEn, type IdDeEscena, type Momento, type Pantalla, type Tramo } from "@/lib/catalogo/guion"
 import type { Producto } from "@/lib/catalogo/tipos"
@@ -13,7 +13,7 @@ import Marcas from "./Marcas"
 import styles from "./Escenario.module.css"
 
 type Props = {
-	producto: Pick<Producto, "nombre" | "slug" | "precio" | "partes" | "medidas" | "combinaciones">
+	producto: Pick<Producto, "nombre" | "slug" | "precio" | "partes" | "medidas" | "foto">
 	// Los colores que hay.
 	disponibles: Color[]
 	// La que se le apoya, si es un soporte.
@@ -80,14 +80,14 @@ const marcarLineas = (marcas: HTMLElement[], id: IdDeEscena, { avance, salida }:
 // Todo lo que se mueve: el canvas fijo detrás de las escenas, atado al scroll, y los colores elegidos.
 // Hasta que carga el 3D, o si no puede, cada escena muestra su foto.
 const Escenario = ({ producto, disponibles, tablet, url, children }: Props) => {
-	let { nombre, slug, precio, partes, medidas, combinaciones } = producto
+	let { nombre, slug, precio, partes, medidas, foto } = producto
 	let raiz = useRef<HTMLDivElement>(null)
 	let lienzo = useRef<HTMLDivElement>(null)
 	let vara = useRef<HTMLDivElement>(null)
 	let pieza = useRef<EscenaDeProducto>(null)
 	let festejar = useRef<() => void>(null)
 	let oyentes = useRef(new Set<Oyente>())
-	let [colores, setColores] = useState(() => coloresIniciales(partes.length, combinaciones, disponibles))
+	let [colores, setColores] = useState(() => coloresIniciales(partes.map(({ color }) => color), disponibles))
 	let [modo, ponerModo] = useState<"foto" | "viva" | "fija">("foto")
 	let quieta = useMedia(QUIETA)
 
@@ -96,13 +96,8 @@ const Escenario = ({ producto, disponibles, tablet, url, children }: Props) => {
 		[partes, tablet, medidas]
 	)
 
-	let parecida = laMasParecida(combinaciones, colores)
-	let foto = parecida?.foto ?? null
-	// Si es una de las cargadas va con su nombre, que puede estar escrito a mano.
-	let esa = parecida?.colores.every((color, i) => color === colores[i])
-	let comoQuedo = disponibles.length === 0 ? "" : esa ? parecida!.nombre : nombreSugerido(partes, colores)
-
-	let mensaje = mensajeDePedido({ nombre, combinacion: comoQuedo, sinPrecio: precio === null, url })
+	let comoQuedo = disponibles.length === 0 ? "" : decirColores(partes, colores)
+	let mensaje = mensajeDePedido({ nombre, colores: comoQuedo, sinPrecio: precio === null, url })
 	useAnunciarPedido(mensaje)
 
 	let ultimosColores = useRef(colores)

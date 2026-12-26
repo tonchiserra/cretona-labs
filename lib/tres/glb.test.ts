@@ -53,7 +53,7 @@ test("lee lo mismo que escribió, con índices cortos o largos", () => {
 })
 
 // El mismo archivo con otro encabezado, como lo armaría alguien por fuera del panel.
-const conJson = (cambiar: (json: { accessors: { count: number }[], buffers: object[] }) => void) => {
+const conJson = (cambiar: (json: { accessors: { count: number }[], buffers: object[], nodes: { extras?: object }[] }) => void) => {
 	let sano = escribirGlb(TRIANGULO)
 	let largo = new DataView(sano.buffer).getUint32(12, true)
 	let json = JSON.parse(new TextDecoder().decode(sano.slice(20, 20 + largo)))
@@ -67,6 +67,14 @@ const conJson = (cambiar: (json: { accessors: { count: number }[], buffers: obje
 	new DataView(archivo.buffer).setUint32(12, nuevo.length, true)
 	return archivo.buffer
 }
+
+test("el eje viaja con el modelo, y si no se entiende no va", () => {
+	assert.deepEqual(leerGlb(escribirGlb({ ...TRIANGULO, eje: [12.5, -3] }).buffer).eje, [12.5, -3])
+	assert.ok(!("eje" in leerGlb(escribirGlb(TRIANGULO).buffer)))
+	for (let eje of [[1], [1, "2"], [1, null], "1,2", { x: 1 }]) {
+		assert.ok(!("eje" in leerGlb(conJson(json => { json.nodes[0].extras = { eje } }))), JSON.stringify(eje))
+	}
+})
 
 test("un modelo no puede mandar a buscar nada a otra dirección", t => {
 	let salidas = t.mock.method(globalThis, "fetch", async () => new Response())

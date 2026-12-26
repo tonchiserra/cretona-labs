@@ -7,28 +7,25 @@ import { ARCHIVOS_DE_PORTADA, ORIENTACIONES, pantallaDe, piezasDePortada, proyec
 import type { Producto } from "./tipos.ts"
 
 const ID = "0b8f3c1e-1111-4222-8333-444455556666"
-const [BLANCO, AZUL, ROJO]: Color[] = ["#ffffff", "#0056b8", "#c12e1f"]
+const [AZUL, ROJO]: Color[] = ["#0056b8", "#c12e1f"]
 
 const producto = (n: number, cambios: Partial<Producto> = {}) => ({
 	id: `${n}`,
 	slug: `pieza-${n}`,
 	publicado: true,
-	partes: [{ nombre: "Cuerpo", modelo: `${n}.glb`, giro: [0, 0, 0] as [number, number, number], altura: 0, superficie: 1 }],
-	combinaciones: [{ nombre: "Azul", colores: [AZUL], foto: "" }],
+	partes: [{ nombre: "Cuerpo", modelo: `${n}.glb`, giro: [0, 0, 0] as [number, number, number], altura: 0, superficie: 1, color: AZUL }],
 	...cambios
 })
 
 test("van los primeros seis publicados, en el orden de la lista", () => {
 	let lista = [1, 2, 3, 4, 5, 6, 7, 8].map(n => producto(n, { publicado: n !== 2 }))
-	assert.deepEqual(piezasDePortada(lista, [AZUL]).map(({ id }) => id), ["1", "3", "4", "5", "6", "7"])
-	assert.deepEqual(piezasDePortada([], [AZUL]), [])
+	assert.deepEqual(piezasDePortada(lista).map(({ id }) => id), ["1", "3", "4", "5", "6", "7"])
+	assert.deepEqual(piezasDePortada([]), [])
 })
 
-test("cada uno va con la primera combinación que se puede pedir", () => {
-	let combinaciones = [[ROJO], [BLANCO], [AZUL]].map(colores => ({ nombre: "", colores, foto: "" }))
-	assert.deepEqual(piezasDePortada([producto(1, { combinaciones })], [AZUL, BLANCO])[0].colores, [BLANCO])
-	// Sin ninguna posible va la primera, igual que en la home.
-	assert.deepEqual(piezasDePortada([producto(1, { combinaciones })], [])[0].colores, [ROJO])
+test("cada uno va con el color de sus partes, esté o no agotado", () => {
+	let [parte] = producto(1).partes
+	assert.deepEqual(piezasDePortada([producto(1, { partes: [{ ...parte, color: ROJO }, parte] })])[0].colores, [ROJO, AZUL])
 })
 
 test("se prende la parte que se llama Pantalla", () => {

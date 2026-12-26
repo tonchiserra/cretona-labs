@@ -76,8 +76,8 @@ const Visor = ({ partes, colores, espera, titulo, pie }: Props) => {
 		escena.current = null
 	}, [])
 
-	let combinacion = colores.join()
-	useEffect(() => { escena.current?.colorear(combinacion.split(",") as Color[]) }, [combinacion])
+	let pintura = colores.join()
+	useEffect(() => { escena.current?.colorear(pintura.split(",") as Color[]) }, [pintura])
 
 	useEffect(() => {
 		let observador = new ResizeObserver(([{ contentRect: { width, height } }]) => escena.current?.medir(width, height))

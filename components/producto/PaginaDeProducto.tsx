@@ -21,7 +21,7 @@ const Texto = ({ children }: { children: string }) => <p className={styles.parra
 // La pieza vive en un canvas fijo y cada escena es una sección común que le pasa por al lado. Todo el contenido
 // sale del servidor: si el 3D no carga, no falta nada.
 const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
-	let { nombre, slug, frase, precio, precioAnterior, partes, medidas, combinaciones, fotos } = producto
+	let { nombre, slug, frase, precio, precioAnterior, partes, medidas, foto, fotos } = producto
 	let textos = textosDe(producto)
 	let uso = enUsoDe(slug)
 	let { palabra, renglones } = medirNombre(nombre)
@@ -94,7 +94,7 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 
 	return (
 		<main>
-			<Escenario producto={{ nombre, slug, precio, partes, medidas, combinaciones }} disponibles={ajustes.colores} tablet={uso?.tablet ?? null} url={urlDeProducto(slug)}>
+			<Escenario producto={{ nombre, slug, precio, partes, medidas, foto }} disponibles={ajustes.colores} tablet={uso?.tablet ?? null} url={urlDeProducto(slug)}>
 				{guion.map(({ id }) => <Escena key={id} id={id} otraFoto={id === "uso" ? uso?.foto : undefined}>{escenas[id]}</Escena>)}
 			</Escenario>
 
@@ -105,7 +105,7 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 					<ul className={styles.grilla}>
 						{otros.slice(0, 3).map(({ id, ...otro }) => (
 							<li key={id}>
-								<Tarjeta producto={{ slug: otro.slug, nombre: otro.nombre, precio: otro.precio, precioAnterior: otro.precioAnterior, combinaciones: otro.combinaciones }} sizes="(min-width: 52rem) 33vw, 70vw" />
+								<Tarjeta producto={{ slug: otro.slug, nombre: otro.nombre, precio: otro.precio, precioAnterior: otro.precioAnterior, foto: otro.foto }} sizes="(min-width: 52rem) 33vw, 70vw" />
 							</li>
 						))}
 					</ul>

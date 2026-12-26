@@ -31,8 +31,8 @@ Necesitan la CLI de Supabase conectada (`pnpm exec supabase login`). La primera 
 
 ## La portada
 
-- Muestra los primeros seis productos publicados de la lista, en ese orden y con los colores de su primera combinación
-  que haya. Si en el panel cargás una imagen para el banner principal, va esa imagen quieta en lugar de la escena.
+- Muestra los primeros seis productos publicados de la lista, en ese orden y con el color que elegiste para cada parte.
+  Si en el panel cargás una imagen para el banner principal, va esa imagen quieta en lugar de la escena.
 - La escena son fotos: 36 cuadros en horizontal y 30 en vertical, de la mañana a la noche, más una tapa para cada una.
   `components/catalogo/Dia.tsx` los pasa con el scroll.
 - Las saca el panel. Cuando cambia algo que se ve en la escena (el orden, los colores, un modelo, qué está publicado),
@@ -47,7 +47,8 @@ Necesitan la CLI de Supabase conectada (`pnpm exec supabase login`). La primera 
 
 - Los colores posibles están en `lib/catalogo/colores.ts`: son los 30 lisos de PLA Basic de Bambu Lab. Cuáles hay se
   marca en el panel, en Catálogo → Ajustes; los demás salen en la web como agotados.
-- Las combinaciones de cada producto son las fotos de la home. Si usan un color agotado, no salen.
+- En la ficha de cada producto se elige un color por parte: es con el que se ve en la portada, en la home y al abrir su
+  página. Ahí se puede cambiar por cualquier otro que haya. Si el elegido está agotado, la página abre con uno que haya.
 - Las fotos sacadas por vos se suben en la ficha del producto, en "Fotos reales". Sin fotos, esa sección no aparece.
 
 ## Las piezas en 3D del balance y el cotizador

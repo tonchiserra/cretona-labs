@@ -14,10 +14,9 @@ const dibujar = async (slug: string) => {
 	cacheLife("days")
 
 	let producto = (await traerPublicados()).find(otro => otro.slug === slug)
-	let combinacion = producto?.combinaciones[0]
-	if (!producto || !combinacion || producto.partes.length === 0) return null
+	if (!producto || producto.partes.length === 0) return null
 	// El mismo gris de la web.
-	return dibujarPieza({ partes: producto.partes, colores: combinacion.colores, fondo: "#ededeb", medida: size })
+	return dibujarPieza({ partes: producto.partes, colores: producto.partes.map(({ color }) => color), fondo: "#ededeb", medida: size })
 }
 
 const Imagen = async ({ params }: { params: Promise<{ slug: string }> }) => {

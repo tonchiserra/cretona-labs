@@ -3,7 +3,7 @@ import type { Terna } from "./stl-armado"
 
 export type Pedido =
 	| { hacer: "abrir", clave: string, archivo: File }
-	| { hacer: "sumar", clave: string, posiciones: Float32Array, indice?: Uint32Array | Uint16Array }
+	| { hacer: "sumar", clave: string, malla: Malla }
 	| { hacer: "aligerar", claves: string[] }
 
 export type Medida = { tamanio: Terna, superficie: number }
@@ -50,7 +50,7 @@ export const abrirTaller = () => {
 	return {
 		abrir: (clave: string, archivo: File) => pedir<Medida>({ hacer: "abrir", clave, archivo }),
 		// Una parte que ya estaba guardada: su original es el GLB.
-		sumar: (clave: string, posiciones: Float32Array, indice?: Uint32Array | Uint16Array) => pedir<Medida>({ hacer: "sumar", clave, posiciones, indice }),
+		sumar: (clave: string, malla: Malla) => pedir<Medida>({ hacer: "sumar", clave, malla }),
 		aligerar: (claves: string[]) => pedir<Versiones>({ hacer: "aligerar", claves }),
 		cerrar: () => worker.terminate()
 	}

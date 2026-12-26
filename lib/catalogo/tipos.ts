@@ -10,16 +10,11 @@ export type Parte = {
 	// A qué altura va apoyada, en mm.
 	altura: number
 	superficie: number
+	// Con el que se muestra. En la página se puede elegir otro.
+	color: Color
 }
 
-export type Combinacion = {
-	nombre: string
-	// Uno por parte, en el mismo orden.
-	colores: Color[]
-	foto: string
-}
-
-// Las que se sacan con la cámara, no las que dibuja el panel.
+// Las que se sacan con la cámara, no la que dibuja el panel.
 export type Foto = {
 	archivo: string
 	// En píxeles.
@@ -51,8 +46,11 @@ export type Producto = {
 	textos: Textos
 	// Null solo en un borrador que todavía no tiene modelo.
 	medidas: Medidas | null
+	// De abajo para arriba.
 	partes: Parte[]
-	combinaciones: Combinacion[]
+	// La que dibuja el panel, con los colores de las partes. Null si todavía no tiene modelo.
+	foto: string | null
+	// Las reales.
 	fotos: Foto[]
 }
 

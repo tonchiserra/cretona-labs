@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { BoxGeometry, type BufferGeometry, Mesh, SphereGeometry, Vector3 } from "three"
+import { BoxGeometry, type BufferGeometry, CylinderGeometry, Mesh, SphereGeometry, Vector3 } from "three"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import {
 	abrirStl,
@@ -79,6 +79,33 @@ test("los cantos vivos se conservan y las curvas quedan suaves", () => {
 	}
 })
 
+// Los lados de una maceta facetada se encuentran en 12°: menos que un canto vivo, pero se ven a simple vista.
+test("un relieve de caras planas sigue estando después de alivianar", async () => {
+	let maceta = (caras: number) => calcularNormales(abrirStl(binario(comoStl(new CylinderGeometry(40, 40, 60, caras, 40)))))
+	let { mallas: [liviana] } = await simplificar([maceta(30)], 600)
+	assert.ok(liviana.indice.length / 3 <= 612)
+	let costados = 0
+	for (let i = 0; i < liviana.normales.length; i += 3) {
+		let [x, y, z] = liviana.normales.subarray(i, i + 3)
+		if (Math.abs(y) > 0.5) continue
+		costados++
+		// De frente a una de las 30 caras, no entre dos.
+		let cara = (Math.atan2(x, z) / (Math.PI * 2)) * 30 - 0.5
+		assert.ok(Math.abs(cara - Math.round(cara)) < 0.01, `normal entre dos caras: ${cara}`)
+	}
+	assert.ok(costados >= 120)
+
+	// Con las caras angostas de una curva hecha en un programa de diseño, en cambio, se ve lisa.
+	let { normales, posiciones } = maceta(128)
+	let lisas = 0
+	for (let i = 0; i < normales.length; i += 3) {
+		if (Math.abs(normales[i + 1]) > 0.5) continue
+		lisas++
+		assert.ok((normales[i] * posiciones[i] + normales[i + 2] * posiciones[i + 2]) / Math.hypot(posiciones[i], posiciones[i + 2]) > 0.999)
+	}
+	assert.equal(lisas, 128 * 41)
+})
+
 test("una pieza con las caras del revés se da vuelta", () => {
 	let alReves = CUBO.flatMap((_, i) => i % 9 === 0 ? [...CUBO.slice(i, i + 3), ...CUBO.slice(i + 6, i + 9), ...CUBO.slice(i + 3, i + 6)] : [])
 	let { posiciones, normales } = calcularNormales(abrirStl(binario(alReves)))
@@ -106,7 +133,7 @@ test("un STL que no sirve dice por qué", () => {
 test("entre todas las partes entran en el presupuesto y casi no se deforman", async () => {
 	let grande = abrirStl(binario(comoStl(new SphereGeometry(60, 400, 200))))
 	let chica = abrirStl(binario(CUBO))
-	let { liviana, fiel } = await aligerar([grande, chica])
+	let { liviana, fiel } = await aligerar([grande, chica].map(calcularNormales))
 	assert.ok(liviana.triangulos <= PRESUPUESTO.triangulos)
 	assert.ok(liviana.peso <= PRESUPUESTO.peso)
 	assert.ok(liviana.desvio < 0.1, String(liviana.desvio))
@@ -131,7 +158,7 @@ test("si para entrar se deforma de más, ofrece otra más fiel", async () => {
 		let factor = polo ? 1 : 1 + 0.02 * Math.sin(vuelta * 12.9898) * Math.cos(vuelta * 78.233)
 		puntos.setXYZ(i, puntos.getX(i) * factor, puntos.getY(i) * factor, puntos.getZ(i) * factor)
 	}
-	let { liviana, fiel } = await aligerar([abrirStl(binario(comoStl(rugosa)))])
+	let { liviana, fiel } = await aligerar([calcularNormales(abrirStl(binario(comoStl(rugosa))))])
 	assert.ok(liviana.triangulos <= PRESUPUESTO.triangulos)
 	assert.ok(liviana.desvio > DESVIO_TOLERABLE)
 	assert.ok(fiel)
@@ -141,7 +168,7 @@ test("si para entrar se deforma de más, ofrece otra más fiel", async () => {
 })
 
 test("dos partes que comparten puntos no se mezclan", async () => {
-	let malla = abrirStl(binario(comoStl(new SphereGeometry(20, 64, 32))))
+	let malla = calcularNormales(abrirStl(binario(comoStl(new SphereGeometry(20, 64, 32)))))
 	let { mallas } = await simplificar([malla, malla], 1000)
 	assert.ok(mallas.every(({ indice }) => indice.length > 0))
 	mallas.forEach(({ posiciones }) => assert.ok(posiciones.every(valor => Math.abs(valor) <= 20.01)))

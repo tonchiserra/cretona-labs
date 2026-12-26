@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { armarGuion, estadoEn, momentoEn, POSE, type Estado, type Pantalla, type Tramo } from "./guion.ts"
+import { armarGuion, type Estado, estadoEn, momentoEn, type Pantalla, POSE, SEPARACION, separar, type Tramo } from "./guion.ts"
 
 const ANCHA: Pantalla = { ancho: 1440, alto: 900, lienzo: 900, angosta: false }
 const ANGOSTA: Pantalla = { ancho: 390, alto: 664, lienzo: 745, angosta: true }
@@ -107,4 +107,22 @@ test("lo que se le pone encima está apoyado en su escena y en ninguna otra", ()
 
 test("el cierre, que es donde se pide, se queda quieto un rato", () => {
 	for (let guion of [LAMPARA, FLORERO]) assert.ok(guion.at(-1)!.dura >= 0.5)
+})
+
+test("al separarse, cada parte queda con el mismo aire aunque una esté metida en otra", () => {
+	// La monstera: los tallos van casi de punta a punta de las hojas.
+	let partes = [[0, 65.8], [53.2, 66.3], [56.1, 228.9], [65.2, 244.7]].map(([desde, hasta]) => ({ desde, hasta }))
+	let lugares = separar(partes, 244.7)
+	let aires = partes.slice(1).map(({ desde }, i) => desde + lugares[i + 1] - (partes[i].hasta + lugares[i]))
+	for (let aire of aires) assert.ok(aire > 10 && Math.abs(aire - aires[0]) < 0.001, `${aires}`)
+	// Ocupan lo mismo que si se corrieran todas igual, y desde el medio.
+	assert.ok(Math.abs(lugares[3] - lugares[0] - 244.7 * SEPARACION * 3) < 0.001)
+	assert.ok(Math.abs(lugares[0] + lugares[3]) < 0.001)
+
+	// Con dos, metidas o no, se corren lo de siempre.
+	for (let desde of [0, 50, 100, 130]) assert.deepEqual(separar([{ desde: 0, hasta: 100 }, { desde, hasta: 200 }], 200), [-100 * SEPARACION, 100 * SEPARACION])
+	assert.deepEqual(separar([{ desde: 0, hasta: 1 }], 1).map(Math.abs), [0])
+	// Si no hay lugar para tanto, nadie termina abajo de la que tenía abajo.
+	let [a, b, c] = separar([{ desde: 0, hasta: 100 }, { desde: 0, hasta: 100 }, { desde: 100, hasta: 110 }], 110)
+	assert.ok(a < b && b <= c)
 })

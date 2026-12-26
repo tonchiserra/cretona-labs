@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { linkDeWhatsapp, MENSAJE_GENERAL } from "@/lib/catalogo/whatsapp"
 
-// Qué dice el mensaje de WhatsApp en este momento. La página de producto lo cambia al elegir una combinación
+// Qué dice el mensaje de WhatsApp en este momento. La página de producto lo cambia al elegir los colores
 // y lo usan todos los links, también el del header: se puede pedir desde cualquier parte.
 const Pedido = createContext<{ mensaje: string, anunciar: (mensaje: string) => void }>({ mensaje: MENSAJE_GENERAL, anunciar: () => {} })
 

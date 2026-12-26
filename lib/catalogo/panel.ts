@@ -1,6 +1,6 @@
 // Las reglas de lo que se carga en el panel. Las usan el formulario, para avisar antes de subir nada, y las
 // acciones del servidor, que no confían en lo que mandó el navegador.
-import { esColor, FILAMENTOS, LARGO_DE_COMBINACION, type Color } from "./colores.ts"
+import { esColor, FILAMENTOS, type Color } from "./colores.ts"
 import { MAXIMO_EN_PORTADA, ORIENTACIONES, type Contorno, type PiezaEnPortada } from "./portada.ts"
 import type { Ajustes, Banner, Foto, LugarDeBanner, Medidas, Textos } from "./tipos"
 
@@ -13,8 +13,9 @@ export type ProductoParaGuardar = {
 	publicado: boolean
 	textos: Textos
 	medidas: Medidas | null
-	partes: { nombre: string, modelo: string, giro: [number, number, number], altura: number, superficie: number }[]
-	combinaciones: { nombre: string, colores: Color[], foto: string }[]
+	partes: { nombre: string, modelo: string, giro: [number, number, number], altura: number, superficie: number, color: Color }[]
+	// Vacía solo si todavía no tiene partes.
+	foto: string
 	fotos: Foto[]
 }
 
@@ -29,7 +30,6 @@ export const LARGO = {
 	frase: 120,
 	texto: 280,
 	parte: 40,
-	combinacion: LARGO_DE_COMBINACION,
 	titulo: 60,
 	acento: 60,
 	boton: 30,
@@ -37,7 +37,7 @@ export const LARGO = {
 	alt: 160,
 	demora: 80
 }
-export const MAXIMO = { partes: 10, combinaciones: 20, fotos: 20, precio: 999_999_999, altura: 2000 }
+export const MAXIMO = { partes: 10, fotos: 20, precio: 999_999_999, altura: 2000 }
 
 export const TEXTOS = ["cerca", "partes", "medidas", "colores"] as const satisfies (keyof Textos)[]
 const LUGARES: LugarDeBanner[] = ["principal", "secundario"]
@@ -57,7 +57,6 @@ export type Problema = { campo: string, mensaje: string }
 
 type ParaRevisar = Pick<ProductoParaGuardar, "nombre" | "frase" | "precio" | "precioAnterior" | "publicado" | "textos"> & {
 	partes: Pick<ProductoParaGuardar["partes"][number], "nombre" | "altura">[]
-	combinaciones: Pick<ProductoParaGuardar["combinaciones"][number], "nombre" | "colores">[]
 	fotos: unknown[]
 }
 
@@ -65,7 +64,7 @@ const hasta = (texto: string, largo: number) => texto.length <= largo
 
 const ANTERIOR_MAYOR = "El precio anterior tiene que ser mayor que el precio. Si no hay oferta, dejalo vacío."
 
-export const revisarProducto = ({ nombre, frase, precio, precioAnterior, publicado, textos, partes, combinaciones, fotos }: ParaRevisar): Problema | null => {
+export const revisarProducto = ({ nombre, frase, precio, precioAnterior, publicado, textos, partes, fotos }: ParaRevisar): Problema | null => {
 	if (!nombre || !hasta(nombre, LARGO.nombre)) return { campo: "nombre", mensaje: `Ponele un nombre, de hasta ${LARGO.nombre} letras.` }
 	if (!hasta(frase, LARGO.frase)) return { campo: "frase", mensaje: `La frase va en hasta ${LARGO.frase} letras. Acortala un poco.` }
 	if (precio !== null && !(precio > 0 && precio <= MAXIMO.precio)) {
@@ -83,17 +82,9 @@ export const revisarProducto = ({ nombre, frase, precio, precioAnterior, publica
 		if (!(parte.altura >= 0 && parte.altura <= MAXIMO.altura)) return { campo: `altura-${i}`, mensaje: "Revisá la altura: va en milímetros, de 0 para arriba." }
 	}
 
-	if (combinaciones.length > MAXIMO.combinaciones) return { campo: "combinaciones", mensaje: `Un producto puede tener hasta ${MAXIMO.combinaciones} combinaciones.` }
-	for (let [i, { nombre: deLaCombinacion, colores }] of combinaciones.entries()) {
-		if (!deLaCombinacion || !hasta(deLaCombinacion, LARGO.combinacion)) return { campo: `combinacion-${i}`, mensaje: `El nombre de la combinación va en hasta ${LARGO.combinacion} letras.` }
-		if (colores.length !== partes.length || colores.length === 0) return { campo: `combinacion-${i}`, mensaje: "Cada combinación necesita un color por parte." }
-	}
-
 	if (fotos.length > MAXIMO.fotos) return { campo: "fotos", mensaje: `Un producto puede tener hasta ${MAXIMO.fotos} fotos reales. Sacá alguna.` }
 
-	if (!publicado) return null
-	if (partes.length === 0) return { campo: "partes", mensaje: "Para publicarlo falta la pieza. Subí el STL." }
-	if (combinaciones.length === 0) return { campo: "combinaciones", mensaje: "Para publicarlo falta al menos una combinación de colores." }
+	if (publicado && partes.length === 0) return { campo: "partes", mensaje: "Para publicarlo falta la pieza. Subí el STL." }
 	return null
 }
 
@@ -111,20 +102,13 @@ const esArchivoDe = (id: string, valor: unknown, extension: string): valor is st
 
 const leerParte = (id: string) => (dato: unknown): ProductoParaGuardar["partes"] => {
 	if (!esObjeto(dato)) return []
-	let { nombre, modelo, giro, altura, superficie } = dato
+	let { nombre, modelo, giro, altura, superficie, color } = dato
 	if (!esTexto(nombre) || !esArchivoDe(id, modelo, "glb") || !esNumero(altura) || !esNumero(superficie) || superficie <= 0 || superficie >= 1e11) return []
+	if (!esColor(color)) return []
 	if (!Array.isArray(giro) || giro.length !== 3 || !giro.every(vuelta => [0, 1, 2, 3].includes(vuelta))) return []
 	let [x, y, z] = giro
 	// Lo mínimo que guarda la base es un decimal, y una superficie en cero la rechaza.
-	return [{ nombre: nombre.trim(), modelo, giro: [x, y, z], altura: redondear(altura, 1), superficie: Math.max(redondear(superficie, 1), 0.1) }]
-}
-
-const leerCombinacion = (id: string) => (dato: unknown): ProductoParaGuardar["combinaciones"] => {
-	if (!esObjeto(dato)) return []
-	let { nombre, colores, foto } = dato
-	if (!esTexto(nombre) || !esArchivoDe(id, foto, "webp")) return []
-	if (!Array.isArray(colores) || !colores.every(esColor)) return []
-	return [{ nombre: nombre.trim(), colores, foto }]
+	return [{ nombre: nombre.trim(), modelo, giro: [x, y, z], altura: redondear(altura, 1), superficie: Math.max(redondear(superficie, 1), 0.1), color }]
 }
 
 const esLado = (valor: unknown): valor is number => Number.isInteger(valor) && Number(valor) > 0 && Number(valor) <= 10_000
@@ -146,13 +130,15 @@ const leerMedidas = (dato: unknown): Medidas | null => {
 // Lo que llega del navegador puede ser cualquier cosa. Devuelve null si no tiene la forma de un producto.
 export const leerProducto = (dato: unknown): ProductoParaGuardar | null => {
 	if (!esObjeto(dato)) return null
-	let { id, nombre, frase, precio, precioAnterior, publicado, textos, medidas, partes, combinaciones, fotos } = dato
+	let { id, nombre, frase, precio, precioAnterior, publicado, textos, medidas, partes, foto, fotos } = dato
 	if (!esUuid(id) || !esTexto(nombre) || !esTexto(frase) || typeof publicado !== "boolean") return null
 	if (precio !== null && !esNumero(precio)) return null
 	if (precioAnterior !== null && !esNumero(precioAnterior)) return null
 	if (!esObjeto(textos) || !TEXTOS.every(clave => esTexto(textos[clave]))) return null
-	if (!Array.isArray(partes) || !Array.isArray(combinaciones) || !Array.isArray(fotos)) return null
-	if (partes.length > MAXIMO.partes || combinaciones.length > MAXIMO.combinaciones || fotos.length > MAXIMO.fotos) return null
+	if (!Array.isArray(partes) || !Array.isArray(fotos)) return null
+	if (partes.length > MAXIMO.partes || fotos.length > MAXIMO.fotos) return null
+	// Con partes siempre hay foto, y sin partes, nunca.
+	if (partes.length > 0 ? !esArchivoDe(id, foto, "webp") : foto !== "") return null
 
 	let producto: ProductoParaGuardar = {
 		id,
@@ -169,10 +155,10 @@ export const leerProducto = (dato: unknown): ProductoParaGuardar | null => {
 		},
 		medidas: leerMedidas(medidas),
 		partes: partes.flatMap(leerParte(id)),
-		combinaciones: combinaciones.flatMap(leerCombinacion(id)),
+		foto: String(foto),
 		fotos: fotos.flatMap(leerFoto(id))
 	}
-	let completo = producto.partes.length === partes.length && producto.combinaciones.length === combinaciones.length && producto.fotos.length === fotos.length
+	let completo = producto.partes.length === partes.length && producto.fotos.length === fotos.length
 	return completo && (partes.length === 0 || producto.medidas) ? producto : null
 }
 
@@ -304,9 +290,8 @@ export const NO_SE_GUARDO = "No se pudo guardar. Fijate la conexión y probá de
 
 // Lo que dicen guardar_producto y las reglas de la migración, en criollo.
 const EXPLICACIONES: [string, string][] = [
-	["un_color_por_parte", "Cada combinación necesita un color por parte. Revisá los colores y volvé a guardar."],
 	["faltan_partes", "Para publicarlo falta la pieza. Subí el STL."],
-	["faltan_combinaciones", "Para publicarlo falta al menos una combinación de colores."],
+	["falta_foto", "Para publicarlo falta la foto de la pieza. Volvé a guardar y la saco de nuevo."],
 	["falta_whatsapp", "Para publicar falta tu WhatsApp, que es a donde escriben para pedir. Cargalo en Ajustes."],
 	["falta_id", NO_SE_GUARDO],
 	["productos_nombre_largo", `El nombre va en hasta ${LARGO.nombre} letras.`],
@@ -318,11 +303,9 @@ const EXPLICACIONES: [string, string][] = [
 	["productos_publicado_completo", "Para publicarlo faltan las medidas de la pieza. Volvé a subir el STL."],
 	["productos_slug", "Ya hay otro producto con esa dirección. Cambiale un poco el nombre."],
 	["partes_nombre_largo", `El nombre de cada parte va en hasta ${LARGO.parte} letras.`],
+	["partes_color_valido", "Uno de los colores no se entiende. Elegilo de nuevo."],
 	["partes_modelo_valido", "No encontré el modelo de una parte. Volvé a subir el STL."],
 	["partes_", "No pude guardar una de las partes. Volvé a subir su STL."],
-	["combinaciones_colores_validos", "Uno de los colores no se entiende. Elegilo de nuevo."],
-	["combinaciones_nombre_largo", `El nombre de la combinación va en hasta ${LARGO.combinacion} letras.`],
-	["combinaciones_", "No pude guardar una combinación. Revisá sus colores y volvé a guardar."],
 	["fotos_", "No pude guardar una de las fotos reales. Sacala y volvé a subirla."],
 	["banners_enlace_valido", "El enlace empieza con / si es de esta web o con https:// si es de otra."],
 	["banners_boton_con_enlace", "El botón y el enlace van juntos: completá los dos o dejá los dos vacíos."],

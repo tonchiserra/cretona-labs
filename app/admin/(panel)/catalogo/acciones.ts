@@ -29,7 +29,8 @@ export type Permiso = { ruta: string, direccion: string }
 type Cliente = Awaited<ReturnType<typeof exigirAdmin>>["supabase"]
 
 const BUCKET = "catalogo"
-const MAXIMO_DE_ARCHIVOS = MAXIMO.partes + MAXIMO.combinaciones + MAXIMO.fotos
+// Un modelo por parte, la foto que dibuja el panel y las reales.
+const MAXIMO_DE_ARCHIVOS = MAXIMO.partes + 1 + MAXIMO.fotos
 const NO_SE_SUBIO = "No pude preparar la subida. Fijate la conexión y probá de nuevo."
 
 const OK: Resultado = { error: null }
@@ -86,7 +87,7 @@ export const guardarProducto = async (dato: unknown): Promise<Resultado & { slug
 	if (!subidos) return { error: NO_SE_GUARDO, slug: "" }
 	let enUso = [
 		...producto.partes.map(({ modelo }) => modelo),
-		...producto.combinaciones.map(({ foto }) => foto),
+		...(producto.foto ? [producto.foto] : []),
 		...producto.fotos.map(({ archivo }) => archivo)
 	]
 	if (enUso.some(ruta => !subidos.includes(ruta))) {
@@ -109,16 +110,17 @@ export const guardarProducto = async (dato: unknown): Promise<Resultado & { slug
 			ancho_mm: producto.medidas?.ancho ?? null,
 			alto_mm: producto.medidas?.alto ?? null,
 			profundo_mm: producto.medidas?.profundo ?? null,
-			partes: producto.partes.map(({ nombre, modelo, giro: [x, y, z], altura, superficie }) => ({
+			partes: producto.partes.map(({ nombre, modelo, giro: [x, y, z], altura, superficie, color }) => ({
 				nombre,
 				modelo,
 				giro_x: x,
 				giro_y: y,
 				giro_z: z,
 				altura_mm: altura,
-				superficie_mm2: superficie
+				superficie_mm2: superficie,
+				color
 			})),
-			combinaciones: producto.combinaciones,
+			foto: producto.foto,
 			fotos: producto.fotos
 		}
 	})

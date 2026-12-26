@@ -32,8 +32,21 @@ export const POSE: Estado = {
 // Tamaño de las fotos, 4:5. En un cuadro de otra proporción la pieza se ve como la foto con object-fit: contain.
 export const FOTO = { ancho: 960, alto: 1200 }
 
-// Cuánto se corre cada parte de la de al lado cuando se separan, en altos de la pieza.
+// Cuánto se corre cada parte de la de al lado cuando se separan, en promedio y en altos de la pieza.
 export const SEPARACION = 0.32
+
+// A dónde va cada parte cuando se separan, de abajo para arriba. Entre todas se reparten siempre lo mismo, y la que está
+// metida en la de abajo se corre más: así queda el mismo aire entre una y otra. Se abren desde el medio, para que la
+// pieza no se vaya del cuadro.
+export const separar = (partes: { desde: number, hasta: number }[], alto: number): number[] => {
+	let total = alto * SEPARACION * Math.max(partes.length - 1, 0)
+	let metidas = partes.slice(1).map(({ desde }, i) => Math.max(0, partes[i].hasta - desde))
+	let suma = metidas.reduce((previas, metida) => previas + metida, 0)
+	let lugar = -total / 2
+	return [lugar, ...metidas.map(metida => (
+		lugar += suma > total ? (total * metida) / suma : metida + (total - suma) / metidas.length
+	))]
+}
 
 export type IdDeEscena = "portada" | "cerca" | "uso" | "partes" | "medidas" | "colores" | "cierre"
 

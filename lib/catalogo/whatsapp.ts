@@ -1,7 +1,7 @@
 type Pedido = {
 	nombre: string
-	// "Blanco con pie azul cobalto".
-	combinacion?: string
+	// "Blanco con pie en azul cobalto".
+	colores?: string
 	// Si la web no muestra el precio, el mensaje lo pregunta.
 	sinPrecio?: boolean
 	url: string
@@ -9,8 +9,8 @@ type Pedido = {
 
 const enMinuscula = (texto: string): string => texto.charAt(0).toLocaleLowerCase("es-AR") + texto.slice(1)
 
-export const mensajeDePedido = ({ nombre, combinacion, sinPrecio, url }: Pedido): string => (
-	`¡Hola! Quiero pedir esta pieza: ${nombre}${combinacion ? `, en ${enMinuscula(combinacion)}` : ""}.${sinPrecio ? " ¿Me pasás el precio?" : ""}\n${url}`
+export const mensajeDePedido = ({ nombre, colores, sinPrecio, url }: Pedido): string => (
+	`¡Hola! Quiero pedir esta pieza: ${nombre}${colores ? `, en ${enMinuscula(colores)}` : ""}.${sinPrecio ? " ¿Me pasás el precio?" : ""}\n${url}`
 )
 
 export const MENSAJE_GENERAL = "¡Hola! Vi la web de Cretona Labs y tengo una consulta."

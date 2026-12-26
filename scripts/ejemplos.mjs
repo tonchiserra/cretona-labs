@@ -53,62 +53,61 @@ const subir = async (ruta, contenido, tipo) => {
 	return ruta
 }
 
-const FOTOS = 40
+const FOTO = 40
 
-const cargar = async ({ numero, partes = [], combinaciones = [], ...datos }) => {
+const cargar = async ({ numero, partes, colores, ...datos }) => {
 	let id = uuid(numero)
 	let archivo = (n, extension) => `productos/${id}/${uuid(numero * 100 + n)}.${extension}`
 
 	let filas = []
 	for (let [i, { nombre, malla, altura }] of partes.entries()) {
 		let modelo = await subir(archivo(i + 1, "glb"), escribirGlb(malla), "model/gltf-binary")
-		filas.push({ nombre, modelo, altura_mm: altura, superficie_mm2: superficie(malla) })
+		filas.push({ nombre, modelo, altura_mm: altura, superficie_mm2: superficie(malla), color: colores[i] })
 	}
-	// Con el mismo encuadre que las que saca el panel, así coinciden con el 3D.
-	// Si las cambiás, corré el número de abajo: con el mismo nombre, los navegadores siguen mostrando las viejas.
-	let fotos = []
-	for (let i of combinaciones.keys()) fotos.push(await subir(archivo(FOTOS + i, "webp"), readFileSync(`scripts/ejemplos/${datos.slug}-${i}.webp`), "image/webp"))
+	// Con el mismo encuadre que la que saca el panel, así coincide con el 3D.
+	// Si la cambiás, corré el número de FOTO: con el mismo nombre, los navegadores siguen mostrando la vieja.
+	let foto = await subir(archivo(FOTO, "webp"), readFileSync(`scripts/ejemplos/${datos.slug}.webp`), "image/webp")
 
 	await pedir("/rest/v1/rpc/guardar_producto", "POST", {
 		datos: {
 			id,
 			...datos,
-			...(partes.length > 0 && medir(partes)),
+			...medir(partes),
 			partes: filas,
-			combinaciones: combinaciones.map(([nombre, ...colores], i) => ({ nombre, colores, foto: fotos[i] }))
+			foto
 		}
 	})
 	console.log(`${datos.nombre}: ${datos.publicado ? "publicado" : "borrador"}`)
 }
 
-// Los dos colores que hay. Las combinaciones van de abajo para arriba, como las partes.
+// Los colores van de abajo para arriba, como las partes.
 const [BLANCO, AZUL] = ["#ffffff", "#0056b8"]
 
 const PRODUCTOS = [
 	{
 		numero: 2, pieza: "onda", slug: "florero-onda", nombre: "Florero Onda", frase: "Se banca estar sin flores.",
-		combinaciones: [["Azul cobalto", AZUL], ["Blanco", BLANCO]]
+		colores: [AZUL]
 	},
 	{
 		// Con menos detalle se perderían los pliegues.
 		numero: 3, pieza: "pliegue", detalle: 0.5, slug: "lampara-pliegue", nombre: "Lámpara Pliegue", frase: "La de la abuela, pero en tu mesita de luz.",
-		combinaciones: [["Azul cobalto con pie blanco", BLANCO, AZUL], ["Blanco con pie azul cobalto", AZUL, BLANCO], ["Blanco", BLANCO, BLANCO], ["Azul cobalto", AZUL, AZUL]]
+		colores: [BLANCO, AZUL]
 	},
 	{
 		numero: 4, pieza: "torsion", slug: "florero-torsion", nombre: "Florero Torsión", frase: "Media vuelta y quedó así.",
-		combinaciones: [["Blanco", BLANCO], ["Azul cobalto", AZUL]]
+		colores: [BLANCO]
 	},
 	{
 		numero: 5, pieza: "bolas", slug: "florero-bolas", nombre: "Florero Bolas", frase: "Con una sola flor ya está.",
-		combinaciones: [["Azul cobalto con cuello blanco", AZUL, BLANCO], ["Blanco con cuello azul cobalto", BLANCO, AZUL], ["Blanco", BLANCO, BLANCO], ["Azul cobalto", AZUL, AZUL]]
+		colores: [AZUL, BLANCO]
 	},
 	{
 		numero: 6, pieza: "gajo", slug: "bowl-gajo", nombre: "Bowl Gajo", frase: "Para las llaves, las monedas y todo lo que no tiene lugar.",
-		combinaciones: [["Azul cobalto", AZUL], ["Blanco", BLANCO]]
+		colores: [AZUL]
 	},
 	{
 		numero: 7, pieza: "canal", detalle: 0.75, slug: "maceta-canal", nombre: "Maceta Canal", frase: "Con plato, para no mojar el mueble.",
-		combinaciones: [["Blanco con plato azul cobalto", AZUL, BLANCO], ["Azul cobalto con plato blanco", BLANCO, AZUL], ["Blanco", BLANCO, BLANCO], ["Azul cobalto", AZUL, AZUL]]
+		colores: [AZUL, BLANCO]
 	}
 ]
 

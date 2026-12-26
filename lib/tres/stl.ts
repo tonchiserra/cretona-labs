@@ -26,8 +26,14 @@ const ENCABEZADO = 84
 const POR_TRIANGULO = 50
 // Dos puntos a menos de un micrón son el mismo.
 const PRECISION = 1000
-// Las caras que se encuentran en menos de este ángulo se ven como una curva; las demás conservan el canto.
+// Las caras que se encuentran en más de este ángulo siempre conservan el canto.
 const CANTO = Math.cos((40 * Math.PI) / 180)
+// Con menos ángulo también, si son anchas: es lo que una cara plana se aparta de la curva que la reemplazaría, en mm.
+// Desde acá se ve en la pieza de verdad, como en una maceta facetada. Un programa que arma una curva se aparta menos.
+const FACETA = 0.05
+
+// Cuántas veces se repite cada punto, en promedio, cuando no hay más que cantos. Un cubo da 3 y una curva, 1.
+const RUIDO = 2.5
 
 // Los mensajes se le muestran a la persona tal cual: dicen qué pasó y cómo se arregla.
 export class ErrorDeStl extends Error {}
@@ -93,7 +99,7 @@ export const pararla = (puntos: Float32Array): Float32Array => {
 
 // En un STL cada triángulo repite sus puntos, y así no se puede simplificar: hay que saber quién toca a quién.
 // Una tabla de hash con las coordenadas en micrones; mergeVertices de Three.js arma textos y tarda mucho más.
-export const unirVertices = (puntos: Float32Array, indice?: Uint32Array | Uint16Array): MallaUnida => {
+export const unirVertices = (puntos: Float32Array): MallaUnida => {
 	let cuantos = puntos.length / 3
 	let lugares = 2 ** Math.ceil(Math.log2(Math.max(cuantos, 4) * 1.5))
 	let tabla = new Int32Array(lugares).fill(-1)
@@ -121,23 +127,20 @@ export const unirVertices = (puntos: Float32Array, indice?: Uint32Array | Uint16
 		unidos[i] = tabla[lugar]
 	}
 
-	let esquinas = indice?.length ?? cuantos
-	let nuevo = new Uint32Array(esquinas)
+	let indice = new Uint32Array(cuantos)
 	let largo = 0
-	for (let i = 0; i < esquinas; i += 3) {
-		let a = unidos[indice ? indice[i] : i]
-		let b = unidos[indice ? indice[i + 1] : i + 1]
-		let c = unidos[indice ? indice[i + 2] : i + 2]
+	for (let i = 0; i < cuantos; i += 3) {
+		let [a, b, c] = [unidos[i], unidos[i + 1], unidos[i + 2]]
 		// Los que quedaron sin superficie sobran.
 		if (a === b || b === c || a === c) continue
-		nuevo[largo++] = a
-		nuevo[largo++] = b
-		nuevo[largo++] = c
+		indice[largo++] = a
+		indice[largo++] = b
+		indice[largo++] = c
 	}
 
 	let posiciones = new Float32Array(total * 3)
 	for (let i = 0; i < posiciones.length; i++) posiciones[i] = enMicrones[i] / PRECISION
-	return { posiciones, indice: nuevo.slice(0, largo) }
+	return { posiciones, indice: indice.slice(0, largo) }
 }
 
 // La normal de cada cara, sin normalizar: mide el doble de la superficie.
@@ -206,25 +209,29 @@ export const abrirStl = (archivo: ArrayBuffer): MallaUnida => {
 }
 
 // La porción del resultado que es de esta malla, solo con los puntos que todavía usa.
-const recortar = (malla: MallaUnida, resultado: Uint32Array, desde: number): MallaUnida => {
+const recortar = (malla: Malla, resultado: Uint32Array, desde: number): Malla => {
 	let hasta = desde + malla.posiciones.length / 3
 	let nuevos = new Int32Array(hasta - desde).fill(-1)
 	let indice: number[] = []
 	let puntos: number[] = []
+	let normales: number[] = []
 	for (let vertice of resultado) {
 		if (vertice < desde || vertice >= hasta) continue
 		let viejo = vertice - desde
 		if (nuevos[viejo] < 0) {
 			nuevos[viejo] = puntos.length / 3
 			puntos.push(malla.posiciones[viejo * 3], malla.posiciones[viejo * 3 + 1], malla.posiciones[viejo * 3 + 2])
+			normales.push(malla.normales[viejo * 3], malla.normales[viejo * 3 + 1], malla.normales[viejo * 3 + 2])
 		}
 		indice.push(nuevos[viejo])
 	}
-	return { posiciones: new Float32Array(puntos), indice: new Uint32Array(indice) }
+	return { ...malla, posiciones: new Float32Array(puntos), normales: new Float32Array(normales), indice: new Uint32Array(indice) }
 }
 
 // Las simplifica juntas y no una por una: así los triángulos van a donde hay detalle, esté en la parte que esté.
-export const simplificar = async (mallas: MallaUnida[], triangulos: number, desvioMaximo = Infinity): Promise<{ mallas: MallaUnida[], desvio: number }> => {
+// Cada punto que queda conserva la normal que tenía en la pieza entera, y los cantos no se tocan: un relieve bajito casi
+// no cambia la forma, y si las normales se calcularan de nuevo desaparecería.
+export const simplificar = async (mallas: Malla[], triangulos: number, desvioMaximo = Infinity): Promise<{ mallas: Malla[], desvio: number }> => {
 	await MeshoptSimplifier.ready
 
 	let vertices = mallas.reduce((total, { posiciones }) => total + posiciones.length / 3, 0)
@@ -285,10 +292,19 @@ export const calcularNormales = (malla: MallaUnida): Malla => {
 	let esquinas = new Uint32Array(indice.length)
 	for (let esquina = 0; esquina < indice.length; esquina++) esquinas[lugar[indice[esquina]]++] = esquina
 
-	let esCurva = (a: number, b: number) => {
+	let distancia = (a: number, b: number) => Math.hypot(
+		posiciones[a * 3] - posiciones[b * 3],
+		posiciones[a * 3 + 1] - posiciones[b * 3 + 1],
+		posiciones[a * 3 + 2] - posiciones[b * 3 + 2]
+	)
+	// "borde" es lo que mide el lado que comparten.
+	let esCurva = (a: number, b: number, borde: number) => {
 		let largo = largos[a] * largos[b]
-		if (largo === 0) return true
-		return caras[a * 3] * caras[b * 3] + caras[a * 3 + 1] * caras[b * 3 + 1] + caras[a * 3 + 2] * caras[b * 3 + 2] >= CANTO * largo
+		if (largo === 0 || borde === 0) return true
+		let coseno = (caras[a * 3] * caras[b * 3] + caras[a * 3 + 1] * caras[b * 3 + 1] + caras[a * 3 + 2] * caras[b * 3 + 2]) / largo
+		if (coseno < CANTO) return false
+		let ancho = Math.min(largos[a], largos[b]) / borde
+		return (ancho * Math.acos(Math.min(1, coseno))) / 8 < FACETA
 	}
 
 	// Cada grupo de esquinas que se ven como una curva apunta a una misma.
@@ -311,7 +327,7 @@ export const calcularNormales = (malla: MallaUnida): Malla => {
 		for (let esquina of suyas) {
 			for (let vecino of vecinos(esquina)) {
 				let otra = ultima[vecino]
-				if (otra >= 0 && esCurva(Math.floor(esquina / 3), Math.floor(otra / 3))) jefes[jefeDe(esquina)] = jefeDe(otra)
+				if (otra >= 0 && esCurva(Math.floor(esquina / 3), Math.floor(otra / 3), distancia(vertice, vecino))) jefes[jefeDe(esquina)] = jefeDe(otra)
 				ultima[vecino] = esquina
 			}
 		}
@@ -348,25 +364,40 @@ export const calcularNormales = (malla: MallaUnida): Malla => {
 	return { posiciones: puntos, normales, indice: final }
 }
 
-const contar = (mallas: MallaUnida[]): number => mallas.reduce((total, { indice }) => total + indice.length / 3, 0)
+const contar = (mallas: Malla[]): number => mallas.reduce((total, { indice }) => total + indice.length / 3, 0)
 
-const terminar = (mallas: MallaUnida[], desvio: number): Aligerada => {
-	let partes = mallas.map(unida => {
-		let malla = calcularNormales(unida)
-		return { malla, glb: escribirGlb(malla) }
-	})
+// Junta los puntos que estaban repetidos por los cantos.
+const sinCantos = (malla: Malla): Malla => {
+	let sueltos = new Float32Array(malla.indice.length * 3)
+	malla.indice.forEach((vertice, i) => sueltos.set(malla.posiciones.subarray(vertice * 3, vertice * 3 + 3), i * 3))
+	return { ...malla, ...unirVertices(sueltos) }
+}
+
+const puntosDe = (mallas: Malla[]): number => mallas.reduce((total, { posiciones }) => total + posiciones.length / 3, 0)
+
+const terminar = (mallas: Malla[], desvio: number): Aligerada => {
+	let partes = mallas.map(malla => ({ malla, glb: escribirGlb(malla) }))
 	return { partes, triangulos: contar(mallas), peso: partes.reduce((total, { glb }) => total + glb.length, 0), desvio }
 }
 
 // Simplifica hasta entrar en los triángulos y en el peso. Una pieza con muchos cantos pesa más con los mismos
 // triángulos, así que a veces hay que bajar otro poco.
-const hastaQueEntre = async (mallas: MallaUnida[], triangulos: number, sobra: (hecha: Aligerada) => number, desvioMaximo?: number): Promise<Aligerada> => {
+const hastaQueEntre = async (mallas: Malla[], triangulos: number, sobra: (hecha: Aligerada) => number, desvioMaximo?: number): Promise<Aligerada> => {
 	let hecha: Aligerada | null = null
+	// Con cantos en casi todos los puntos lo que hay es ruido, y no dejan achicarla: se la simplifica sin ellos y se los
+	// busca en la que queda.
+	let sueltas = mallas.map(sinCantos)
+	let ruidosa = puntosDe(mallas) > puntosDe(sueltas) * RUIDO
 	for (let intento = 0; intento < 5; intento++) {
 		if (!hecha && contar(mallas) <= triangulos) hecha = terminar(mallas, 0)
 		else {
-			let simple = await simplificar(mallas, triangulos, hecha ? undefined : desvioMaximo)
-			hecha = terminar(simple.mallas, simple.desvio)
+			let limite = hecha ? undefined : desvioMaximo
+			let simple = await simplificar(ruidosa ? sueltas : mallas, triangulos, limite)
+			if (!ruidosa && !limite && contar(simple.mallas) > triangulos * 1.02) {
+				ruidosa = true
+				simple = await simplificar(sueltas, triangulos)
+			}
+			hecha = terminar(ruidosa ? simple.mallas.map(malla => ({ ...malla, ...calcularNormales(malla) })) : simple.mallas, simple.desvio)
 		}
 		let exceso = sobra(hecha)
 		if (exceso <= 1) break
@@ -376,7 +407,7 @@ const hastaQueEntre = async (mallas: MallaUnida[], triangulos: number, sobra: (h
 }
 
 // La versión que entra en el presupuesto y, si para llegar se deforma demasiado, otra más fiel y más pesada.
-export const aligerar = async (mallas: MallaUnida[]): Promise<{ liviana: Aligerada, fiel: Aligerada | null }> => {
+export const aligerar = async (mallas: Malla[]): Promise<{ liviana: Aligerada, fiel: Aligerada | null }> => {
 	let liviana = await hastaQueEntre(mallas, PRESUPUESTO.triangulos, ({ peso }) => peso / PRESUPUESTO.peso)
 	if (liviana.partes.some(({ malla }) => malla.indice.length === 0)) {
 		throw new ErrorDeStl("Esta pieza tiene demasiadas partecitas sueltas para mostrarla en la web. Unilas en el programa donde la diseñaste y exportala de nuevo.")

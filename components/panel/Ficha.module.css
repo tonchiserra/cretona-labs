@@ -155,6 +155,11 @@
 		scroll-padding-top: calc(40dvh + 1rem);
 	}
 
+	/* La vista previa es baja: los colores ya se leen en la lista, y ahí pisarían la pieza. */
+	.leyenda strong {
+		display: none;
+	}
+
 	:global(html):has(.ficha [data-plegado="true"]) {
 		scroll-padding-top: 5rem;
 	}

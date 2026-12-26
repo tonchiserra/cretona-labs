@@ -15,9 +15,9 @@ export type Contexto = {
 	pintar: (parte: number, color: Color) => void
 	// Los que hay. El resto está agotado.
 	disponibles: Color[]
-	// Cómo se llama lo elegido: "Azul cobalto con pie blanco". Vacío si no hay ningún color para pedir.
+	// Cómo se dice lo elegido: "Azul cobalto con pie en blanco". Vacío si no hay ningún color para pedir.
 	comoQuedo: string
-	// La de la combinación más parecida a lo elegido.
+	// La que se ve si no hay 3D, con los colores con los que se muestra.
 	foto: string | null
 	mensaje: string
 	guion: Escena[]

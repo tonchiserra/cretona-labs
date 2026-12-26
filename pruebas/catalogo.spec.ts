@@ -112,27 +112,6 @@ test("si los cuadros del día no cargan, la portada queda como al principio", as
 	await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("opacity", "1")
 })
 
-test("las muestras de una tarjeta cambian su foto", async ({ page }) => {
-	await page.goto("/")
-	let tarjeta = page.locator("#productos").getByRole("listitem").filter({ has: page.getByRole("radio") }).first()
-	test.skip(await tarjeta.count() === 0, "Ningún producto tiene más de una combinación.")
-	await tarjeta.getByRole("radio").nth(1).check({ force: true })
-	await expect(tarjeta.locator("img").nth(1)).toHaveCSS("opacity", "1")
-	await expect(tarjeta.locator("img").first()).toHaveCSS("opacity", "0")
-})
-
-test("en la home no se ofrece ningún color agotado", async ({ page }) => {
-	let { datos: [{ colores }] } = await pedir("/rest/v1/ajustes?select=colores")
-	let { datos } = await pedir("/rest/v1/productos?select=slug,combinaciones(nombre,colores)&combinaciones.order=orden")
-	await page.goto("/")
-	for (let { slug, combinaciones } of datos as { slug: string, combinaciones: { nombre: string, colores: string[] }[] }[]) {
-		let hay = combinaciones.filter(combinacion => combinacion.colores.every(color => colores.includes(color)))
-		let tarjeta = page.locator("#productos").getByRole("listitem").filter({ has: page.locator(`a[href="/productos/${slug}"]`) })
-		await expect(tarjeta.locator("img"), slug).toHaveCount(Math.max(1, hay.length))
-		await expect(tarjeta.getByRole("radio"), slug).toHaveCount(hay.length > 1 ? hay.length : 0)
-	}
-})
-
 test("el link de WhatsApp va al número cargado y no aparece el login", async ({ page }) => {
 	await page.goto("/")
 	await expect(page.getByRole("banner").getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", new RegExp(`^https://wa\\.me/${whatsapp}\\?text=`))

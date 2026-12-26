@@ -94,6 +94,10 @@ test("se carga un producto con dos STL, se publica, se ve en la web y se borra",
 	// 80 de ancho por la tapa, y 60 de alto porque se apilan.
 	await expect(page.getByText("8 cm de ancho, 6 cm de alto")).toBeVisible()
 
+	// Un color por parte, y nada más que elegir.
+	await page.getByRole("group", { name: "Tapa" }).getByRole("radio", { name: "Naranja", exact: true }).check({ force: true })
+	await expect(page.getByText("Naranja con base en blanco")).toBeVisible()
+
 	// Una oferta al revés avisa y no se guarda.
 	await page.getByLabel("Precio", { exact: true }).fill("20.000")
 	await page.getByLabel("Precio anterior").fill("15.000")
@@ -111,10 +115,11 @@ test("se carga un producto con dos STL, se publica, se ve en la web y se borra",
 	await page.waitForURL(/\/admin\/catalogo\/productos\/[0-9a-f-]{36}$/)
 	let id = page.url().split("/").at(-1)!
 
-	let { datos: [fila] } = await pedir(`/rest/v1/productos?id=eq.${id}&select=slug,publicado,alto_mm,partes(modelo),combinaciones(foto),fotos(ancho,alto)&fotos.order=orden`, { token })
+	let { datos: [fila] } = await pedir(`/rest/v1/productos?id=eq.${id}&select=slug,publicado,alto_mm,foto,partes(modelo,color),fotos(ancho,alto)&partes.order=orden&fotos.order=orden`, { token })
 	expect(fila).toMatchObject({ publicado: true, alto_mm: 60 })
 	expect(fila.partes).toHaveLength(2)
-	expect(fila.combinaciones).toHaveLength(1)
+	expect(fila.partes[1].color).toBe("#ff6a13")
+	expect(fila.foto).toContain(id)
 	expect(fila.fotos).toEqual([{ ancho: 600, alto: 800 }, { ancho: 2400, alto: 1600 }])
 
 	// La web lo muestra enseguida, sin volver a publicar el sitio.
@@ -151,7 +156,7 @@ test("se carga un producto con dos STL, se publica, se ve en la web y se borra",
 	await page.getByRole("button", { name: "Guardar", exact: true }).click()
 	await expect(page.getByRole("status").filter({ hasText: "Guardado." })).toBeVisible({ timeout: 40_000 })
 	expect((await pedir(`/rest/v1/fotos?producto_id=eq.${id}&select=ancho`, { token })).datos).toEqual([{ ancho: 2400 }])
-	// Dos modelos, la foto de la combinación y la real que quedó.
+	// Dos modelos, la foto de la pieza y la real que quedó.
 	expect((await pedir("/storage/v1/object/list/catalogo", { token, metodo: "POST", cuerpo: { prefix: `productos/${id}` } })).datos).toHaveLength(4)
 
 	await page.getByRole("button", { name: "Borrar producto" }).click()
