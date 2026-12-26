@@ -1,16 +1,24 @@
 "use client"
 
 import { createContext, useContext, useEffect, useEffectEvent } from "react"
+import type { Color } from "@/lib/catalogo/colores"
 import type { Escena } from "@/lib/catalogo/guion"
-import type { Combinacion } from "@/lib/catalogo/tipos"
 import type { EscenaDeProducto } from "@/lib/tres/producto"
 
 export type Contexto = {
 	nombre: string
 	slug: string
-	combinaciones: Combinacion[]
-	elegida: number
-	elegir: (cual: number) => void
+	// Los nombres, de abajo para arriba.
+	partes: string[]
+	// Con qué color quedó cada parte.
+	colores: Color[]
+	pintar: (parte: number, color: Color) => void
+	// Los que hay. El resto está agotado.
+	disponibles: Color[]
+	// Cómo se llama lo elegido: "Azul cobalto con pie blanco". Vacío si no hay ningún color para pedir.
+	comoQuedo: string
+	// La de la combinación más parecida a lo elegido.
+	foto: string | null
 	mensaje: string
 	guion: Escena[]
 	// Gira la pieza con el dedo o el mouse. "cuanto" son los píxeles que se movió.

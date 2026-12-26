@@ -9,6 +9,7 @@ import type { Ajustes, Producto } from "@/lib/catalogo/tipos"
 import Colores from "./Colores"
 import Escena from "./Escena"
 import Escenario from "./Escenario"
+import Fotos from "./Fotos"
 import { Elegida, Pedir } from "./Pedir"
 import { centimetros, medirNombre, textosDe } from "./textos"
 import styles from "./PaginaDeProducto.module.css"
@@ -20,7 +21,7 @@ const Texto = ({ children }: { children: string }) => <p className={styles.parra
 // La pieza vive en un canvas fijo y cada escena es una sección común que le pasa por al lado. Todo el contenido
 // sale del servidor: si el 3D no carga, no falta nada.
 const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
-	let { nombre, slug, frase, precio, precioAnterior, partes, medidas, combinaciones } = producto
+	let { nombre, slug, frase, precio, precioAnterior, partes, medidas, combinaciones, fotos } = producto
 	let textos = textosDe(producto)
 	let uso = enUsoDe(slug)
 	let { palabra, renglones } = medirNombre(nombre)
@@ -64,7 +65,7 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 				<dl className={styles.datos}>
 					<div data-en-la-pieza><dt>Alto</dt> <dd>{centimetros(medidas.alto)}</dd></div>
 					<div data-en-la-pieza><dt>Ancho</dt> <dd>{centimetros(medidas.ancho)}</dd></div>
-					<div><dt>De fondo</dt> <dd>{centimetros(medidas.profundo)}</dd></div>
+					<div data-en-la-pieza><dt>Profundidad</dt> <dd>{centimetros(medidas.profundo)}</dd></div>
 				</dl>
 			</div>
 		),
@@ -89,11 +90,11 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 		)
 	}
 
-	let guion = armarGuion({ partes: partes.length, enUso: uso !== null, conMedidas: medidas !== null, conColores: combinaciones.length > 0 })
+	let guion = armarGuion({ partes: partes.length, enUso: uso !== null, conMedidas: medidas !== null, conColores: partes.length > 0 })
 
 	return (
 		<main>
-			<Escenario producto={{ nombre, slug, precio, partes, medidas, combinaciones }} tablet={uso?.tablet ?? null} url={urlDeProducto(slug)}>
+			<Escenario producto={{ nombre, slug, precio, partes, medidas, combinaciones }} disponibles={ajustes.colores} tablet={uso?.tablet ?? null} url={urlDeProducto(slug)}>
 				{guion.map(({ id }) => <Escena key={id} id={id} otraFoto={id === "uso" ? uso?.foto : undefined}>{escenas[id]}</Escena>)}
 			</Escenario>
 
@@ -110,6 +111,8 @@ const PaginaDeProducto = ({ producto, otros, ajustes }: Props) => {
 					</ul>
 				</section>
 			)}
+
+			{fotos.length > 0 && <Fotos nombre={nombre} fotos={fotos} />}
 		</main>
 	)
 }

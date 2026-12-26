@@ -146,15 +146,14 @@
 	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.22);
 }
 
-.colores label:has(:checked)::before,
-.colores .otro[data-elegido="true"]::before {
-	outline: 2.5px solid var(--berenjena);
-	outline-offset: 3px;
+/* Los que no hay se pueden elegir igual, para ir preparando la combinación. */
+.colores label[data-agotado]::before {
+	background: linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--crema) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)), var(--muestra);
 }
 
-/* Mientras no haya uno a medida, muestra que se puede elegir cualquiera. */
-.otro {
-	--muestra: conic-gradient(#e8622c, #f0b52e, #55663c, #8fb7d9, #2a4a9a, #d3b3c8, #e8622c);
+.colores label:has(:checked)::before {
+	outline: 2.5px solid var(--berenjena);
+	outline-offset: 3px;
 }
 
 .colores input {

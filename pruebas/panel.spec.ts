@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright"
+import type { Page } from "@playwright/test"
 import { randomUUID } from "node:crypto"
 import { asentar, expect, pedir, test } from "./base"
 
@@ -63,6 +64,19 @@ test("un STL roto avisa y no crea nada", async ({ page }) => {
 	await expect(page.locator("canvas")).toHaveCount(0)
 })
 
+// Una foto de verdad pesa y mide otra cosa: esta alcanza para ver que se prepara, se sube y se muestra.
+const foto = async (page: Page, nombre: string, ancho: number, alto: number) => {
+	let base64 = await page.evaluate(([ancho, alto]) => {
+		let lienzo = document.createElement("canvas")
+		Object.assign(lienzo, { width: ancho, height: alto })
+		let pincel = lienzo.getContext("2d")!
+		pincel.fillStyle = "#8a9a7b"
+		pincel.fillRect(0, 0, ancho, alto)
+		return lienzo.toDataURL("image/jpeg").split(",")[1]
+	}, [ancho, alto])
+	return { name: nombre, mimeType: "image/jpeg", buffer: Buffer.from(base64, "base64") }
+}
+
 test("se carga un producto con dos STL, se publica, se ve en la web y se borra", async ({ page, cuenta: { token }, browserName }) => {
 	test.skip(browserName === "webkit", "Safari no genera WebP: el panel avisa que uses Chrome.")
 	test.setTimeout(90_000)
@@ -81,15 +95,21 @@ test("se carga un producto con dos STL, se publica, se ve en la web y se borra",
 	await expect(page.locator("form [role=alert]").filter({ hasText: "El precio anterior tiene que ser mayor" })).toBeVisible()
 	await page.getByLabel("Precio anterior").fill("30.000")
 
+	// Una más grande que el máximo, que se achica, y otra que queda como está. La segunda pasa a ser la primera.
+	await page.locator("input[data-campo=fotos]").setInputFiles([await foto(page, "ancha.jpg", 3000, 2000), await foto(page, "alta.jpg", 600, 800)])
+	await expect(page.getByRole("img", { name: "Foto 2" })).toBeVisible()
+	await page.getByRole("button", { name: "Adelantar la foto 2" }).click()
+
 	await page.getByRole("button", { name: "Publicar" }).click()
 	await expect(page.getByRole("status").filter({ hasText: "Publicado." })).toBeVisible({ timeout: 40_000 })
 	await page.waitForURL(/\/admin\/catalogo\/productos\/[0-9a-f-]{36}$/)
 	let id = page.url().split("/").at(-1)!
 
-	let { datos: [fila] } = await pedir(`/rest/v1/productos?id=eq.${id}&select=slug,publicado,alto_mm,partes(modelo),combinaciones(foto)`, { token })
+	let { datos: [fila] } = await pedir(`/rest/v1/productos?id=eq.${id}&select=slug,publicado,alto_mm,partes(modelo),combinaciones(foto),fotos(ancho,alto)&fotos.order=orden`, { token })
 	expect(fila).toMatchObject({ publicado: true, alto_mm: 60 })
 	expect(fila.partes).toHaveLength(2)
 	expect(fila.combinaciones).toHaveLength(1)
+	expect(fila.fotos).toEqual([{ ancho: 600, alto: 800 }, { ancho: 2400, alto: 1600 }])
 
 	// La web lo muestra enseguida, sin volver a publicar el sitio.
 	let respuesta = await page.goto(`/productos/${fila.slug}`)
@@ -100,7 +120,25 @@ test("se carga un producto con dos STL, se publica, se ve en la web y se borra",
 	await expect(portada.locator("ins")).toContainText("$20.000")
 	await expect(page.locator("[data-modo=viva] canvas")).toBeVisible({ timeout: 20_000 })
 
+	// Las fotos reales van en la última sección.
+	let ultima = page.locator("main > section").last()
+	await expect(ultima.getByRole("heading")).toHaveText("Ver fotos reales")
+	await expect(ultima.getByRole("img")).toHaveCount(2)
+	for (let imagen of await ultima.getByRole("img").all()) {
+		await imagen.scrollIntoViewIfNeeded()
+		await expect.poll(() => imagen.evaluate((una: HTMLImageElement) => una.naturalWidth)).toBeGreaterThan(0)
+	}
+
+	// Al sacar una, su archivo se borra también del bucket.
 	await page.goto(`/admin/catalogo/productos/${id}`)
+	await expect(page.locator("canvas")).toBeVisible({ timeout: 20_000 })
+	await page.getByRole("button", { name: "Sacar la foto 1" }).click()
+	await page.getByRole("button", { name: "Guardar", exact: true }).click()
+	await expect(page.getByRole("status").filter({ hasText: "Guardado." })).toBeVisible({ timeout: 40_000 })
+	expect((await pedir(`/rest/v1/fotos?producto_id=eq.${id}&select=ancho`, { token })).datos).toEqual([{ ancho: 2400 }])
+	// Dos modelos, la foto de la combinación y la real que quedó.
+	expect((await pedir("/storage/v1/object/list/catalogo", { token, metodo: "POST", cuerpo: { prefix: `productos/${id}` } })).datos).toHaveLength(4)
+
 	await page.getByRole("button", { name: "Borrar producto" }).click()
 	await page.getByRole("button", { name: "Sí, borralo" }).click()
 	await page.waitForURL("/admin/catalogo")

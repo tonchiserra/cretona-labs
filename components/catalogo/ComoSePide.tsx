@@ -12,7 +12,7 @@ const ComoSePide = ({ demora, children }: Props) => (
 		<ol className={styles.pasos}>
 			<li>
 				<h3>Elegís la pieza y los colores</h3>
-				<p>En la página de cada producto la girás para verla entera y le probás las combinaciones.</p>
+				<p>En la página de cada producto la girás para verla entera y le probás los colores.</p>
 			</li>
 			<li>
 				<h3>Nos escribís por WhatsApp</h3>

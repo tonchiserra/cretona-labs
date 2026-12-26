@@ -14,6 +14,7 @@ const armarProducto = (cambios: object = {}) => {
 		profundo_mm: 100,
 		partes: [{ nombre: "Cuerpo", modelo: archivo("glb"), superficie_mm2: 1000 }],
 		combinaciones: [{ nombre: "Naranja", colores: ["#e8622c"], foto: archivo("webp") }],
+		fotos: [{ archivo: archivo("webp"), ancho: 1200, alto: 900 }],
 		...cambios
 	}
 }
@@ -41,7 +42,8 @@ let borrador = armarProducto()
 const PROPIAS = {
 	productos: `id=eq.${publicado.id}`,
 	partes: `producto_id=eq.${publicado.id}`,
-	combinaciones: `producto_id=eq.${publicado.id}`
+	combinaciones: `producto_id=eq.${publicado.id}`,
+	fotos: `producto_id=eq.${publicado.id}`
 }
 
 // Banners y ajustes son los de la web de verdad. Se intenta guardar lo mismo que ya tienen y borrar una fila
@@ -55,7 +57,7 @@ const COMPARTIDAS = {
 const intentarTodo = async (token: string | undefined, frenada: (respuesta: { status: number, datos: unknown }) => boolean) => {
 	for (let [tabla, filtro] of Object.entries(PROPIAS)) {
 		for (let metodo of ["POST", "PATCH", "DELETE"]) {
-			let respuesta = await pedir(`/rest/v1/${tabla}?${filtro}`, { token, metodo, cuerpo: { nombre: "Hackeado" } })
+			let respuesta = await pedir(`/rest/v1/${tabla}?${filtro}`, { token, metodo, cuerpo: tabla === "fotos" ? { ancho: 1 } : { nombre: "Hackeado" } })
 			expect(frenada(respuesta), `${metodo} ${tabla}: ${respuesta.status}`).toBe(true)
 		}
 	}
@@ -74,6 +76,7 @@ const nadaHackeado = async () => {
 		let { datos } = await pedir(`/rest/v1/${tabla}?${filtro}`, { token: duenia.token })
 		expect(datos, tabla).toHaveLength(1)
 		expect(JSON.stringify(datos), tabla).not.toContain("Hackeado")
+		if (tabla === "fotos") expect(datos[0].ancho).toBe(1200)
 	}
 }
 
@@ -91,7 +94,7 @@ test("ni el público ni otra cuenta ven los borradores", async ({ cuenta }) => {
 	let ambos = `in.(${publicado.id},${borrador.id})`
 	for (let token of [undefined, cuenta.token]) {
 		expect((await pedir(`/rest/v1/productos?select=id&id=${ambos}`, { token })).datos).toEqual([{ id: publicado.id }])
-		for (let tabla of ["partes", "combinaciones"]) {
+		for (let tabla of ["partes", "combinaciones", "fotos"]) {
 			let { datos } = await pedir(`/rest/v1/${tabla}?select=producto_id&producto_id=${ambos}`, { token })
 			expect(datos, tabla).toEqual([{ producto_id: publicado.id }])
 		}
@@ -182,6 +185,8 @@ test("un producto se guarda entero o no se guarda", async () => {
 		// Se escribe adentro de un estilo: tiene que ser un color y nada más.
 		combinaciones_colores_validos: { combinaciones: [{ ...publicado.combinaciones[0], colores: ["red;background:url(//malo.example)"] }] },
 		productos_precio_anterior_mayor: { precio: 20000, precio_anterior: 20000 },
+		fotos_archivo_valido: { fotos: [{ ...publicado.fotos[0], archivo: "https://malo.example/x.webp" }] },
+		fotos_tamanio_valido: { fotos: [{ ...publicado.fotos[0], ancho: 0 }] },
 		partes_modelo_valido: { partes: [{ ...publicado.partes[0], modelo: "https://malo.example/x.glb" }] }
 	}
 	for (let [motivo, cambio] of Object.entries(malos)) {
@@ -189,8 +194,21 @@ test("un producto se guarda entero o no se guarda", async () => {
 		expect(status, motivo).toBe(400)
 		expect(datos.message).toContain(motivo)
 	}
-	let { datos: [fila] } = await pedir(`/rest/v1/productos?id=eq.${publicado.id}&select=nombre,partes(nombre),combinaciones(nombre)`, { token: duenia.token })
-	expect(fila).toEqual({ nombre: "Pieza de prueba", partes: [{ nombre: "Cuerpo" }], combinaciones: [{ nombre: "Naranja" }] })
+	let { datos: [fila] } = await pedir(`/rest/v1/productos?id=eq.${publicado.id}&select=nombre,partes(nombre),combinaciones(nombre),fotos(ancho)`, { token: duenia.token })
+	expect(fila).toEqual({ nombre: "Pieza de prueba", partes: [{ nombre: "Cuerpo" }], combinaciones: [{ nombre: "Naranja" }], fotos: [{ ancho: 1200 }] })
+})
+
+test("en los colores que hay solo entran colores", async () => {
+	let ajustes = "/rest/v1/ajustes?id=is.true"
+	let { datos: [antes] } = await pedir(`${ajustes}&select=colores`)
+	for (let malo of [["red"], ["#FFFFFF"], ["#ffffff;x"], [null], ["#ffffff,#0056b8"].concat("url(x)")]) {
+		let { status, datos } = await pedir(ajustes, { token: duenia.token, metodo: "PATCH", cuerpo: { colores: malo } })
+		// Son los de la web de verdad: si algún día entrara uno malo, se vuelve a lo que había antes de avisar.
+		if (status !== 400) await pedir(ajustes, { token: duenia.token, metodo: "PATCH", cuerpo: antes })
+		expect(status, JSON.stringify(malo)).toBe(400)
+		expect(datos.message).toContain("ajustes_colores_validos")
+	}
+	expect((await pedir(`${ajustes}&select=colores`)).datos).toEqual([antes])
 })
 
 test("la dirección se puede cambiar hasta publicar, y después queda fija", async () => {

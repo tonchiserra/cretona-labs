@@ -1,19 +1,21 @@
 import AxeBuilder from "@axe-core/playwright"
 import type { Page } from "@playwright/test"
+import { FILAMENTOS } from "../lib/catalogo/colores"
 import { expect, pedir, test } from "./base"
 
 // Prueban el primer producto publicado, sea cual sea.
-type Publicado = { slug: string, nombre: string, combinaciones: { nombre: string }[] }
+type Publicado = { slug: string, nombre: string, partes: { nombre: string }[] }
 
 let producto: Publicado
+let colores: string[]
 let whatsapp: string
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.beforeAll(async () => {
-	let { datos } = await pedir("/rest/v1/productos?select=slug,nombre,combinaciones(nombre)&order=orden&combinaciones.order=orden&limit=1")
+	let { datos } = await pedir("/rest/v1/productos?select=slug,nombre,partes(nombre)&order=orden&partes.order=orden&limit=1")
 	producto = datos[0]
-	whatsapp = (await pedir("/rest/v1/ajustes?select=whatsapp")).datos[0].whatsapp
+	;({ whatsapp, colores } = (await pedir("/rest/v1/ajustes?select=whatsapp,colores")).datos[0])
 })
 
 test.beforeEach(() => test.skip(!producto, "No hay productos publicados."))
@@ -22,11 +24,17 @@ const abrir = (page: Page) => page.goto(`/productos/${producto.slug}`)
 const cierre = (page: Page) => page.locator("[data-escena=cierre]").getByRole("link", { name: /WhatsApp/ })
 const mensajeDe = async (page: Page) => new URL((await cierre(page).getAttribute("href"))!).searchParams.get("text")!
 
-// Elige la última combinación y mira que el pedido la nombre.
-const elegirLaUltima = async (page: Page) => {
-	let ultima = producto.combinaciones.at(-1)!.nombre
-	await page.getByRole("radio", { name: ultima }).check({ force: true })
-	if (producto.combinaciones.length > 1) await expect.poll(() => mensajeDe(page)).toContain(` en ${ultima.charAt(0).toLowerCase()}${ultima.slice(1)}`)
+// Pinta todas las partes con cada color que hay, y mira que el pedido lo nombre.
+const pintarTodo = async (page: Page) => {
+	let escena = page.locator("[data-escena=colores]")
+	for (let color of colores) {
+		for (let { nombre } of producto.partes) {
+			if (producto.partes.length > 1) await escena.getByRole("radio", { name: nombre, exact: true }).check({ force: true })
+			await escena.locator(`input[value="${color}"]`).check({ force: true })
+		}
+		let nombre = await escena.locator("label", { has: page.locator(`input[value="${color}"]`) }).innerText()
+		await expect.poll(() => mensajeDe(page)).toContain(`: ${producto.nombre}, en ${nombre.trim().toLowerCase()}.`)
+	}
 }
 
 test("la foto se ve enseguida y el 3D la reemplaza", async ({ page }) => {
@@ -38,13 +46,48 @@ test("la foto se ve enseguida y el 3D la reemplaza", async ({ page }) => {
 
 test("elegir un color cambia el pedido, y el link va al número cargado", async ({ page }) => {
 	await abrir(page)
-	await elegirLaUltima(page)
+	await pintarTodo(page)
 	expect(await cierre(page).getAttribute("href")).toMatch(new RegExp(`^https://wa\\.me/${whatsapp}\\?text=`))
 	let mensaje = await mensajeDe(page)
 	expect(mensaje).toContain(producto.nombre)
 	expect(mensaje).toContain(`/productos/${producto.slug}`)
 	// El del header manda el mismo pedido.
 	await expect(page.getByRole("banner").getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", (await cierre(page).getAttribute("href"))!)
+})
+
+test("están todos los colores, y los que no hay salen agotados y no se pueden elegir", async ({ page }) => {
+	await abrir(page)
+	let escena = page.locator("[data-escena=colores]")
+	let opciones = escena.locator("input[name^=color-]")
+	await expect(opciones).toHaveCount(FILAMENTOS.length)
+	// Primero los que hay.
+	expect(await opciones.evaluateAll((todas, cuantos) => todas.slice(0, cuantos).map(opcion => (opcion as HTMLInputElement).value).toSorted(), colores.length)).toEqual(colores.toSorted())
+	for (let { nombre, color } of FILAMENTOS) {
+		let hay = colores.includes(color)
+		let opcion = escena.locator(`input[value="${color}"]`)
+		await expect(opcion).toBeEnabled({ enabled: hay })
+		await expect(opcion).toHaveAccessibleName(hay ? nombre : `${nombre}, agotado`)
+	}
+})
+
+test("se ven las tres medidas, cada una con su línea y adentro de la pantalla", async ({ page }) => {
+	let { datos: [{ alto_mm, ancho_mm, profundo_mm }] } = await pedir(`/rest/v1/productos?slug=eq.${producto.slug}&select=alto_mm,ancho_mm,profundo_mm`)
+	let enCm = [alto_mm, ancho_mm, profundo_mm].map(mm => `${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 }).format(mm / 10)} cm`)
+	await abrir(page)
+	await expect(page.locator("[data-modo=viva]")).toBeVisible({ timeout: 20_000 })
+	await page.evaluate(() => {
+		let { top, height } = document.querySelector("[data-escena=medidas]")!.getBoundingClientRect()
+		scrollTo(0, top + scrollY + (height - innerHeight) / 2)
+	})
+	let marcas = page.locator("[data-de=medidas]")
+	await expect(marcas).toHaveAttribute("data-activa", "")
+	await expect(marcas.locator("p")).toHaveText(enCm)
+	await expect(marcas.locator("line")).toHaveCount(3)
+	// Cuando la pieza termina de acomodarse.
+	await page.waitForTimeout(1500)
+	for (let numero of await marcas.locator("b").all()) await expect(numero).toBeInViewport({ ratio: 1 })
+	let largos = await marcas.locator("line").evaluateAll(lineas => lineas.map(linea => (linea as SVGLineElement).getBoundingClientRect()).map(({ width, height }) => Math.hypot(width, height)))
+	for (let largo of largos) expect(largo).toBeGreaterThan(40)
 })
 
 test("el botón para pedir se queda a la vista una buena parte del scroll", async ({ page }) => {
@@ -63,7 +106,7 @@ test("sin WebGL se ve todo con fotos y se puede pedir igual", async ({ page }) =
 	await abrir(page)
 	await expect(page.locator("[data-modo=fija]")).toBeVisible()
 	await expect(page.locator("[data-modo] canvas")).toHaveCount(0)
-	await elegirLaUltima(page)
+	await pintarTodo(page)
 	await expect(cierre(page)).toBeVisible()
 })
 

@@ -53,7 +53,7 @@ const subir = async (ruta, contenido, tipo) => {
 	return ruta
 }
 
-const FOTOS = 80
+const FOTOS = 40
 
 const cargar = async ({ numero, partes = [], combinaciones = [], ...datos }) => {
 	let id = uuid(numero)
@@ -81,35 +81,38 @@ const cargar = async ({ numero, partes = [], combinaciones = [], ...datos }) => 
 	console.log(`${datos.nombre}: ${datos.publicado ? "publicado" : "borrador"}`)
 }
 
+// Los dos colores que hay. Las combinaciones van de abajo para arriba, como las partes.
+const [BLANCO, AZUL] = ["#ffffff", "#0056b8"]
+
 const PRODUCTOS = [
 	{
 		numero: 1, pieza: "hongo", slug: "lampara-hongo", nombre: "Lámpara Hongo", frase: "De día es un hongo. De noche es la luz del living.",
-		combinaciones: [["Crema con pie bordó", "#7a2a20", "#f3ead6"], ["Celeste con pie azul", "#2a4a9a", "#a9c3e6"], ["Manteca con pie verde oliva", "#55663c", "#f2d98b"]]
+		combinaciones: [["Blanco con pie azul cobalto", AZUL, BLANCO], ["Azul cobalto con pie blanco", BLANCO, AZUL], ["Blanco", BLANCO, BLANCO], ["Azul cobalto", AZUL, AZUL]]
 	},
 	{
 		numero: 2, pieza: "onda", slug: "florero-onda", nombre: "Florero Onda", frase: "Se banca estar sin flores.",
-		combinaciones: [["Naranja", "#e8622c"], ["Celeste", "#8fb7d9"], ["Crema", "#f3ead6"]]
+		combinaciones: [["Azul cobalto", AZUL], ["Blanco", BLANCO]]
 	},
 	{
 		// Con menos detalle se perderían los pliegues.
 		numero: 3, pieza: "pliegue", detalle: 0.5, slug: "lampara-pliegue", nombre: "Lámpara Pliegue", frase: "La de la abuela, pero en tu mesita de luz.",
-		combinaciones: [["Crema con pie rosa", "#e59a86", "#f4efe4"], ["Crema con pie negro", "#1f1f1e", "#f4efe4"], ["Crema con pie amarillo", "#f0b52e", "#f4efe4"]]
+		combinaciones: [["Azul cobalto con pie blanco", BLANCO, AZUL], ["Blanco con pie azul cobalto", AZUL, BLANCO], ["Blanco", BLANCO, BLANCO], ["Azul cobalto", AZUL, AZUL]]
 	},
 	{
 		numero: 4, pieza: "torsion", slug: "florero-torsion", nombre: "Florero Torsión", frase: "Media vuelta y quedó así.",
-		combinaciones: [["Azul", "#2a4a9a"], ["Lila", "#d3b3c8"], ["Verde oliva", "#55663c"]]
+		combinaciones: [["Blanco", BLANCO], ["Azul cobalto", AZUL]]
 	},
 	{
 		numero: 5, pieza: "bolas", slug: "florero-bolas", nombre: "Florero Bolas", frase: "Con una sola flor ya está.",
-		combinaciones: [["Verde oliva con cuello rosa", "#55663c", "#e59a86"], ["Amarillo con cuello celeste", "#f0b52e", "#8fb7d9"], ["Bordó con cuello crema", "#7a2a20", "#f3ead6"]]
+		combinaciones: [["Azul cobalto con cuello blanco", AZUL, BLANCO], ["Blanco con cuello azul cobalto", BLANCO, AZUL], ["Blanco", BLANCO, BLANCO], ["Azul cobalto", AZUL, AZUL]]
 	},
 	{
 		numero: 6, pieza: "gajo", slug: "bowl-gajo", nombre: "Bowl Gajo", frase: "Para las llaves, las monedas y todo lo que no tiene lugar.",
-		combinaciones: [["Amarillo", "#f0b52e"], ["Rosa", "#e59a86"], ["Crema", "#f3ead6"]]
+		combinaciones: [["Azul cobalto", AZUL], ["Blanco", BLANCO]]
 	},
 	{
 		numero: 7, pieza: "canal", detalle: 0.75, slug: "maceta-canal", nombre: "Maceta Canal", frase: "Con plato, para no mojar el mueble.",
-		combinaciones: [["Azul con plato celeste", "#8fb7d9", "#2a4a9a"], ["Rosa con plato naranja", "#e8622c", "#e59a86"], ["Verde oliva con plato crema", "#f3ead6", "#55663c"]]
+		combinaciones: [["Blanco con plato azul cobalto", AZUL, BLANCO], ["Azul cobalto con plato blanco", BLANCO, AZUL], ["Blanco", BLANCO, BLANCO], ["Azul cobalto", AZUL, AZUL]]
 	}
 ]
 

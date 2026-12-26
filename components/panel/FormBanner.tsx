@@ -79,7 +79,7 @@ const FormBanner = ({ lugar, titulo, ayuda, sinImagen, banner }: Props) => {
 		setExito("")
 		setPaso("Preparando la imagen…")
 		try {
-			let lista = await prepararImagen(archivo)
+			let { imagen: lista } = await prepararImagen(archivo)
 			setImagen({ vista: URL.createObjectURL(lista), ruta: null, archivo: lista })
 		} catch (error) {
 			mostrar({ campo: "", mensaje: (error as Error).message })

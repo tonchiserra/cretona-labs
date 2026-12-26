@@ -1,6 +1,7 @@
 .grupo {
 	position: absolute;
 	inset: 0;
+	container-type: inline-size;
 	opacity: 0;
 	transition: opacity 200ms ease-out;
 }
@@ -31,7 +32,7 @@
 }
 
 .alto b,
-.ancho b {
+.piso b {
 	display: block;
 	font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.5rem);
 	font-weight: 500;
@@ -40,13 +41,14 @@
 	white-space: nowrap;
 }
 
-/* En el celu no entra al costado: va en la punta de la línea. */
+/* Si no entra al costado, como en el celu, va en la punta de la línea. */
 .alto b {
 	translate: -0.5rem calc(-100% - 0.75rem);
 }
 
-.ancho b {
-	translate: -50% 0;
+/* Para afuera, pero sin pasarse del borde de la pantalla. */
+.piso b {
+	translate: min(var(--lado, 1) * 50% - 50%, 100cqw - var(--x, 0px) - 100% - 0.75rem) 0;
 }
 
 .nombre {
@@ -64,9 +66,9 @@
 	translate: 0 -54%;
 }
 
-@media (min-aspect-ratio: 1/1) {
+@media (min-aspect-ratio: 4/3) {
 	.alto b {
-		translate: calc(-100% - 0.75rem) calc(var(--largo) * 0.5 - 50%);
+		translate: max(-100% - 0.75rem, 0.75rem - var(--x, 0px)) calc(var(--largo) * 0.5 - 50%);
 	}
 }
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { useAnunciarPedido } from "@/components/catalogo/Pedido"
+import { coloresIniciales, laMasParecida, nombreSugerido, type Color } from "@/lib/catalogo/colores"
 import type { Tablet } from "@/lib/catalogo/enUso"
 import { armarGuion, estadoEn, momentoEn, type IdDeEscena, type Momento, type Pantalla, type Tramo } from "@/lib/catalogo/guion"
 import type { Producto } from "@/lib/catalogo/tipos"
@@ -13,6 +14,8 @@ import styles from "./Escenario.module.css"
 
 type Props = {
 	producto: Pick<Producto, "nombre" | "slug" | "precio" | "partes" | "medidas" | "combinaciones">
+	// Los colores que hay.
+	disponibles: Color[]
 	// La que se le apoya, si es un soporte.
 	tablet: Tablet | null
 	// La dirección pública, para el mensaje de WhatsApp.
@@ -74,9 +77,9 @@ const marcarLineas = (marcas: HTMLElement[], id: IdDeEscena, { avance, salida }:
 	})
 }
 
-// Todo lo que se mueve: el canvas fijo detrás de las escenas, atado al scroll, y la combinación elegida.
+// Todo lo que se mueve: el canvas fijo detrás de las escenas, atado al scroll, y los colores elegidos.
 // Hasta que carga el 3D, o si no puede, cada escena muestra su foto.
-const Escenario = ({ producto, tablet, url, children }: Props) => {
+const Escenario = ({ producto, disponibles, tablet, url, children }: Props) => {
 	let { nombre, slug, precio, partes, medidas, combinaciones } = producto
 	let raiz = useRef<HTMLDivElement>(null)
 	let lienzo = useRef<HTMLDivElement>(null)
@@ -84,24 +87,28 @@ const Escenario = ({ producto, tablet, url, children }: Props) => {
 	let pieza = useRef<EscenaDeProducto>(null)
 	let festejar = useRef<() => void>(null)
 	let oyentes = useRef(new Set<Oyente>())
-	let [elegida, elegir] = useState(0)
+	let [colores, setColores] = useState(() => coloresIniciales(partes.length, combinaciones, disponibles))
 	let [modo, ponerModo] = useState<"foto" | "viva" | "fija">("foto")
 	let quieta = useMedia(QUIETA)
 
 	let guion = useMemo(
-		() => armarGuion({ partes: partes.length, enUso: tablet !== null, conMedidas: medidas !== null, conColores: combinaciones.length > 0 }),
-		[partes, tablet, medidas, combinaciones]
+		() => armarGuion({ partes: partes.length, enUso: tablet !== null, conMedidas: medidas !== null, conColores: partes.length > 0 }),
+		[partes, tablet, medidas]
 	)
-	let colores = combinaciones[elegida]?.colores
 
-	let mensaje = mensajeDePedido({ nombre, combinacion: combinaciones.length > 1 ? combinaciones[elegida].nombre : undefined, sinPrecio: precio === null, url })
+	let parecida = laMasParecida(combinaciones, colores)
+	let foto = parecida?.foto ?? null
+	// Si es una de las cargadas va con su nombre, que puede estar escrito a mano.
+	let esa = parecida?.colores.every((color, i) => color === colores[i])
+	let comoQuedo = disponibles.length === 0 ? "" : esa ? parecida!.nombre : nombreSugerido(partes, colores)
+
+	let mensaje = mensajeDePedido({ nombre, combinacion: comoQuedo, sinPrecio: precio === null, url })
 	useAnunciarPedido(mensaje)
 
 	let ultimosColores = useRef(colores)
 	useEffect(() => {
 		if (ultimosColores.current === colores) return
 		ultimosColores.current = colores
-		if (!colores) return
 		pieza.current?.colorear(colores)
 		festejar.current?.()
 	}, [colores])
@@ -144,7 +151,7 @@ const Escenario = ({ producto, tablet, url, children }: Props) => {
 			if (!escena) return
 
 			let estado = estadoEn(guion, momento, pantalla)
-			// Para medirla tiene que estar de frente.
+			// Mientras se la mide se queda quieta, así los números se pueden leer.
 			let suelta = id !== "medidas" && momento.salida === 0
 			estado.giro += resto + (suelta ? mouse.x * 0.16 : 0)
 			estado.altura += suelta ? mouse.y * 0.05 : 0
@@ -204,7 +211,7 @@ const Escenario = ({ producto, tablet, url, children }: Props) => {
 				hueco.append(lista.canvas)
 				lista.canvas.addEventListener("webglcontextlost", rendirse)
 				lista.cuandoDibuje(() => oyentes.current.forEach(avisar => avisar(lista)))
-				if (ultimosColores.current) lista.colorear(ultimosColores.current, true)
+				lista.colorear(ultimosColores.current, true)
 				medir()
 				lista.medir(pantalla.ancho, pantalla.lienzo)
 				let arriba = momentoEn(scrollY - arranque, tramos)
@@ -252,9 +259,11 @@ const Escenario = ({ producto, tablet, url, children }: Props) => {
 		if (pieza.current) oyente(pieza.current)
 		return () => { oyentes.current.delete(oyente) }
 	}, [])
+	let pintar = useCallback((parte: number, color: Color) => setColores(previos => previos.with(parte, color)), [])
+	let nombres = useMemo(() => partes.map(parte => parte.nombre), [partes])
 	let contexto = useMemo<Contexto>(
-		() => ({ nombre, slug, combinaciones, elegida, elegir, mensaje, guion, girar, escuchar }),
-		[nombre, slug, combinaciones, elegida, mensaje, guion, girar, escuchar]
+		() => ({ nombre, slug, partes: nombres, colores, pintar, disponibles, comoQuedo, foto, mensaje, guion, girar, escuchar }),
+		[nombre, slug, nombres, colores, pintar, disponibles, comoQuedo, foto, mensaje, guion, girar, escuchar]
 	)
 
 	return (

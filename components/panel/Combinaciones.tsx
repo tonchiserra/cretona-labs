@@ -1,8 +1,8 @@
 "use client"
 
 import { useId, type CSSProperties } from "react"
-import { FILAMENTOS, nombreDeColor, type Color } from "@/lib/catalogo/colores"
-import { LARGO, nombreSugerido } from "@/lib/catalogo/panel"
+import { FILAMENTOS, nombreDeColor, nombreSugerido, type Color } from "@/lib/catalogo/colores"
+import { LARGO } from "@/lib/catalogo/panel"
 import { coloresDe, type CombinacionDeFicha, type Modelos, type ParteDeFicha } from "./datosDeFicha"
 import styles from "./Renglones.module.css"
 
@@ -10,13 +10,15 @@ type Props = {
 	combinaciones: CombinacionDeFicha[]
 	partes: ParteDeFicha[]
 	modelos: Modelos
+	// Los filamentos que hay.
+	disponibles: Color[]
 	alCambiar: (combinaciones: CombinacionDeFicha[]) => void
 	// La que se está tocando es la que se ve en la pieza.
 	alMirar: (clave: string) => void
 	mal?: string
 }
 
-const Combinaciones = ({ combinaciones, partes, modelos, alCambiar, alMirar, mal }: Props) => {
+const Combinaciones = ({ combinaciones, partes, modelos, disponibles, alCambiar, alMirar, mal }: Props) => {
 	let prefijo = useId()
 	let superficies = partes.map(({ nombre, clave }) => ({ nombre, superficie: modelos[clave].superficie }))
 
@@ -26,6 +28,7 @@ const Combinaciones = ({ combinaciones, partes, modelos, alCambiar, alMirar, mal
 				let { clave, nombre, colores } = combinacion
 				let sugerido = nombreSugerido(superficies, coloresDe(combinacion, partes))
 				let id = `${prefijo}-${clave}`
+				let faltan = [...new Set(coloresDe(combinacion, partes))].filter(color => !disponibles.includes(color)).map(color => nombreDeColor(color).toLocaleLowerCase("es-AR"))
 				let cambiar = (cambios: Partial<CombinacionDeFicha>) => alCambiar(combinaciones.with(i, { ...combinacion, ...cambios }))
 
 				return (
@@ -53,24 +56,21 @@ const Combinaciones = ({ combinaciones, partes, modelos, alCambiar, alMirar, mal
 						{partes.toReversed().map(({ clave: parte, nombre: deLaParte }) => {
 							let elegido = colores[parte]
 							let pintar = (color: Color) => cambiar({ colores: { ...colores, [parte]: color } })
-							let aMedida = !FILAMENTOS.some(({ color }) => color === elegido)
 							return (
 								<fieldset key={parte} className={styles.colores}>
 									<legend>{deLaParte || "Parte sin nombre"}</legend>
 									{FILAMENTOS.map(({ nombre: deColor, color }) => (
-										<label key={color} title={deColor} style={{ "--muestra": color } as CSSProperties}>
+										<label key={color} title={deColor} data-agotado={!disponibles.includes(color) || undefined} style={{ "--muestra": color } as CSSProperties}>
 											<input type="radio" name={`${id}-${parte}`} checked={elegido === color} onChange={() => pintar(color)} />
-											<span className="oculto">{deColor}</span>
+											<span className="oculto">{deColor}{!disponibles.includes(color) && ", agotado"}</span>
 										</label>
 									))}
-									<label className={styles.otro} title="Otro color" data-elegido={aMedida} style={aMedida ? { "--muestra": elegido } as CSSProperties : undefined}>
-										<input type="color" value={elegido} onChange={({ target }) => pintar(target.value as Color)} />
-										<span className="oculto">Otro color para {deLaParte || "esta parte"}</span>
-									</label>
-									<span className={styles.elegido} aria-hidden="true">{aMedida ? elegido : nombreDeColor(elegido)}</span>
+									<span className={styles.elegido} aria-hidden="true">{nombreDeColor(elegido)}</span>
 								</fieldset>
 							)
 						})}
+
+						{faltan.length > 0 && <p className={styles.detalle}>No sale en la web: {new Intl.ListFormat("es-AR").format(faltan)} {faltan.length > 1 ? "están agotados" : "está agotado"}.</p>}
 
 						<div className={styles.controles}>
 							{i > 0 && (

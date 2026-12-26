@@ -6,10 +6,10 @@ import { useProductoEnEscena } from "./contexto"
 
 const enMinuscula = (texto: string): string => texto.charAt(0).toLocaleLowerCase("es-AR") + texto.slice(1)
 
-// El segundo renglón del cierre: la combinación que quedó elegida.
+// El segundo renglón del cierre: los colores que quedaron elegidos.
 export const Elegida = () => {
-	let { combinaciones, elegida } = useProductoEnEscena()
-	return combinaciones.length > 1 && <i>Va en {enMinuscula(combinaciones[elegida].nombre)}.</i>
+	let { comoQuedo } = useProductoEnEscena()
+	return comoQuedo && <i>Va en {enMinuscula(comoQuedo)}.</i>
 }
 
 export const Pedir = ({ numero }: { numero: string }) => {

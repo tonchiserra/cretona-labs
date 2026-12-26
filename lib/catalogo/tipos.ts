@@ -18,6 +18,14 @@ export type Combinacion = {
 	foto: string
 }
 
+// Las que se sacan con la cámara, no las que dibuja el panel.
+export type Foto = {
+	archivo: string
+	// En píxeles.
+	ancho: number
+	alto: number
+}
+
 export type Textos = {
 	cerca: string
 	partes: string
@@ -44,6 +52,7 @@ export type Producto = {
 	medidas: Medidas | null
 	partes: Parte[]
 	combinaciones: Combinacion[]
+	fotos: Foto[]
 }
 
 export type Banner = {
@@ -62,4 +71,10 @@ export type Banner = {
 export type LugarDeBanner = "principal" | "secundario"
 
 // Vacío es que no está cargado, y no se muestra.
-export type Ajustes = { whatsapp: string, instagram: string, demora: string }
+export type Ajustes = {
+	whatsapp: string
+	instagram: string
+	demora: string
+	// Los filamentos que hay. Los demás salen agotados.
+	colores: Color[]
+}

@@ -1,6 +1,6 @@
 type Pedido = {
 	nombre: string
-	// Como la escribió el panel: "Crema con pie bordó".
+	// "Blanco con pie azul cobalto".
 	combinacion?: string
 	// Si la web no muestra el precio, el mensaje lo pregunta.
 	sinPrecio?: boolean

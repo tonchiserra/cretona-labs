@@ -1,16 +1,21 @@
 "use client"
 
 import { unstable_rethrow } from "next/navigation"
-import { useRef, useState, type FormEvent } from "react"
+import { useRef, useState, type CSSProperties, type FormEvent } from "react"
 import { guardarAjustes } from "@/app/admin/(panel)/catalogo/acciones"
+import { FILAMENTOS, type Color } from "@/lib/catalogo/colores"
 import { LARGO, leerAjustes, leerInstagram, leerWhatsapp, mostrarWhatsapp, NO_SE_GUARDO, type Problema } from "@/lib/catalogo/panel"
 import type { Ajustes } from "@/lib/catalogo/tipos"
 import { linkDeWhatsapp } from "@/lib/catalogo/whatsapp"
 import boton from "../Boton.module.css"
 import Campo from "./Campo"
+import colores from "./ColoresQueHay.module.css"
 import { useAlDia } from "./DeNuevo"
 import styles from "./Formulario.module.css"
 import SinGuardar from "./SinGuardar"
+
+// Los que se escriben.
+type Escrito = Exclude<keyof Ajustes, "colores">
 
 const paraMostrar = (ajustes: Ajustes): Ajustes => ({ ...ajustes, whatsapp: mostrarWhatsapp(ajustes.whatsapp) })
 
@@ -29,11 +34,17 @@ const FormAjustes = ({ ajustes: guardados }: { ajustes: Ajustes }) => {
 	let sucio = (numero === null ? ajustes.whatsapp : mostrarWhatsapp(numero)) !== base.whatsapp
 		|| (usuario ?? ajustes.instagram) !== base.instagram
 		|| ajustes.demora.trim() !== base.demora
+		|| ajustes.colores.toSorted().join() !== base.colores.toSorted().join()
 	useAlDia(guardados, !guardadoAca && !sucio && !guardando)
 
-	let cambiar = (campo: keyof Ajustes) => (valor: string) => {
+	let cambiar = (campo: Escrito) => (valor: string) => {
 		setExito("")
 		setAjustes(previos => ({ ...previos, [campo]: valor }))
+	}
+
+	let marcar = (color: Color, hay: boolean) => {
+		setExito("")
+		setAjustes(previos => ({ ...previos, colores: hay ? [...previos.colores, color] : previos.colores.filter(otro => otro !== color) }))
 	}
 
 	let mostrar = (aviso: Problema) => {
@@ -64,7 +75,7 @@ const FormAjustes = ({ ajustes: guardados }: { ajustes: Ajustes }) => {
 		}
 	}
 
-	let campo = (nombre: keyof Ajustes) => ({ campo: nombre, valor: ajustes[nombre], alCambiar: cambiar(nombre), mal: problema?.campo === nombre })
+	let campo = (nombre: Escrito) => ({ campo: nombre, valor: ajustes[nombre], alCambiar: cambiar(nombre), mal: problema?.campo === nombre })
 	let link = linkDeWhatsapp(numero ?? "", "Hola, soy yo probando el link de la web.")
 
 	return (
@@ -92,9 +103,23 @@ const FormAjustes = ({ ajustes: guardados }: { ajustes: Ajustes }) => {
 					etiqueta="Demora"
 					largo={LARGO.demora}
 					ejemplo="Tarda unos 5 días"
-					ayuda="Va al lado de “Se imprime a pedido”. Vacío, no aparece."
+					ayuda="Va al lado de “Se hace a pedido”. Vacío, no aparece."
 					{...campo("demora")}
 				/>
+
+				<fieldset className={colores.colores} data-campo="colores">
+					<legend>Colores que tenés</legend>
+					<p>Los que marques se pueden pedir. Los demás salen en la web como agotados.</p>
+					<div className={colores.lista}>
+						{FILAMENTOS.map(({ nombre, color }) => (
+							<label key={color}>
+								<input type="checkbox" checked={ajustes.colores.includes(color)} onChange={({ target }) => marcar(color, target.checked)} />
+								<span className={colores.muestra} style={{ "--color": color } as CSSProperties} />
+								{nombre}
+							</label>
+						))}
+					</div>
+				</fieldset>
 
 				{problema && <p role="alert" className={styles.problema}>{problema.mensaje}</p>}
 				<div className={styles.acciones}>

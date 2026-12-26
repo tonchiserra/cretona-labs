@@ -91,8 +91,9 @@ test("mientras se lee, la pieza descansa donde tiene que estar", () => {
 	let en = (id: string, avance: number) => estadoEn(LAMPARA, { escena: LAMPARA.findIndex(escena => escena.id === id), avance, salida: 0 }, ANCHA)
 	assert.equal(en("partes", 0.5).separacion, 1)
 	assert.equal(en("partes", 1).separacion, 0)
-	assert.equal(en("medidas", 0.5).altura, 0)
-	assert.ok(Math.abs(Math.sin(en("medidas", 0.5).giro)) < 1e-9)
+	// De costado y desde arriba: si no, uno de los tres lados que se miden no se ve.
+	assert.ok(en("medidas", 0.5).altura > 0.2)
+	assert.ok(Math.abs(Math.sin(en("medidas", 0.5).giro * 2)) > 0.7)
 	assert.deepEqual(en("colores", 0.2), en("colores", 0.8))
 })
 

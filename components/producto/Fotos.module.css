@@ -1,0 +1,84 @@
+.fotos {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: baseline;
+	gap: clamp(1.5rem, 3vw, 2.5rem) 1rem;
+	padding-bottom: var(--aire);
+}
+
+.fotos h2 {
+	margin: 0;
+	padding-left: var(--borde);
+	font-size: clamp(1.75rem, 3vw, 2.75rem);
+	font-weight: 500;
+	letter-spacing: -0.035em;
+	line-height: 1;
+}
+
+.pasar {
+	display: flex;
+	gap: 1.25rem;
+	padding-right: var(--borde);
+}
+
+.pasar button {
+	min-height: 2.75rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-weight: 500;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.35em;
+}
+
+.pasar button:disabled {
+	color: var(--gris);
+	cursor: default;
+	text-decoration-color: transparent;
+}
+
+/* Todas del mismo alto, y ninguna más ancha que la pantalla: así siempre se ven enteras. */
+.tira {
+	--alto: min(74svh, 46rem);
+
+	display: flex;
+	grid-column: 1 / -1;
+	align-items: flex-start;
+	gap: clamp(0.5rem, 1.75vw, 1.5rem);
+	min-width: 0;
+	padding-inline: var(--borde);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-padding-inline: var(--borde);
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+
+.tira:focus-visible {
+	outline-offset: -3px;
+}
+
+.tira > li {
+	flex: none;
+	width: min(var(--alto) * var(--proporcion), 100vw - 2 * var(--borde));
+	scroll-snap-align: start;
+}
+
+.tira img {
+	display: block;
+	width: 100%;
+	height: auto;
+	background: var(--muro);
+}
+
+/* En el celu se asoma la que sigue. */
+@media (max-width: 52rem) {
+	.pasar {
+		display: none;
+	}
+
+	.tira > li {
+		width: min(var(--alto) * var(--proporcion), 84vw);
+	}
+}

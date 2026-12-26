@@ -19,6 +19,7 @@ import Combinaciones from "./Combinaciones"
 import { useAlDia } from "./DeNuevo"
 import Dialogo from "./Dialogo"
 import ElegirArchivo from "./ElegirArchivo"
+import FotosReales from "./FotosReales"
 import {
 	abrirDatos,
 	acomodar,
@@ -45,6 +46,8 @@ type Props = {
 	producto: Producto | null
 	// Sin número cargado no se puede publicar: se avisa antes de subir nada.
 	hayWhatsapp: boolean
+	// Los filamentos que hay.
+	disponibles: Color[]
 }
 
 type Aviso = Partial<Problema> & { mensaje: string, enlace?: { href: string, texto: string } }
@@ -73,7 +76,7 @@ const avisarAlAbrir = (mensaje: string) => {
 	setTimeout(() => { avisoAlAbrir = "" }, 5000)
 }
 
-const Ficha = ({ producto, hayWhatsapp }: Props) => {
+const Ficha = ({ producto, hayWhatsapp, disponibles }: Props) => {
 	let router = useRouter()
 	let formulario = useRef<HTMLFormElement>(null)
 	let porBorrar = useRef<HTMLDialogElement>(null)
@@ -136,7 +139,7 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 		return () => { vigente = false }
 	}, [inicial])
 
-	let { nombre, frase, precio, precioAnterior, textos, partes, combinaciones } = datos
+	let { nombre, frase, precio, precioAnterior, textos, partes, combinaciones, reales } = datos
 	let resumen = resumir(datos, modelos)
 	let sucio = JSON.stringify(resumen) !== guardado.resumen
 	let ocupado = paso !== "" || leyendo !== "" || trayendo
@@ -233,7 +236,7 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 				return {
 					...previos,
 					partes: acomodar(lista, nuevos),
-					combinaciones: conNeutro.length > 0 ? conNeutro : [nuevaCombinacion("primera", { partes: lista, combinaciones: [] }, nuevos)]
+					combinaciones: conNeutro.length > 0 ? conNeutro : [nuevaCombinacion("primera", { partes: lista, combinaciones: [] }, nuevos, disponibles)]
 				}
 			})
 		} catch (error) {
@@ -304,7 +307,10 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 			idNuevo.current ||= producto?.id ?? crypto.randomUUID()
 			let id = idNuevo.current
 			let glbs = partes.flatMap(({ clave }) => modelos[clave].glb ?? [])
-			let imagenes = [...new Set(firmas)].map(firma => fotos.current.get(firma)!).filter(foto => foto instanceof Blob)
+			let imagenes = [
+				...[...new Set(firmas)].map(firma => fotos.current.get(firma)!).filter(foto => foto instanceof Blob),
+				...reales.flatMap(({ ruta, imagen }) => ruta || !imagen ? [] : [imagen])
+			]
 			let porSubir = [glbs, imagenes].map(archivos => archivos.filter(archivo => !subidos.current.has(archivo)))
 			let cuantos = porSubir.flat().length
 			if (cuantos > 0) {
@@ -325,6 +331,7 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 			setPaso("Guardando…")
 			let rutaDe = (archivo: string | Blob) => typeof archivo === "string" ? archivo : subidos.current.get(archivo)!
 			let rutas = partes.map(({ clave }) => modelos[clave].ruta ?? rutaDe(modelos[clave].glb!))
+			let subidas = reales.map(real => ({ ...real, ruta: real.ruta ?? rutaDe(real.imagen!) }))
 			let resultado = await guardarProducto({
 				id,
 				...resumen,
@@ -337,7 +344,8 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 					modelo: rutas[i],
 					superficie: modelos[partes[i].clave].superficie
 				})),
-				combinaciones: resumen.combinaciones.map((combinacion, i) => ({ ...combinacion, foto: rutaDe(fotos.current.get(firmas[i])!) }))
+				combinaciones: resumen.combinaciones.map((combinacion, i) => ({ ...combinacion, foto: rutaDe(fotos.current.get(firmas[i])!) })),
+				fotos: subidas.map(({ ruta, ancho, alto }) => ({ archivo: ruta, ancho, alto }))
 			})
 			if (resultado.error !== null) {
 				if (resultado.faltanArchivos) subidos.current = new WeakMap()
@@ -346,6 +354,7 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 
 			let mensaje = publicado ? guardado.publicado ? "Guardado. Ya se ve en la web." : "Publicado. Ya se ve en la web." : guardado.publicado ? "Pasó a borrador. En la web ya no está." : "Guardado como borrador."
 			setModelos(previos => ({ ...previos, ...Object.fromEntries(partes.map(({ clave }, i) => [clave, { ...previos[clave], ruta: rutas[i], glb: null }])) }))
+			setDatos(previos => ({ ...previos, reales: previos.reales.map(real => subidas.find(({ clave }) => clave === real.clave) ?? real) }))
 			// Las fotos de combinaciones que ya no están se borraron del bucket.
 			fotos.current = new Map(firmas.map(firma => [firma, rutaDe(fotos.current.get(firma)!)]))
 			setGuardadaAca(true)
@@ -387,9 +396,8 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 	// Lo que sale en la web si el texto queda vacío.
 	let ejemplos = textosDe({
 		textos: { cerca: "", partes: "", medidas: "", colores: "" },
-		partes,
-		combinaciones
-	} as unknown as Producto)
+		partes
+	})
 	let version = versiones?.[elegida]
 	let pasada = version && !versiones?.fiel && (version.peso > PRESUPUESTO.peso * 1.05 || version.triangulos > PRESUPUESTO.triangulos * 1.05)
 	let estado = paso || leyendo || exito || (sucio ? "Hay cambios sin guardar." : "")
@@ -477,7 +485,7 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 
 					<section aria-labelledby="titulo-combinaciones">
 						<h2 id="titulo-combinaciones">Combinaciones</h2>
-						<p>{partes.length > 0 ? "La primera es la que se ve en la home. Si no les ponés nombre, va el que se ve en gris." : "Primero subí la pieza y después elegís sus colores."}</p>
+						<p>{partes.length > 0 ? "Son las que se ven en la home, con su foto; la primera es la que abre el producto. En su página se puede elegir cualquier color que haya. Si no les ponés nombre, va el que se ve en gris." : "Primero subí la pieza y después elegís sus colores."}</p>
 						{partes.length > 0 && (
 							<>
 								<fieldset disabled={paso !== ""} className={styles.grupo}>
@@ -486,6 +494,7 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 										combinaciones={combinaciones}
 										partes={partes}
 										modelos={modelos}
+										disponibles={disponibles}
 										mal={problema?.campo}
 										alCambiar={nuevas => cambiar({ combinaciones: nuevas })}
 										alMirar={setMirando}
@@ -497,7 +506,7 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 									data-campo="combinaciones"
 									disabled={paso !== "" || combinaciones.length >= MAXIMO.combinaciones}
 									onClick={() => {
-										let nueva = nuevaCombinacion(crypto.randomUUID(), datos, modelos)
+										let nueva = nuevaCombinacion(crypto.randomUUID(), datos, modelos, disponibles)
 										cambiar({ combinaciones: [...combinaciones, nueva] })
 										setMirando(nueva.clave)
 									}}
@@ -506,6 +515,16 @@ const Ficha = ({ producto, hayWhatsapp }: Props) => {
 								</button>
 							</>
 						)}
+					</section>
+
+					<section aria-labelledby="titulo-fotos">
+						<h2 id="titulo-fotos">Fotos reales</h2>
+						<p>Las que sacás vos. Van al final de la página del producto, en “Ver fotos reales”. Sin fotos, esa parte no aparece.</p>
+						<FotosReales
+							fotos={reales}
+							ocupado={paso !== ""}
+							alCambiar={cambio => { setExito(""); setDatos(previos => ({ ...previos, reales: cambio(previos.reales) })) }}
+						/>
 					</section>
 
 					<section aria-labelledby="titulo-textos">

@@ -1,3 +1,4 @@
+import { nombreDeColor, type Color } from "@/lib/catalogo/colores"
 import type { Producto } from "@/lib/catalogo/tipos"
 
 const UN_DECIMAL = new Intl.NumberFormat("es-AR", { minimumFractionDigits: 0, maximumFractionDigits: 1 })
@@ -10,23 +11,25 @@ const CUANTAS = ["", "una", "dos", "tres", "cuatro", "cinco", "seis"]
 // El título de cada escena es fijo. El texto lo puede cambiar el panel; si lo deja vacío, va este. Son los mismos para
 // una lámpara y para un florero: hablan de "la pieza" o de los colores, nunca de "ella" o "la tuya".
 // Tampoco cuentan cómo se fabrica: en la web pública no se habla de eso.
-export const textosDe = ({ textos, partes, combinaciones }: Producto) => {
-	let conVarias = combinaciones.length > 1
+export const textosDe = ({ textos, partes }: Pick<Producto, "textos"> & { partes: unknown[] }) => {
+	let conVarias = partes.length > 1
 	return {
 		cerca: { titulo: "Dale una vuelta", texto: textos.cerca || "No tiene lado malo. Va contra la pared o en el medio de la mesa." },
 		partes: { titulo: `Son ${CUANTAS[partes.length] ?? partes.length} partes`, texto: textos.partes || "Por eso puede llevar más de un color." },
 		medidas: { titulo: "Hacele lugar", texto: textos.medidas || "Medí el estante antes de pedir. Después no digas que no te avisamos." },
 		colores: conVarias
-			? { titulo: "Elegí los colores", texto: textos.colores || "Probá todas las combinaciones, que ninguna se ofende. El pedido sale con la que dejes elegida." }
-			: { titulo: "Viene así", texto: textos.colores || "Por ahora hay una sola combinación, y le queda bárbara." }
+			? { titulo: "Elegí los colores", texto: textos.colores || "Uno para cada parte. El pedido sale con los que dejes elegidos, y los tachados están agotados." }
+			: { titulo: "Elegí el color", texto: textos.colores || "El pedido sale con el que dejes elegido. Los tachados están agotados." }
 	}
 }
 
 // Lo que se lee en Google y al compartir el link, donde la frase sola no alcanza para saber qué es.
-export const descripcionDe = ({ nombre, frase, combinaciones }: Pick<Producto, "nombre" | "frase" | "combinaciones">): string => {
+export const descripcionDe = ({ nombre, frase }: Pick<Producto, "nombre" | "frase">, disponibles: Color[]): string => {
 	let inicio = frase || nombre
 	let punto = /[.!?…]$/.test(inicio) ? "" : "."
-	return `${inicio}${punto} Se hace a pedido${combinaciones.length > 1 ? `, en ${combinaciones.length} combinaciones de color` : ""}.`
+	let nombres = disponibles.map(color => nombreDeColor(color).toLocaleLowerCase("es-AR"))
+	let colores = nombres.length > 3 ? `${nombres.length} colores` : new Intl.ListFormat("es-AR", { type: "disjunction" }).format(nombres)
+	return `${inicio}${punto} Se hace a pedido${colores && `, en ${colores}`}.`
 }
 
 // Cuánto ocupa una letra del título, en em y a ojo. Alcanza para que el nombre entre en su lugar.

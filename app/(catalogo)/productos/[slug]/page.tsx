@@ -19,10 +19,11 @@ export const generateStaticParams = async () => {
 
 export const generateMetadata = async ({ params }: PageProps<"/productos/[slug]">): Promise<Metadata> => {
 	let { slug } = await params
-	let producto = (await traerPublicados()).find(otro => otro.slug === slug)
+	let [productos, { colores }] = await Promise.all([traerPublicados(), traerAjustes()])
+	let producto = productos.find(otro => otro.slug === slug)
 	if (!producto) return { title: "Esta página no existe", robots: { index: false } }
 
-	let descripcion = descripcionDe(producto)
+	let descripcion = descripcionDe(producto, colores)
 	return {
 		metadataBase: new URL(SITIO),
 		title: producto.nombre,

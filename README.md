@@ -36,6 +36,13 @@ Necesitan la CLI de Supabase conectada (`pnpm exec supabase login`). La primera 
   principal, va esa imagen quieta en lugar de la escena.
 - Las piezas de ejemplo están modeladas en `scripts/piezas.mjs`.
 
+## Los colores y las fotos reales
+
+- Los colores posibles están en `lib/catalogo/colores.ts`: son los 30 lisos de PLA Basic de Bambu Lab. Cuáles hay se
+  marca en el panel, en Catálogo → Ajustes; los demás salen en la web como agotados.
+- Las combinaciones de cada producto son las fotos de la home. Si usan un color agotado, no salen.
+- Las fotos sacadas por vos se suben en la ficha del producto, en "Fotos reales". Sin fotos, esa sección no aparece.
+
 ## Las piezas en 3D del balance y el cotizador
 
 - `lib/formas.ts` tiene las siluetas del florero y la lámpara. De ahí salen el 3D y la versión plana.

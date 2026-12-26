@@ -1,8 +1,7 @@
 // Lo que se está cargando en la ficha: cómo se arma desde lo guardado y cómo se convierte en lo que se guarda.
 import type { BufferGeometry } from "three"
 import { urlDeArchivo } from "@/lib/catalogo/archivos"
-import { NEUTRO, type Color } from "@/lib/catalogo/colores"
-import { nombreSugerido } from "@/lib/catalogo/panel"
+import { NEUTRO, nombreSugerido, type Color } from "@/lib/catalogo/colores"
 import type { Medidas, Producto, Textos } from "@/lib/catalogo/tipos"
 import { leerNumero, paraCampo } from "@/lib/numeros"
 import { apilar, medirPieza, type Terna } from "@/lib/tres/stl-armado"
@@ -26,6 +25,18 @@ export type CombinacionDeFicha = {
 	colores: Record<string, Color>
 }
 
+// Una foto real. Puede estar guardada o recién elegida.
+export type FotoDeFicha = {
+	clave: string
+	// Lo que se muestra.
+	vista: string
+	// Dónde está en el bucket. Null si todavía no se subió, y entonces está en imagen.
+	ruta: string | null
+	imagen: Blob | null
+	ancho: number
+	alto: number
+}
+
 export type Datos = {
 	nombre: string
 	frase: string
@@ -35,6 +46,7 @@ export type Datos = {
 	// De abajo para arriba.
 	partes: ParteDeFicha[]
 	combinaciones: CombinacionDeFicha[]
+	reales: FotoDeFicha[]
 }
 
 export type Modelo = {
@@ -85,7 +97,10 @@ export const abrirDatos = (producto: Producto | null): { datos: Datos, modelos: 
 			precioAnterior: paraCampo(producto?.precioAnterior ?? null),
 			textos: producto?.textos ?? SIN_TEXTOS,
 			partes,
-			combinaciones
+			combinaciones,
+			reales: producto?.fotos.map(({ archivo, ancho, alto }) => (
+				{ clave: archivo, vista: archivo, ruta: rutaDe(archivo), imagen: null, ancho, alto }
+			)) ?? []
 		},
 		modelos,
 		fotos: combinaciones.map((combinacion, i) => [
@@ -105,14 +120,15 @@ export const nombreDe = (combinacion: CombinacionDeFicha, partes: ParteDeFicha[]
 const leerPrecio = (texto: string): number | null => texto.trim() ? leerNumero(texto) ?? NaN : null
 
 // Lo que se va a guardar, sin los archivos. Sirve para revisar y para saber si hay cambios.
-export const resumir = ({ nombre, frase, precio, precioAnterior, textos, partes, combinaciones }: Datos, modelos: Modelos) => ({
+export const resumir = ({ nombre, frase, precio, precioAnterior, textos, partes, combinaciones, reales }: Datos, modelos: Modelos) => ({
 	nombre: nombre.trim(),
 	frase: frase.trim(),
 	precio: leerPrecio(precio),
 	precioAnterior: leerPrecio(precioAnterior),
 	textos,
 	partes: partes.map(parte => ({ nombre: parte.nombre.trim(), giro: parte.giro, altura: alturaDe(parte), huella: modelos[parte.clave].huella })),
-	combinaciones: combinaciones.map(combinacion => ({ nombre: nombreDe(combinacion, partes, modelos), colores: coloresDe(combinacion, partes) }))
+	combinaciones: combinaciones.map(combinacion => ({ nombre: nombreDe(combinacion, partes, modelos), colores: coloresDe(combinacion, partes) })),
+	fotos: reales.map(({ clave }) => clave)
 })
 
 // Vuelve a apilar las que se acomodan solas, después de girar, sumar o cambiar de lugar.
@@ -148,20 +164,24 @@ export const medidasDe = (partes: ParteDeFicha[], modelos: Modelos): Medidas | n
 	return partes.length > 0 && ubicadas.length === partes.length ? medirPieza(ubicadas) : null
 }
 
-// La parte más grande lleva el color; las demás arrancan en crema, que va con todos.
-const PRINCIPALES: Color[] = ["#e8622c", "#2a4a9a", "#f0b52e", "#55663c", "#e59a86", NEUTRO]
-
-export const nuevaCombinacion = (clave: string, { partes, combinaciones }: Pick<Datos, "partes" | "combinaciones">, modelos: Modelos): CombinacionDeFicha => {
+// Con los colores que hay. La parte más grande cambia en cada una; las demás quedan como en la anterior.
+export const nuevaCombinacion = (
+	clave: string,
+	{ partes, combinaciones }: Pick<Datos, "partes" | "combinaciones">,
+	modelos: Modelos,
+	disponibles: Color[]
+): CombinacionDeFicha => {
+	let base = disponibles.includes(NEUTRO) ? NEUTRO : disponibles[0] ?? NEUTRO
 	let principal = partes.reduce((grande, parte) => modelos[parte.clave].superficie > modelos[grande.clave].superficie ? parte : grande, partes[0])
 	let anterior = combinaciones.at(-1)?.colores ?? {}
-	let resto = partes.filter(parte => parte !== principal).map(parte => anterior[parte.clave] ?? NEUTRO)
+	let resto = partes.filter(parte => parte !== principal).map(parte => anterior[parte.clave] ?? base)
 	let usados = combinaciones.map(({ colores }) => colores[principal.clave])
 	// Primero los que no se usaron ni se confunden con las otras partes.
-	let color = PRINCIPALES.find(posible => ![...usados, ...resto].includes(posible)) ?? PRINCIPALES.find(posible => !usados.includes(posible)) ?? NEUTRO
+	let color = disponibles.find(posible => ![...usados, ...resto].includes(posible)) ?? disponibles.find(posible => !usados.includes(posible)) ?? base
 	return {
 		clave,
 		nombre: "",
-		colores: Object.fromEntries(partes.map(parte => [parte.clave, parte === principal ? color : anterior[parte.clave] ?? NEUTRO]))
+		colores: Object.fromEntries(partes.map(parte => [parte.clave, parte === principal ? color : anterior[parte.clave] ?? base]))
 	}
 }
 

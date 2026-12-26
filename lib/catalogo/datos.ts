@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import { exigirAdmin } from "../datos"
 import { crearClientePublico } from "../supabase/publico"
 import { urlDeArchivo } from "./archivos"
-import type { Color } from "./colores"
+import { lasQueHay, type Color } from "./colores"
 import type { Ajustes, Banner, LugarDeBanner, Producto } from "./tipos"
 
 // El panel la renueva con updateTag(TAG_CATALOGO) cada vez que guarda.
@@ -14,7 +14,8 @@ const COLUMNAS = `
 	texto_cerca, texto_partes, texto_medidas, texto_colores,
 	ancho_mm, alto_mm, profundo_mm,
 	partes(nombre, modelo, giro_x, giro_y, giro_z, altura_mm, superficie_mm2, orden),
-	combinaciones(nombre, colores, foto, orden)
+	combinaciones(nombre, colores, foto, orden),
+	fotos(archivo, ancho, alto, orden)
 ` as const
 
 const pedirProductos = (cliente: ReturnType<typeof crearClientePublico>) => cliente
@@ -23,6 +24,7 @@ const pedirProductos = (cliente: ReturnType<typeof crearClientePublico>) => clie
 	.order("orden")
 	.order("orden", { referencedTable: "partes" })
 	.order("orden", { referencedTable: "combinaciones" })
+	.order("orden", { referencedTable: "fotos" })
 
 type Fila = NonNullable<Awaited<ReturnType<typeof pedirProductos>>["data"]>[number]
 
@@ -55,7 +57,8 @@ const armar = (fila: Fila): Producto => ({
 		// La base solo acepta "#rrggbb".
 		colores: colores as Color[],
 		foto: urlDeArchivo(foto)
-	}))
+	})),
+	fotos: fila.fotos.map(({ archivo, ancho, alto }) => ({ archivo: urlDeArchivo(archivo), ancho, alto }))
 })
 
 // ---------- Público ----------
@@ -66,9 +69,13 @@ export const traerPublicados = async (): Promise<Producto[]> => {
 	cacheTag(TAG_CATALOGO)
 	cacheLife("days")
 
-	let { data, error } = await pedirProductos(crearClientePublico()).eq("publicado", true)
+	let [{ data, error }, { colores }] = await Promise.all([
+		pedirProductos(crearClientePublico()).eq("publicado", true),
+		traerAjustes()
+	])
 	if (error || !data) throw new Error("No pude traer los productos", { cause: error })
-	return data.map(armar)
+	// Una combinación con un color agotado no se muestra en ningún lado.
+	return data.map(armar).map(producto => ({ ...producto, combinaciones: lasQueHay(producto.combinaciones, colores) }))
 }
 
 export const traerBanner = async (lugar: LugarDeBanner): Promise<Banner> => {
@@ -94,9 +101,9 @@ export const traerAjustes = async (): Promise<Ajustes> => {
 	cacheTag(TAG_CATALOGO)
 	cacheLife("days")
 
-	let { data, error } = await crearClientePublico().from("ajustes").select("whatsapp, instagram, demora").single()
+	let { data, error } = await crearClientePublico().from("ajustes").select("whatsapp, instagram, demora, colores").single()
 	if (error || !data) throw new Error("No pude traer los ajustes", { cause: error })
-	return data
+	return { ...data, colores: data.colores as Color[] }
 }
 
 // ---------- Panel ----------

@@ -26,7 +26,7 @@ export type Permiso = { ruta: string, direccion: string }
 type Cliente = Awaited<ReturnType<typeof exigirAdmin>>["supabase"]
 
 const BUCKET = "catalogo"
-const MAXIMO_DE_ARCHIVOS = MAXIMO.partes + MAXIMO.combinaciones
+const MAXIMO_DE_ARCHIVOS = MAXIMO.partes + MAXIMO.combinaciones + MAXIMO.fotos
 const NO_SE_SUBIO = "No pude preparar la subida. Fijate la conexión y probá de nuevo."
 
 const OK: Resultado = { error: null }
@@ -80,7 +80,11 @@ export const guardarProducto = async (dato: unknown): Promise<Resultado & { slug
 	// Que el producto nunca apunte a un archivo que no terminó de subir.
 	let subidos = await archivosDe(supabase, producto.id)
 	if (!subidos) return { error: NO_SE_GUARDO, slug: "" }
-	let enUso = [...producto.partes.map(({ modelo }) => modelo), ...producto.combinaciones.map(({ foto }) => foto)]
+	let enUso = [
+		...producto.partes.map(({ modelo }) => modelo),
+		...producto.combinaciones.map(({ foto }) => foto),
+		...producto.fotos.map(({ archivo }) => archivo)
+	]
 	if (enUso.some(ruta => !subidos.includes(ruta))) {
 		return { error: "Se perdió un archivo en el camino. Volvé a guardar y lo subo de nuevo.", slug: "", faltanArchivos: true }
 	}
@@ -110,7 +114,8 @@ export const guardarProducto = async (dato: unknown): Promise<Resultado & { slug
 				altura_mm: altura,
 				superficie_mm2: superficie
 			})),
-			combinaciones: producto.combinaciones
+			combinaciones: producto.combinaciones,
+			fotos: producto.fotos
 		}
 	})
 	if (error || !slug) return { error: error ? explicarError(error) : NO_SE_GUARDO, slug: "" }

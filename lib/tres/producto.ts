@@ -49,6 +49,10 @@ const DESDE_ARRIBA = 480
 // Cuánto tarda en cambiar de color, en segundos.
 const PINTAR = 0.75
 
+// Un blanco puro devuelve toda la luz y se pierden las curvas: en la pieza va apenas más bajo. Y un poco frío, porque
+// la luz del estudio es cálida y si no parece crema.
+const tonoDe = (color: Color): string => color === "#ffffff" ? "#e9eaec" : color
+
 export const armarGeometria = ({ posiciones, normales, indice }: Malla): BufferGeometry => (
 	new BufferGeometry()
 		.setAttribute("position", new BufferAttribute(posiciones, 3))
@@ -155,7 +159,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[], tablet: Tablet | 
 
 	let actual = { ...POSE }
 	let objetivo = { ...POSE }
-	let tonos = mallas.map(() => new ColorDeTres(NEUTRO))
+	let tonos = mallas.map(() => new ColorDeTres(tonoDe(NEUTRO)))
 	// Cuánto subió el cambio de color, de 0 a 1.
 	let pintura = 1
 	let ancho = 1
@@ -268,7 +272,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[], tablet: Tablet | 
 			dibujar()
 		},
 		colorear: (colores: Color[], yaMismo = false) => {
-			tonos.forEach((tono, i) => tono.set(colores[i] ?? NEUTRO))
+			tonos.forEach((tono, i) => tono.set(tonoDe(colores[i] ?? NEUTRO)))
 			// El color nuevo sube de la base a la punta.
 			mallas.forEach(({ material }, i) => {
 				anteriores[i].value.copy(material.color)
@@ -294,10 +298,12 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[], tablet: Tablet | 
 			despertar()
 		},
 		// Dónde cae en el canvas un punto de la pieza, en px. En mm: X a la derecha, Y desde la base, Z al frente.
-		// No acompaña el giro, porque sirve para las líneas de las medidas.
+		// Acompaña el giro. "cerca" crece cuanto más cerca de la cámara está.
 		proyectar: (x: number, y: number, z = 0) => {
-			let punto = new Vector3(x, y, z).multiplyScalar(escala).project(camara)
-			return { x: ((punto.x + 1) / 2) * ancho, y: ((1 - punto.y) / 2) * altoDeCuadro }
+			let punto = new Vector3(x, y, z).multiplyScalar(escala).applyEuler(pieza.rotation)
+			let cerca = punto.z
+			punto.project(camara)
+			return { x: ((punto.x + 1) / 2) * ancho, y: ((1 - punto.y) / 2) * altoDeCuadro, cerca }
 		},
 		// Lo mismo para una parte, siguiéndola cuando se separa: sus dos costados y el medio a lo alto.
 		proyectarParte: (i: number) => {
@@ -327,7 +333,7 @@ export const crearEscenaDeProducto = (partes: ParteEnEscena[], tablet: Tablet | 
 			pintado.value = Infinity
 			ancho = FOTO.ancho
 			altoDeCuadro = FOTO.alto
-			mallas.forEach(({ material }, i) => material.color.set(colores[i] ?? NEUTRO))
+			mallas.forEach(({ material }, i) => material.color.set(tonoDe(colores[i] ?? NEUTRO)))
 			render.setPixelRatio(1)
 			render.setSize(ancho, altoDeCuadro, false)
 			dibujar()

@@ -1,26 +1,97 @@
 .colores {
+	display: grid;
+	gap: clamp(0.5rem, 1.6svh, 1.25rem);
+	pointer-events: auto;
+}
+
+/* ---------- Qué parte ---------- */
+
+.partes {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.25rem;
-	margin-left: -0.35rem;
+	gap: 0.5rem;
+}
+
+.parte {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	min-height: 2.5rem;
+	padding: 0 1rem 0 0.75rem;
+	border: 1px solid rgb(0 0 0 / 0.18);
+	border-radius: 99px;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition: border-color 150ms ease-out;
+}
+
+.parte:hover,
+.parte:has(:checked) {
+	border-color: var(--tinta-web);
+}
+
+.parte:has(:checked) {
+	box-shadow: inset 0 0 0 1px var(--tinta-web);
+}
+
+.parte:has(:focus-visible) {
+	outline: 2px solid var(--tinta-web);
+	outline-offset: 3px;
+}
+
+.punto {
+	width: 1rem;
+	height: 1rem;
+	border-radius: 50%;
+	background: var(--color);
+	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+}
+
+/* ---------- Los colores ---------- */
+
+/* En el celu entran de a diez: son tres renglones y la pieza se sigue viendo entera. */
+.muestras {
+	display: grid;
+	grid-template-columns: repeat(10, minmax(0, 1fr));
+	max-width: 30rem;
+	margin-inline: -0.3rem;
+}
+
+.nombre {
+	grid-column: 1 / -1;
+	padding: 0 0.3rem 0.35rem;
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+.nombre span {
+	color: var(--gris);
+	font-weight: 400;
 }
 
 .opcion {
-	display: flex;
-	align-items: center;
-	padding: 0.35rem;
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+	padding: 14%;
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 }
 
+.opcion[data-agotado] {
+	cursor: not-allowed;
+}
+
 .muestra {
-	flex: none;
-	width: 2.25rem;
-	height: 2.25rem;
+	position: relative;
+	overflow: clip;
+	width: 100%;
+	aspect-ratio: 1;
 	border-radius: 50%;
-	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+	background: var(--color);
+	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.16);
 	outline: 2px solid transparent;
-	outline-offset: 3px;
+	outline-offset: 2px;
 	transition: outline-color 150ms ease-out;
 }
 
@@ -32,47 +103,33 @@
 	outline: 4px solid var(--tinta-web);
 }
 
-.elegida {
-	flex-basis: 100%;
-	padding-left: 0.35rem;
-	font-weight: 500;
-	line-height: 1.2;
+/* Agotado: apagado y con una raya que lo cruza. */
+.opcion[data-agotado] .muestra {
+	background: color-mix(in srgb, var(--color) 55%, var(--muro));
 }
 
-.nombre {
+.opcion[data-agotado] .muestra::after {
+	content: "";
 	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
+	inset: 0;
+	/* Oscura con los bordes claros: así se ve sobre cualquier color. */
+	background: linear-gradient(
+		to bottom right,
+		transparent calc(50% - 1.6px),
+		var(--muro) calc(50% - 1.6px) calc(50% - 0.6px),
+		rgb(0 0 0 / 0.6) calc(50% - 0.6px) calc(50% + 0.6px),
+		var(--muro) calc(50% + 0.6px) calc(50% + 1.6px),
+		transparent calc(50% + 1.6px)
+	);
 }
 
-/* Con lugar, y si no son un montón, van una abajo de la otra y con nombre. */
-@media (min-aspect-ratio: 1/1) and (min-height: 35rem) {
-	.colores:not([data-muchas]) {
-		flex-direction: column;
-		align-items: flex-start;
+/* Celular acostado. */
+@media (min-aspect-ratio: 1/1) and (max-height: 35rem) {
+	.parte {
+		min-height: 2rem;
+	}
 
-		.elegida {
-			display: none;
-		}
-
-		.nombre {
-			position: static;
-			width: auto;
-			height: auto;
-			padding-left: 1rem;
-			color: var(--gris);
-			clip-path: none;
-			font-size: 1.125rem;
-			white-space: normal;
-			transition: color 150ms ease-out;
-		}
-
-		.opcion:has(:checked) .nombre,
-		.opcion:hover .nombre {
-			color: var(--tinta-web);
-		}
+	.muestras {
+		max-width: 17rem;
 	}
 }

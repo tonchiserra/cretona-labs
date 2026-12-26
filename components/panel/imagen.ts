@@ -5,8 +5,9 @@ const PESO_MAXIMO = 5 * 1024 * 1024
 // Se baja de a poco solo si hace falta: a 2400 px casi siempre alcanza con la primera.
 const CALIDADES = [0.86, 0.76, 0.64, 0.5]
 
-// Achica la imagen y la pasa a WebP, sin que salga del navegador.
-export const prepararImagen = async (archivo: File): Promise<Blob> => {
+// Achica la imagen y la pasa a WebP, sin que salga del navegador. De paso se pierden los datos que guarda el celular,
+// como dónde se sacó la foto.
+export const prepararImagen = async (archivo: File): Promise<{ imagen: Blob, ancho: number, alto: number }> => {
 	let original = await createImageBitmap(archivo).catch(() => {
 		throw new ErrorDelPanel("No pude abrir esa imagen. Probá con un JPG, un PNG o un WebP.")
 	})
@@ -22,7 +23,7 @@ export const prepararImagen = async (archivo: File): Promise<Blob> => {
 	for (let calidad of CALIDADES) {
 		let imagen = await new Promise<Blob | null>(lista => { lienzo.toBlob(lista, "image/webp", calidad) })
 		if (imagen?.type !== "image/webp") throw new ErrorDelPanel("Este navegador no puede preparar la imagen. Cargala desde Chrome en la compu.")
-		if (imagen.size <= PESO_MAXIMO) return imagen
+		if (imagen.size <= PESO_MAXIMO) return { imagen, ancho: lienzo.width, alto: lienzo.height }
 	}
 	throw new ErrorDelPanel("Esa imagen pesa más de 5 MB incluso achicada. Probá con otra.")
 }

@@ -12,18 +12,18 @@ const enVariables = (caja: Caja, sufijo: string) => Object.fromEntries(
 
 type Props = {
 	id: IdDeEscena
-	// Otra foto en lugar de la de la combinación elegida.
+	// Otra foto en lugar de la que va con los colores elegidos.
 	otraFoto?: { src: string, alt: string }
 	children: ReactNode
 }
 
 // Una escena: la foto de la pieza por si no hay 3D y, por al lado, el contenido.
 const Escena = ({ id, otraFoto, children }: Props) => {
-	let { nombre, slug, combinaciones, elegida, guion, girar } = useProductoEnEscena()
+	let { nombre, slug, comoQuedo, foto: propia, guion, girar } = useProductoEnEscena()
 	let desde = useRef<number>(null)
 	let i = guion.findIndex(escena => escena.id === id)
 	let { dura, lado, ancha, angosta } = guion[i]
-	let combinacion = combinaciones[elegida]
+	let src = otraFoto?.src ?? propia
 	let esPortada = id === "portada"
 
 	let agarrar = ({ clientX, currentTarget, pointerId }: PointerEvent) => {
@@ -37,15 +37,15 @@ const Escena = ({ id, otraFoto, children }: Props) => {
 	}
 	let soltar = () => { desde.current = null }
 
-	let foto = (otraFoto || combinacion) && (
+	let foto = src && (
 		<Image
-			src={otraFoto?.src ?? combinacion.foto}
-			alt={otraFoto ? otraFoto.alt : esPortada ? `${nombre}${combinaciones.length > 1 ? `, ${combinacion.nombre}` : ""}` : ""}
+			src={src}
+			alt={otraFoto ? otraFoto.alt : esPortada ? [nombre, comoQuedo].filter(Boolean).join(", ") : ""}
 			width={FOTO.ancho}
 			height={FOTO.alto}
 			unoptimized
 			draggable={false}
-			// La de la combinación es el mismo archivo en todas las escenas: se baja una sola vez.
+			// La propia es el mismo archivo en todas las escenas: se baja una sola vez.
 			loading={otraFoto ? "lazy" : "eager"}
 			fetchPriority={esPortada ? "high" : "auto"}
 			className={styles.foto}

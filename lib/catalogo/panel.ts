@@ -1,7 +1,7 @@
 // Las reglas de lo que se carga en el panel. Las usan el formulario, para avisar antes de subir nada, y las
 // acciones del servidor, que no confían en lo que mandó el navegador.
-import { esColor, nombreDeColor, type Color } from "./colores.ts"
-import type { Ajustes, Banner, LugarDeBanner, Medidas, Textos } from "./tipos"
+import { esColor, FILAMENTOS, LARGO_DE_COMBINACION, type Color } from "./colores.ts"
+import type { Ajustes, Banner, Foto, LugarDeBanner, Medidas, Textos } from "./tipos"
 
 export type ProductoParaGuardar = {
 	id: string
@@ -14,6 +14,7 @@ export type ProductoParaGuardar = {
 	medidas: Medidas | null
 	partes: { nombre: string, modelo: string, giro: [number, number, number], altura: number, superficie: number }[]
 	combinaciones: { nombre: string, colores: Color[], foto: string }[]
+	fotos: Foto[]
 }
 
 export type BannerParaGuardar = Omit<Banner, "imagen"> & {
@@ -27,7 +28,7 @@ export const LARGO = {
 	frase: 120,
 	texto: 280,
 	parte: 40,
-	combinacion: 60,
+	combinacion: LARGO_DE_COMBINACION,
 	titulo: 60,
 	acento: 60,
 	boton: 30,
@@ -35,7 +36,7 @@ export const LARGO = {
 	alt: 160,
 	demora: 80
 }
-export const MAXIMO = { partes: 10, combinaciones: 20, precio: 999_999_999, altura: 2000 }
+export const MAXIMO = { partes: 10, combinaciones: 20, fotos: 20, precio: 999_999_999, altura: 2000 }
 
 export const TEXTOS = ["cerca", "partes", "medidas", "colores"] as const satisfies (keyof Textos)[]
 const LUGARES: LugarDeBanner[] = ["principal", "secundario"]
@@ -50,32 +51,20 @@ export const esUuid = (valor: unknown): valor is string => typeof valor === "str
 
 // ---------- Producto ----------
 
-// "Crema con pie bordó": lo que mejor queda en el mensaje de WhatsApp. Manda la parte más grande.
-export const nombreSugerido = (partes: { nombre: string, superficie: number }[], colores: Color[]): string => {
-	if (partes.length === 0) return ""
-	let principal = partes.reduce((grande, { superficie }, i) => superficie > partes[grande].superficie ? i : grande, 0)
-	let minuscula = (texto: string) => texto.toLocaleLowerCase("es-AR")
-	let otras = partes
-		.map(({ nombre }, i) => ({ nombre: minuscula(nombre.trim() || `parte ${i + 1}`), color: colores[i], i }))
-		.filter(({ color, i }) => i !== principal && color !== colores[principal])
-		.map(({ nombre, color }) => `${nombre} ${minuscula(nombreDeColor(color))}`)
-	let entero = [nombreDeColor(colores[principal]), otras.length > 0 && `con ${new Intl.ListFormat("es-AR").format(otras)}`].filter(Boolean).join(" ")
-	return entero.slice(0, LARGO.combinacion).trim()
-}
-
 // "campo" dice a qué parte del formulario hay que ir a arreglarlo.
 export type Problema = { campo: string, mensaje: string }
 
 type ParaRevisar = Pick<ProductoParaGuardar, "nombre" | "frase" | "precio" | "precioAnterior" | "publicado" | "textos"> & {
 	partes: Pick<ProductoParaGuardar["partes"][number], "nombre" | "altura">[]
 	combinaciones: Pick<ProductoParaGuardar["combinaciones"][number], "nombre" | "colores">[]
+	fotos: unknown[]
 }
 
 const hasta = (texto: string, largo: number) => texto.length <= largo
 
 const ANTERIOR_MAYOR = "El precio anterior tiene que ser mayor que el precio. Si no hay oferta, dejalo vacío."
 
-export const revisarProducto = ({ nombre, frase, precio, precioAnterior, publicado, textos, partes, combinaciones }: ParaRevisar): Problema | null => {
+export const revisarProducto = ({ nombre, frase, precio, precioAnterior, publicado, textos, partes, combinaciones, fotos }: ParaRevisar): Problema | null => {
 	if (!nombre || !hasta(nombre, LARGO.nombre)) return { campo: "nombre", mensaje: `Ponele un nombre, de hasta ${LARGO.nombre} letras.` }
 	if (!hasta(frase, LARGO.frase)) return { campo: "frase", mensaje: `La frase va en hasta ${LARGO.frase} letras. Acortala un poco.` }
 	if (precio !== null && !(precio > 0 && precio <= MAXIMO.precio)) {
@@ -98,6 +87,8 @@ export const revisarProducto = ({ nombre, frase, precio, precioAnterior, publica
 		if (!deLaCombinacion || !hasta(deLaCombinacion, LARGO.combinacion)) return { campo: `combinacion-${i}`, mensaje: `El nombre de la combinación va en hasta ${LARGO.combinacion} letras.` }
 		if (colores.length !== partes.length || colores.length === 0) return { campo: `combinacion-${i}`, mensaje: "Cada combinación necesita un color por parte." }
 	}
+
+	if (fotos.length > MAXIMO.fotos) return { campo: "fotos", mensaje: `Un producto puede tener hasta ${MAXIMO.fotos} fotos reales. Sacá alguna.` }
 
 	if (!publicado) return null
 	if (partes.length === 0) return { campo: "partes", mensaje: "Para publicarlo falta la pieza. Subí el STL." }
@@ -135,6 +126,14 @@ const leerCombinacion = (id: string) => (dato: unknown): ProductoParaGuardar["co
 	return [{ nombre: nombre.trim(), colores, foto }]
 }
 
+const esLado = (valor: unknown): valor is number => Number.isInteger(valor) && Number(valor) > 0 && Number(valor) <= 10_000
+
+const leerFoto = (id: string) => (dato: unknown): Foto[] => {
+	if (!esObjeto(dato)) return []
+	let { archivo, ancho, alto } = dato
+	return esArchivoDe(id, archivo, "webp") && esLado(ancho) && esLado(alto) ? [{ archivo, ancho, alto }] : []
+}
+
 const leerMedidas = (dato: unknown): Medidas | null => {
 	if (!esObjeto(dato)) return null
 	let { ancho, alto, profundo } = dato
@@ -146,13 +145,13 @@ const leerMedidas = (dato: unknown): Medidas | null => {
 // Lo que llega del navegador puede ser cualquier cosa. Devuelve null si no tiene la forma de un producto.
 export const leerProducto = (dato: unknown): ProductoParaGuardar | null => {
 	if (!esObjeto(dato)) return null
-	let { id, nombre, frase, precio, precioAnterior, publicado, textos, medidas, partes, combinaciones } = dato
+	let { id, nombre, frase, precio, precioAnterior, publicado, textos, medidas, partes, combinaciones, fotos } = dato
 	if (!esUuid(id) || !esTexto(nombre) || !esTexto(frase) || typeof publicado !== "boolean") return null
 	if (precio !== null && !esNumero(precio)) return null
 	if (precioAnterior !== null && !esNumero(precioAnterior)) return null
 	if (!esObjeto(textos) || !TEXTOS.every(clave => esTexto(textos[clave]))) return null
-	if (!Array.isArray(partes) || !Array.isArray(combinaciones)) return null
-	if (partes.length > MAXIMO.partes || combinaciones.length > MAXIMO.combinaciones) return null
+	if (!Array.isArray(partes) || !Array.isArray(combinaciones) || !Array.isArray(fotos)) return null
+	if (partes.length > MAXIMO.partes || combinaciones.length > MAXIMO.combinaciones || fotos.length > MAXIMO.fotos) return null
 
 	let producto: ProductoParaGuardar = {
 		id,
@@ -169,9 +168,10 @@ export const leerProducto = (dato: unknown): ProductoParaGuardar | null => {
 		},
 		medidas: leerMedidas(medidas),
 		partes: partes.flatMap(leerParte(id)),
-		combinaciones: combinaciones.flatMap(leerCombinacion(id))
+		combinaciones: combinaciones.flatMap(leerCombinacion(id)),
+		fotos: fotos.flatMap(leerFoto(id))
 	}
-	let completo = producto.partes.length === partes.length && producto.combinaciones.length === combinaciones.length
+	let completo = producto.partes.length === partes.length && producto.combinaciones.length === combinaciones.length && producto.fotos.length === fotos.length
 	return completo && (partes.length === 0 || producto.medidas) ? producto : null
 }
 
@@ -240,7 +240,7 @@ export const leerInstagram = (texto: string): string | null => {
 }
 
 export const leerAjustes = (dato: unknown): { ajustes: Ajustes, problema: null } | { ajustes: null, problema: Problema } => {
-	let { whatsapp, instagram, demora } = esObjeto(dato) ? dato : {}
+	let { whatsapp, instagram, demora, colores } = esObjeto(dato) ? dato : {}
 	let numero = esTexto(whatsapp) ? leerWhatsapp(whatsapp) : null
 	if (numero === null) {
 		return { ajustes: null, problema: { campo: "whatsapp", mensaje: "Ese número no parece un celular. Poné el código de área y el número, por ejemplo 3476 123456." } }
@@ -252,7 +252,13 @@ export const leerAjustes = (dato: unknown): { ajustes: Ajustes, problema: null }
 	if (!esTexto(demora) || !hasta(demora.trim(), LARGO.demora)) {
 		return { ajustes: null, problema: { campo: "demora", mensaje: `La demora va en hasta ${LARGO.demora} letras.` } }
 	}
-	return { ajustes: { whatsapp: numero, instagram: usuario, demora: demora.trim() }, problema: null }
+	let marcados = Array.isArray(colores) ? colores : null
+	if (!marcados?.every(color => FILAMENTOS.some(filamento => filamento.color === color))) {
+		return { ajustes: null, problema: { campo: "colores", mensaje: "Uno de los colores no está en la lista. Recargá la página y marcalos de nuevo." } }
+	}
+	// Siempre en el orden de la lista y sin repetir.
+	let hay = FILAMENTOS.map(({ color }) => color).filter(color => marcados.includes(color))
+	return { ajustes: { whatsapp: numero, instagram: usuario, demora: demora.trim(), colores: hay }, problema: null }
 }
 
 // ---------- Errores de la base ----------
@@ -280,6 +286,7 @@ const EXPLICACIONES: [string, string][] = [
 	["combinaciones_colores_validos", "Uno de los colores no se entiende. Elegilo de nuevo."],
 	["combinaciones_nombre_largo", `El nombre de la combinación va en hasta ${LARGO.combinacion} letras.`],
 	["combinaciones_", "No pude guardar una combinación. Revisá sus colores y volvé a guardar."],
+	["fotos_", "No pude guardar una de las fotos reales. Sacala y volvé a subirla."],
 	["banners_enlace_valido", "El enlace empieza con / si es de esta web o con https:// si es de otra."],
 	["banners_boton_con_enlace", "El botón y el enlace van juntos: completá los dos o dejá los dos vacíos."],
 	["banners_", "Hay un texto del banner demasiado largo. Acortalo y volvé a guardar."],

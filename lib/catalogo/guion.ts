@@ -129,23 +129,25 @@ export const armarGuion = ({ partes, enUso = false, conMedidas, conColores }: Da
 		conMedidas && {
 			id: "medidas",
 			dura: 0.6,
-			ancha: { x: 0.7, y: 0.5, alto: 0.98 },
-			angosta: { x: 0.54, y: 0.67, ancho: 1.05, alto: 0.64 },
-			// De frente y a la altura del ojo: así las líneas coinciden con los bordes.
-			tomas: [{ en: 0, giro: 0, altura: 0 }]
+			ancha: { x: 0.7, y: 0.5, ancho: 0.5, alto: 0.98 },
+			// Con lugar a los costados para las líneas y sus números.
+			angosta: { x: 0.49, y: 0.64, ancho: 0.95, alto: 0.6 },
+			// De costado y un poco desde arriba: así se ven los tres lados que se miden.
+			tomas: [{ en: 0, giro: POSE.giro, altura: 0.32 }]
 		},
 		conColores && {
 			id: "colores",
 			dura: 0.6,
-			angosta: { x: 0.5, y: 0.545, ancho: 1.2, alto: 0.62 },
-			tomas: [{ en: 0, giro: POSE.giro }]
+			// Entre el texto y los colores, que ocupan todo el renglón de abajo.
+			angosta: { x: 0.5, y: 0.5, ancho: 1.1, alto: 0.52 },
+			tomas: [{ en: 0, giro: POSE.giro, altura: POSE.altura }]
 		},
 		{
 			id: "cierre",
 			// Acá está el botón para pedir: se queda quieto un rato.
 			dura: 0.6,
 			angosta: { x: 0.5, y: 0.775, ancho: 1.1, alto: 0.52 },
-			tomas: [{ en: 0, giro: POSE.giro }]
+			tomas: [{ en: 0, giro: POSE.giro, altura: POSE.altura }]
 		}
 	]
 

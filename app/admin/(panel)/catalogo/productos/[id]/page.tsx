@@ -22,13 +22,13 @@ const FichaCargada = async ({ params }: Pick<Props, "params">) => {
 	await exigirAdmin()
 	if (id !== "nuevo" && !esUuid(id)) notFound()
 
-	let [producto, { whatsapp }] = await Promise.all([id === "nuevo" ? null : traerProductoDelPanel(id), traerAjustes()])
+	let [producto, { whatsapp, colores }] = await Promise.all([id === "nuevo" ? null : traerProductoDelPanel(id), traerAjustes()])
 	if (id !== "nuevo" && !producto) notFound()
 
 	return (
 		<>
 			<h1 className="oculto">{producto ? `Ficha de ${producto.nombre}` : "Nuevo producto"}</h1>
-			<DeNuevo><Ficha producto={producto} hayWhatsapp={whatsapp !== ""} /></DeNuevo>
+			<DeNuevo><Ficha producto={producto} hayWhatsapp={whatsapp !== ""} disponibles={colores} /></DeNuevo>
 		</>
 	)
 }

@@ -1,0 +1,49 @@
+.lista {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+	gap: 1rem 0.75rem;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Todas del mismo tamaño para ordenarlas cómodo. En la web salen enteras. */
+.lista img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	border-radius: var(--radio);
+	background: var(--crema);
+	object-fit: cover;
+}
+
+.controles {
+	display: flex;
+	gap: 0 1.1rem;
+}
+
+.controles button {
+	min-height: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+
+.problema {
+	padding: 0.7rem 1.1rem;
+	border-radius: 14px;
+	background: var(--coral);
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+@media (hover: hover) {
+	.controles button:hover {
+		color: var(--petroleo);
+	}
+}

@@ -41,6 +41,7 @@ export type Database = {
     Tables: {
       ajustes: {
         Row: {
+          colores: string[]
           demora: string
           id: boolean
           instagram: string
@@ -48,12 +49,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          colores?: string[]
           demora?: string
           id?: boolean
           instagram?: string
           whatsapp?: string
         }
         Update: {
+          colores?: string[]
           demora?: string
           id?: boolean
           instagram?: string
@@ -173,6 +176,42 @@ export type Database = {
           vida_util_horas?: number
         }
         Relationships: []
+      }
+      fotos: {
+        Row: {
+          alto: number
+          ancho: number
+          archivo: string
+          id: string
+          orden: number
+          producto_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alto: number
+          ancho: number
+          archivo: string
+          id?: string
+          orden: number
+          producto_id: string
+        }
+        Update: {
+          alto?: number
+          ancho?: number
+          archivo?: string
+          id?: string
+          orden?: number
+          producto_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fotos_producto_id_fkey"
+            columns: ["producto_id"]
+            isOneToOne: false
+            referencedRelation: "productos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       movimientos: {
         Row: {

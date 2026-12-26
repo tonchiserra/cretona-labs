@@ -2,12 +2,12 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
 	explicarError,
+	leerAjustes,
 	leerBanner,
 	leerInstagram,
 	leerProducto,
 	leerWhatsapp,
 	mostrarWhatsapp,
-	nombreSugerido,
 	NO_SE_GUARDO,
 	revisarBanner,
 	revisarProducto,
@@ -28,11 +28,13 @@ const PRODUCTO: ProductoParaGuardar = {
 	textos: { cerca: "", partes: "", medidas: "", colores: "" },
 	medidas: { ancho: 10, alto: 20, profundo: 10 },
 	partes: [{ nombre: "Pie", modelo: `productos/${ID}/${ARCHIVO}.glb`, giro: [0, 3, 1], altura: 0, superficie: 900 }],
-	combinaciones: [{ nombre: "Naranja", colores: ["#e8622c"], foto: `productos/${ID}/${ARCHIVO}.webp` }]
+	combinaciones: [{ nombre: "Naranja", colores: ["#e8622c"], foto: `productos/${ID}/${ARCHIVO}.webp` }],
+	fotos: [{ archivo: `productos/${ID}/${ARCHIVO}.webp`, ancho: 2400, alto: 1800 }]
 }
 
 const con = (cambios: object) => ({ ...structuredClone(PRODUCTO), ...cambios })
 const conParte = (cambios: object) => con({ partes: [{ ...PRODUCTO.partes[0], ...cambios }] })
+const conFoto = (cambios: object) => con({ fotos: [{ ...PRODUCTO.fotos[0], ...cambios }] })
 const conCombinacion = (cambios: object) => con({ combinaciones: [{ ...PRODUCTO.combinaciones[0], ...cambios }] })
 
 test("un producto bien armado pasa entero", () => {
@@ -62,7 +64,13 @@ test("lo que no tiene forma de producto se rechaza", () => {
 		conParte({ giro: [0, 0] }),
 		conParte({ superficie: -1 }),
 		conCombinacion({ foto: "https://otro.sitio/foto.webp" }),
-		conCombinacion({ colores: ["coral"] })
+		conCombinacion({ colores: ["coral"] }),
+		con({ fotos: undefined }),
+		con({ fotos: Array(21).fill(PRODUCTO.fotos[0]) }),
+		conFoto({ archivo: `productos/${OTRO}/${ARCHIVO}.webp` }),
+		conFoto({ archivo: `productos/${ID}/${ARCHIVO}.glb` }),
+		conFoto({ ancho: 0 }),
+		conFoto({ alto: 10.5 })
 	]
 	malos.forEach(malo => assert.equal(leerProducto(malo), null, JSON.stringify(malo)))
 })
@@ -85,16 +93,6 @@ test("cada problema lleva al campo que hay que arreglar", () => {
 	assert.equal(revisarProducto(conCombinacion({ colores: ["#e8622c", "#e8622c"] }))?.campo, "combinacion-0")
 })
 
-test("el nombre sugerido arranca por la parte más grande", () => {
-	let pie = { nombre: "Pie", superficie: 10 }
-	let pantalla = { nombre: "Pantalla", superficie: 90 }
-	assert.equal(nombreSugerido([pantalla], ["#2a4a9a"]), "Azul")
-	assert.equal(nombreSugerido([pie, pantalla], ["#f3ead6", "#e8622c"]), "Naranja con pie crema")
-	assert.equal(nombreSugerido([pie, pantalla], ["#e8622c", "#e8622c"]), "Naranja")
-	assert.equal(nombreSugerido([pie, pantalla, { nombre: "Tapa", superficie: 5 }], ["#f3ead6", "#e8622c", "#2a4a9a"]), "Naranja con pie crema y tapa azul")
-	assert.equal(nombreSugerido([], []), "")
-})
-
 test("el WhatsApp se entiende como lo escriba cada uno", () => {
 	let iguales = ["3476 123456", "03476 15 123456", "3476 15-12-3456", "+54 9 3476 12-3456", "54 3476 123456", "5493476123456", "0054 9 3476 123456", "9 3476 123456"]
 	iguales.forEach(escrito => assert.equal(leerWhatsapp(escrito), "5493476123456", escrito))
@@ -115,6 +113,13 @@ test("el Instagram se entiende con arroba o como link", () => {
 	assert.equal(leerInstagram("https://www.instagram.com/cretonalabs/?hl=es"), "cretonalabs")
 	assert.equal(leerInstagram(""), "")
 	assert.equal(leerInstagram("cretona labs"), null)
+})
+
+test("los colores que hay salen de la lista, sin repetir y en su orden", () => {
+	let leer = (colores: unknown) => leerAjustes({ whatsapp: "", instagram: "", demora: "", colores })
+	assert.deepEqual(leer(["#0056b8", "#ffffff", "#0056b8"]).ajustes?.colores, ["#ffffff", "#0056b8"])
+	assert.deepEqual(leer([]).ajustes?.colores, [])
+	for (let malo of [undefined, "#ffffff", ["#123456"], ["red"], [null]]) assert.equal(leer(malo).problema?.campo, "colores", JSON.stringify(malo))
 })
 
 test("un banner solo enlaza a esta web o a https", () => {
