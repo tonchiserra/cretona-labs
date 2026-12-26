@@ -230,6 +230,7 @@ test.describe("navegador", () => {
 		for (let ruta of ["/admin", "/admin/cotizador"]) {
 			let headers = (await page.goto(ruta))!.headers()
 			expect(headers["content-security-policy"], ruta).toContain("frame-ancestors 'none'")
+			expect(headers["content-security-policy"], ruta).toMatch(/connect-src 'self' https:\/\/\S+\.supabase\.co;/)
 			expect(headers["x-frame-options"], ruta).toBe("DENY")
 			expect(headers["x-content-type-options"], ruta).toBe("nosniff")
 			expect(headers["referrer-policy"], ruta).toBe("strict-origin-when-cross-origin")

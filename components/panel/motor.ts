@@ -1,19 +1,11 @@
 // Todo lo que necesita Three.js, en un solo archivo que se pide aparte: la ficha se ve y se puede escribir
 // antes de que cargue.
-import { BufferAttribute, BufferGeometry } from "three"
+import type { BufferGeometry } from "three"
 import type { Color } from "@/lib/catalogo/colores"
-import type { Malla } from "@/lib/tres/glb"
 import { crearEscenaDeProducto, type ParteEnEscena } from "@/lib/tres/producto"
 import type { Terna } from "@/lib/tres/stl-armado"
 
-export { cargarModelo, crearEscenaDeProducto } from "@/lib/tres/producto"
-
-export const armarGeometria = ({ posiciones, normales, indice }: Malla): BufferGeometry => (
-	new BufferGeometry()
-		.setAttribute("position", new BufferAttribute(posiciones, 3))
-		.setAttribute("normal", new BufferAttribute(normales, 3))
-		.setIndex(new BufferAttribute(indice, 1))
-)
+export { armarGeometria, cargarModelo, crearEscenaDeProducto } from "@/lib/tres/producto"
 
 export const medirGeometria = (geometria: BufferGeometry): Terna => {
 	geometria.computeBoundingBox()

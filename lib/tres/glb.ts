@@ -1,4 +1,4 @@
-// Escribe una malla como GLB. Lo usan el panel, al subir un STL, y scripts/ejemplos.mjs.
+// Escribe y lee una malla como GLB. La escriben el panel, al subir un STL, y scripts/ejemplos.mjs.
 // Las medidas van en milímetros y con Y para arriba, no en metros como sugiere el formato.
 export type Malla = {
 	posiciones: Float32Array
@@ -77,4 +77,33 @@ export const escribirGlb = ({ posiciones, normales, indice }: Malla): Uint8Array
 	}, bin + 8)
 
 	return archivo
+}
+
+const FIRMA = 0x46546c67
+const ENCABEZADOS = 28
+
+// Lee solo los que salen de escribirGlb. Un GLB cualquiera puede mandar a buscar un archivo a otra dirección, o
+// decir que trae más de lo que trae: acá se le creen dos números, y tienen que dar justo con lo que pesa.
+export const leerGlb = (archivo: ArrayBuffer): Malla => {
+	let vista = new DataView(archivo)
+	let largoJson = archivo.byteLength > ENCABEZADOS && vista.getUint32(0, true) === FIRMA ? vista.getUint32(12, true) : Infinity
+	let desde = ENCABEZADOS + largoJson
+	if (desde >= archivo.byteLength) throw new Error("Este archivo no es un modelo del panel.")
+
+	let json = JSON.parse(new TextDecoder().decode(archivo.slice(20, 20 + largoJson)))
+	let [vertices, esquinas] = [json.accessors?.[0]?.count, json.accessors?.[2]?.count]
+	let corto = vertices < 65536
+	let desdeIndices = desde + vertices * 24
+	let hasta = desdeIndices + esquinas * (corto ? 2 : 4)
+	let sano = [vertices, esquinas].every(cuantos => Number.isInteger(cuantos) && cuantos > 0) && esquinas % 3 === 0
+	if (!sano || completar(hasta - desde) !== archivo.byteLength - desde) throw new Error("Este modelo no mide lo que dice.")
+
+	let indices = archivo.slice(desdeIndices, hasta)
+	let indice = corto ? Uint32Array.from(new Uint16Array(indices)) : new Uint32Array(indices)
+	if (indice.some(vertice => vertice >= vertices)) throw new Error("Este modelo usa puntos que no trae.")
+	return {
+		posiciones: new Float32Array(archivo.slice(desde, desde + vertices * 12)),
+		normales: new Float32Array(archivo.slice(desde + vertices * 12, desdeIndices)),
+		indice
+	}
 }

@@ -2,6 +2,8 @@
 // muestra mientras cargás el STL y le saca las fotos. Se carga aparte, después de que la página ya se ve.
 import {
 	Box3,
+	BufferAttribute,
+	BufferGeometry,
 	Color as ColorDeTres,
 	DoubleSide,
 	Group,
@@ -14,14 +16,13 @@ import {
 	Scene,
 	ShadowMaterial,
 	Vector3,
-	WebGLRenderer,
-	type BufferGeometry
+	WebGLRenderer
 } from "three"
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import { NEUTRO, type Color } from "../catalogo/colores"
 import { FOTO, POSE, SEPARACION, type Estado } from "../catalogo/guion"
 import type { Tablet } from "../catalogo/enUso"
 import type { Medidas, Parte } from "../catalogo/tipos"
+import { leerGlb, type Malla } from "./glb"
 import { ponerLucesDeEstudio } from "./luces"
 import { crearTablet } from "./tablet"
 
@@ -48,9 +49,17 @@ const DESDE_ARRIBA = 480
 // Cuánto tarda en cambiar de color, en segundos.
 const PINTAR = 0.75
 
+export const armarGeometria = ({ posiciones, normales, indice }: Malla): BufferGeometry => (
+	new BufferGeometry()
+		.setAttribute("position", new BufferAttribute(posiciones, 3))
+		.setAttribute("normal", new BufferAttribute(normales, 3))
+		.setIndex(new BufferAttribute(indice, 1))
+)
+
 export const cargarModelo = async (url: string): Promise<BufferGeometry> => {
-	let { scene } = await new GLTFLoader().loadAsync(url)
-	return (scene.children[0] as Mesh).geometry
+	let respuesta = await fetch(url)
+	if (!respuesta.ok) throw new Error(`No pude bajar el modelo: ${respuesta.status}`)
+	return armarGeometria(leerGlb(await respuesta.arrayBuffer()))
 }
 
 // Una copia girada, centrada y apoyada a su altura.

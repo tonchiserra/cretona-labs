@@ -10,14 +10,12 @@ import {
 	PerspectiveCamera,
 	Scene,
 	Vector3,
-	type Camera,
-	type Mesh
+	type Camera
 } from "three"
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import type { Color } from "@/lib/catalogo/colores"
 import type { Parte } from "@/lib/catalogo/tipos"
 import { ponerLucesDeEstudio } from "@/lib/tres/luces"
-import { acomodar, AIRE, CAMPO, POSE, TAMANIO } from "@/lib/tres/producto"
+import { acomodar, AIRE, CAMPO, cargarModelo, POSE, TAMANIO } from "@/lib/tres/producto"
 
 type Medida = { width: number, height: number }
 
@@ -25,13 +23,9 @@ type Medida = { width: number, height: number }
 const DOBLE = 2
 const SOMBRA = 1024
 const EXPOSICION = 1.02
-
-const cargar = async (url: string) => {
-	let respuesta = await fetch(url)
-	if (!respuesta.ok) throw new Error(`No pude bajar el modelo: ${respuesta.status}`)
-	let { scene } = await new GLTFLoader().parseAsync(await respuesta.arrayBuffer(), "")
-	return (scene.children[0] as Mesh).geometry
-}
+// Píxeles que se recorren como mucho, contando los que se pisan. La pieza más exigente de hoy usa 50 millones; con
+// caras enormes repetidas miles de veces, el servidor quedaría trabado varios minutos.
+const TRABAJO_MAXIMO = 400_000_000
 
 type Triangulos = { puntos: Float32Array, normales: Float32Array, indice: Uint32Array }
 
@@ -49,21 +43,22 @@ const juntar = (geometrias: ReturnType<typeof acomodar>[]) => {
 	let puntos = new Float32Array(vertices * 3)
 	let normales = new Float32Array(vertices * 3)
 	let partes = new Uint8Array(vertices)
-	let indices: number[][] = []
+	let indice = new Uint32Array(geometrias.reduce((total, geometria) => total + geometria.getIndex()!.count, 0))
 	let desde = 0
+	let esquina = 0
 	geometrias.forEach((geometria, parte) => {
 		geometria.scale(escala, escala, escala).rotateY(POSE.giro)
 		let posicion = geometria.getAttribute("position")
 		puntos.set(posicion.array, desde * 3)
 		normales.set(geometria.getAttribute("normal").array, desde * 3)
 		partes.fill(parte, desde, desde + posicion.count)
-		indices.push(Array.from(geometria.getIndex()!.array, i => i + desde))
+		for (let vertice of geometria.getIndex()!.array) indice[esquina++] = vertice + desde
 		desde += posicion.count
 	})
-	return { puntos, normales, partes, indice: Uint32Array.from(indices.flat()), escala, alto: medida.y * escala }
+	return { puntos, normales, partes, indice, escala, alto: medida.y * escala }
 }
 
-// Qué triángulo se ve en cada píxel y a qué profundidad.
+// Qué triángulo se ve en cada píxel y a qué profundidad. Null si la pieza da demasiado trabajo.
 const proyectar = ({ puntos, indice }: Triangulos, camara: Camera, ancho: number, alto: number) => {
 	let pantalla = new Float32Array(puntos.length)
 	let punto = new Vector3()
@@ -74,15 +69,20 @@ const proyectar = ({ puntos, indice }: Triangulos, camara: Camera, ancho: number
 
 	let profundidad = new Float32Array(ancho * alto).fill(Infinity)
 	let triangulo = new Int32Array(ancho * alto).fill(-1)
+	let trabajo = 0
 	for (let i = 0; i < indice.length; i += 3) {
 		let [a, b, c] = [indice[i] * 3, indice[i + 1] * 3, indice[i + 2] * 3]
 		let [ax, ay, bx, by, cx, cy] = [pantalla[a], pantalla[a + 1], pantalla[b], pantalla[b + 1], pantalla[c], pantalla[c + 1]]
 		let area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
 		if (area === 0) continue
+		let desdeX = Math.max(0, Math.floor(Math.min(ax, bx, cx)))
+		let desdeY = Math.max(0, Math.floor(Math.min(ay, by, cy)))
 		let hastaX = Math.min(ancho - 1, Math.floor(Math.max(ax, bx, cx)))
 		let hastaY = Math.min(alto - 1, Math.floor(Math.max(ay, by, cy)))
-		for (let y = Math.max(0, Math.floor(Math.min(ay, by, cy))); y <= hastaY; y++) {
-			for (let x = Math.max(0, Math.floor(Math.min(ax, bx, cx))); x <= hastaX; x++) {
+		trabajo += Math.max(0, hastaX - desdeX + 1) * Math.max(0, hastaY - desdeY + 1)
+		if (trabajo > TRABAJO_MAXIMO) return null
+		for (let y = desdeY; y <= hastaY; y++) {
+			for (let x = desdeX; x <= hastaX; x++) {
 				let [px, py] = [x + 0.5, y + 0.5]
 				let v = ((px - ax) * (cy - ay) - (cx - ax) * (py - ay)) / area
 				let w = ((bx - ax) * (py - ay) - (px - ax) * (by - ay)) / area
@@ -156,8 +156,9 @@ const escribirPng = (pixeles: Uint8Array, { width, height }: Medida): Uint8Array
 
 type Pedido = { partes: Pick<Parte, "modelo" | "giro" | "altura">[], colores: Color[], fondo: Color, medida: Medida }
 
-export const dibujarPieza = async ({ partes, colores, fondo, medida }: Pedido): Promise<Uint8Array<ArrayBuffer>> => {
-	let geometrias = await Promise.all(partes.map(async parte => acomodar({ ...parte, geometria: await cargar(parte.modelo) })))
+// Null si la pieza da demasiado trabajo: el link se comparte igual, sin imagen.
+export const dibujarPieza = async ({ partes, colores, fondo, medida }: Pedido): Promise<Uint8Array<ArrayBuffer> | null> => {
+	let geometrias = await Promise.all(partes.map(async parte => acomodar({ ...parte, geometria: await cargarModelo(parte.modelo) })))
 	let pieza = juntar(geometrias)
 	let { puntos, normales, indice, alto } = pieza
 	let [ancho, altura] = [medida.width * DOBLE, medida.height * DOBLE]
@@ -187,7 +188,12 @@ export const dibujarPieza = async ({ partes, colores, fondo, medida }: Pedido): 
 	deLaVentana.lookAt(ventana.target.position)
 	deLaVentana.updateProjectionMatrix()
 	deLaVentana.updateMatrixWorld()
-	let { profundidad: mapa } = proyectar(pieza, deLaVentana, SOMBRA, SOMBRA)
+	let desdeLaVentana = proyectar(pieza, deLaVentana, SOMBRA, SOMBRA)
+	let desdeLaCamara = proyectar(pieza, camara, ancho, altura)
+	if (!desdeLaVentana || !desdeLaCamara) return null
+	let { profundidad: mapa } = desdeLaVentana
+	let { triangulo, pantalla } = desdeLaCamara
+
 	let enLuz = new Vector3()
 	let sombraEn = (punto: Vector3): number => {
 		enLuz.copy(punto).project(deLaVentana)
@@ -199,7 +205,6 @@ export const dibujarPieza = async ({ partes, colores, fondo, medida }: Pedido): 
 		return tapados / 25
 	}
 
-	let { triangulo, pantalla } = proyectar(pieza, camara, ancho, altura)
 	let tonos = colores.map(color => new Vector3(...new ColorDeTres(color).toArray()))
 	let liso = [1, 3, 5].map(i => parseInt(fondo.slice(i, i + 2), 16))
 	let negro = [21, 22, 26]

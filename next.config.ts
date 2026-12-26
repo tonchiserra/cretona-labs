@@ -1,8 +1,20 @@
 import type { NextConfig } from "next"
 
-const ENCABEZADOS = [
+const SUPABASE = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin
+
+const SEGURIDAD = [
 	// Nadie puede meter la app adentro de otro sitio para que toques "Borrar" sin darte cuenta.
-	{ key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+	"frame-ancestors 'none'",
+	"object-src 'none'",
+	"base-uri 'self'",
+	"form-action 'self'",
+	// La página solo habla con esta web y con Supabase. Lo de blob y data son las vistas previas del panel.
+	`connect-src 'self' ${SUPABASE}`,
+	`img-src 'self' blob: data: ${SUPABASE}`
+]
+
+const ENCABEZADOS = [
+	{ key: "Content-Security-Policy", value: SEGURIDAD.join("; ") },
 	{ key: "X-Frame-Options", value: "DENY" },
 	{ key: "X-Content-Type-Options", value: "nosniff" },
 	{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
